@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pcb-aha"
+version = "4.2.0"
+description = "PCB-AHA: Experience Admission, Source-Separated Hypothesis Generation, and Cross-Candidate Evidence Adjudication."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["requests>=2.31", "PyYAML>=6.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.setuptools.packages.find]
+include = ["pcb_aha*", "skill_builders*"]

@@ -1,0 +1,28 @@
+aha_version: v4.2
+ccea_version: v4.2
+task_adapter: task2
+skill_builder: task2.v42
+artifact_tier: staging
+artifact_root: /work/home/PCB_AHA/artifacts
+run_id: task2_ccea_v42_smoke5
+model: qwen/qwen3-vl-30b-a3b-instruct
+paths:
+  manifest: /work/home/PCB_AHA/data/manifests/task2_seed13_170_50_50.jsonl
+  skill_bank: /work/home/PCB_AHA/artifacts/development/task2_skill_v42_imported/skill_bank.json
+  signature_cache: /work/home/PCB_AHA/cache/signatures/task2_seed13.jsonl
+  image_root: /work/home/PCB_AHA/data/Task2-Image-Text-QA_and_CQ_evaluation
+run:
+  train_limit: 170
+  eval_limit: 5
+  eval_splits: [val]
+admission:
+  skill_retrieval_top_k: 6
+  max_admitted_skills: 3
+  admit_uncertain: true
+token_budgets:
+  candidate: 1200
+  gate: 1000
+  observation_normalization: 1600
+  observation_verification: 1600
+  alignment: 4096
+  contrastive: 1200
