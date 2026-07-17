@@ -119,6 +119,41 @@ class Task2SemanticsPolicy:
             and candidate.answer.answer_id in legal
         }
 
+    def compile_clauses(
+        self,
+        query: InferenceInput,
+        candidate_ids: Set[str],
+    ) -> Dict[str, List[OptionClause]]:
+        option_text = {
+            option.option_id: option.content for option in query.options
+        }
+        clause_answers = set(candidate_ids & NON_E_ANSWERS)
+        if "E" in candidate_ids:
+            clause_answers.update(NON_E_ANSWERS)
+        return self.parse_program_option_clauses(
+            option_text,
+            proposed_answers=clause_answers,
+        )
+
+    def evaluate_special_candidates(
+        self,
+        query: InferenceInput,
+        candidate_ids: Set[str],
+        clauses: Mapping[str, List[OptionClause]],
+        alignments: Mapping[str, Mapping[str, Dict[str, Any]]],
+        semantics: QuestionSemantics,
+    ) -> Dict[str, AnswerBundle]:
+        if "E" not in candidate_ids:
+            return {}
+        return {
+            "E": self.evaluate_e_gate(
+                candidate_ids,
+                clauses,
+                alignments,
+                query_mode=semantics.polarity,
+            )
+        }
+
     def parse_program_option_clauses(
         self,
         options: Mapping[str, str],

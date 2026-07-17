@@ -15,6 +15,7 @@ from .admission import Task2AdmissionPolicy
 from .codec import Task2DatasetCodec, problem_from_record
 from .evidence import Task2EvidencePolicy
 from .semantics import Task2SemanticsPolicy
+from .prompts import ANSWER_SCHEMA, DOMAIN_NAME, EVIDENCE_RUBRIC
 
 
 class Task2Adapter:
@@ -58,3 +59,14 @@ class Task2Adapter:
         if option is None:
             raise ValueError(f"Task2 answer is absent from current options: {answer_id}")
         return AnswerValue.for_option(option)
+
+    def prompt_context(
+        self, role: str, query: InferenceInput
+    ) -> Mapping[str, Any]:
+        return {
+            "domain": DOMAIN_NAME,
+            "role": role,
+            "answer_schema": ANSWER_SCHEMA,
+            "evidence_rubric": EVIDENCE_RUBRIC,
+            "evidence_dimensions": list(self.evidence_policy.evidence_dimensions),
+        }

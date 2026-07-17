@@ -114,7 +114,15 @@ class AHAPipeline:
         self, query: InferenceInput, admission: Any
     ) -> Dict[str, SourceHypothesis]:
         hypotheses: Dict[str, SourceHypothesis] = {}
-        raw_payload = [row.to_dict() for row in admission.raw_experiences]
+        raw_payload = [
+            dict(row.metadata.get("prompt_payload") or {
+                "experience_id": row.experience.experience_id,
+                "problem": row.experience.problem.to_dict(),
+                "criteria": [criterion.to_dict() for criterion in row.criteria],
+                "score": row.score,
+            })
+            for row in admission.raw_experiences
+        ]
         skill_payload = list(admission.admitted_skills)
         validator_factory = getattr(self.adapter, "hypothesis_validator", None)
         for source in ("baseline", "raw", "skill"):
