@@ -71,6 +71,23 @@ class TaskAdapter(Protocol):
     def parse_answer(self, payload: Mapping[str, Any], query: InferenceInput) -> AnswerValue: ...
 
 
+def validate_task_adapter(adapter: Any) -> None:
+    if not isinstance(adapter, TaskAdapter):
+        raise TypeError("adapter must conform to TaskAdapter")
+
+    nested_protocols = (
+        ("dataset_codec", DatasetCodec),
+        ("admission_policy", AdmissionPolicy),
+        ("semantics_policy", SemanticsPolicy),
+        ("evidence_policy", EvidencePolicy),
+    )
+    for component_name, component_protocol in nested_protocols:
+        if not isinstance(getattr(adapter, component_name), component_protocol):
+            raise TypeError(
+                f"adapter {component_name} must conform to {component_protocol.__name__}"
+            )
+
+
 @runtime_checkable
 class StructuredVLMClient(Protocol):
     def generate_json(

@@ -81,11 +81,11 @@ class AnswerValue:
             if self.answer_id != self.option_id:
                 raise ValueError("MCQ answer_id must equal option_id")
             return
-        expected_id = hashlib.sha256(
-            _normalize_content(self.content).encode("utf-8")
-        ).hexdigest()
+        normalized_content = _normalize_content(self.content)
+        expected_id = hashlib.sha256(normalized_content.encode("utf-8")).hexdigest()
         if self.answer_id != expected_id:
             raise ValueError("QA answer_id must be the SHA-256 of normalized content")
+        object.__setattr__(self, "content", normalized_content)
 
     @classmethod
     def for_qa(cls, content: str) -> "AnswerValue":

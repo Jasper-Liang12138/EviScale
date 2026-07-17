@@ -25,6 +25,52 @@ class WeightedRetrieverConfigurationTests(unittest.TestCase):
         result = retriever.retrieve("query", ["item"])[0]
         self.assertEqual(result.channel_scores, {"semantic": 1.0, "visual": 1.0})
 
+    def test_enabled_zero_weight_channel_is_excluded_without_running_scorer(self):
+        from pcb_aha.retrieval import RetrievalChannel, WeightedRetriever
+
+        def fail_if_called(query, item):
+            raise AssertionError("zero-weight scorer was called")
+
+        retriever = WeightedRetriever(
+            channels=(
+                RetrievalChannel("semantic", 1.0, lambda query, item: 0.5),
+                RetrievalChannel("zero", 0.0, fail_if_called),
+            )
+        )
+
+        self.assertEqual(retriever.normalized_weights, {"semantic": 1.0})
+        result = retriever.retrieve("query", ["item"])[0]
+        self.assertEqual(result.channel_scores, {"semantic": 0.5})
+
+    def test_finite_huge_weights_are_normalized_without_overflow(self):
+        from pcb_aha.retrieval import RetrievalChannel, WeightedRetriever
+
+        retriever = WeightedRetriever(
+            channels=(
+                RetrievalChannel("semantic", 1e308, lambda query, item: 1.0),
+                RetrievalChannel("visual", 1e308, lambda query, item: 0.0),
+            )
+        )
+
+        self.assertEqual(
+            retriever.normalized_weights,
+            {"semantic": 0.5, "visual": 0.5},
+        )
+        self.assertEqual(retriever.retrieve("query", ["item"])[0].score, 0.5)
+
+    def test_non_finite_aggregate_score_is_rejected(self):
+        from pcb_aha.retrieval import RetrievalChannel, WeightedRetriever
+
+        retriever = WeightedRetriever(
+            channels=(
+                RetrievalChannel("semantic", 1.0, lambda query, item: 1.0),
+            )
+        )
+        retriever._normalized_weights["semantic"] = float("inf")
+
+        with self.assertRaisesRegex(ValueError, "aggregate score must be finite"):
+            retriever.retrieve("query", ["item"])
+
 
 class WeightedRetrieverRankingTests(unittest.TestCase):
     def test_retrieve_combines_scores_and_keeps_input_order_for_ties(self):

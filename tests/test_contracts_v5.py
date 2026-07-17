@@ -26,6 +26,34 @@ class AnswerValueTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             contracts.AnswerValue(answer_id="A", content="Four pins", option_id="B")
 
+    def test_qa_direct_construction_canonicalizes_serialized_content(self):
+        expected_id = hashlib.sha256(b"four pins").hexdigest()
+
+        answer = contracts.AnswerValue(
+            answer_id=expected_id,
+            content="  Four   PINs\n",
+        )
+
+        self.assertEqual(answer.content, "four pins")
+        self.assertEqual(
+            answer.to_dict(),
+            {"answer_id": expected_id, "content": "four pins", "option_id": None},
+        )
+
+    def test_qa_from_dict_canonicalizes_serialized_content(self):
+        expected_id = hashlib.sha256(b"four pins").hexdigest()
+
+        answer = contracts.AnswerValue.from_dict(
+            {
+                "answer_id": expected_id,
+                "content": "  Four   PINs\n",
+                "option_id": None,
+            }
+        )
+
+        self.assertEqual(answer, contracts.AnswerValue.for_qa("four pins"))
+        self.assertEqual(answer.to_dict()["content"], "four pins")
+
 
 class ProblemInstanceTests(unittest.TestCase):
     def test_inference_projection_contains_inputs_but_excludes_gold(self):
@@ -202,6 +230,85 @@ class PortContractTests(unittest.TestCase):
         self.assertIs(adapter.admission_policy, admission_instance)
         self.assertIs(adapter.semantics_policy, semantics_instance)
         self.assertIs(adapter.evidence_policy, evidence_instance)
+
+    def test_validate_task_adapter_accepts_conforming_nested_components(self):
+        from pcb_aha import ports
+
+        adapter, _ = self._make_adapter()
+
+        self.assertIsNone(ports.validate_task_adapter(adapter))
+
+    def test_validate_task_adapter_rejects_each_malformed_nested_component(self):
+        from pcb_aha import ports
+
+        component_protocols = {
+            "dataset_codec": ports.DatasetCodec,
+            "admission_policy": ports.AdmissionPolicy,
+            "semantics_policy": ports.SemanticsPolicy,
+            "evidence_policy": ports.EvidencePolicy,
+        }
+        for component_name, component_protocol in component_protocols.items():
+            with self.subTest(component=component_name):
+                adapter, components = self._make_adapter()
+                components[component_name] = object()
+                setattr(adapter, component_name, components[component_name])
+
+                with self.assertRaisesRegex(
+                    TypeError,
+                    f"{component_name}.*{component_protocol.__name__}",
+                ):
+                    ports.validate_task_adapter(adapter)
+
+    @staticmethod
+    def _make_adapter():
+        task_capabilities = contracts.TaskCapabilities(
+            modalities=(contracts.Modality.TEXT,),
+            answer_mode=contracts.AnswerMode.QA,
+        )
+
+        class Codec:
+            def load(self, source):
+                return ()
+
+            def dump(self, instances, destination):
+                return None
+
+        class Admission:
+            def admit(self, query, experiences):
+                return ()
+
+        class Semantics:
+            def analyze(self, query):
+                return {}
+
+        class Evidence:
+            def assess(self, query, candidates):
+                return {}
+
+        components = {
+            "dataset_codec": Codec(),
+            "admission_policy": Admission(),
+            "semantics_policy": Semantics(),
+            "evidence_policy": Evidence(),
+        }
+
+        class Adapter:
+            identity = "adapter"
+            capabilities = task_capabilities
+
+            def to_problem(self, record):
+                raise NotImplementedError
+
+            def format_input(self, query):
+                raise NotImplementedError
+
+            def parse_answer(self, payload, query):
+                raise NotImplementedError
+
+        adapter = Adapter()
+        for name, component in components.items():
+            setattr(adapter, name, component)
+        return adapter, components
 
 
 if __name__ == "__main__":

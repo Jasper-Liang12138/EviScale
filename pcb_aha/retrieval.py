@@ -33,16 +33,23 @@ class RetrievalResult(Generic[ItemT]):
 
 class WeightedRetriever(Generic[QueryT, ItemT]):
     def __init__(self, channels: Iterable[RetrievalChannel[QueryT, ItemT]]):
-        active_channels = tuple(channel for channel in channels if channel.enabled)
+        active_channels = tuple(
+            channel for channel in channels if channel.enabled and channel.weight > 0
+        )
         names = [channel.name for channel in active_channels]
         if len(names) != len(set(names)):
             raise ValueError("enabled retrieval channel names must be unique")
-        total_weight = sum(channel.weight for channel in active_channels)
-        if total_weight <= 0:
+        if not active_channels:
             raise ValueError("at least one enabled retrieval channel must have positive weight")
+        max_weight = max(channel.weight for channel in active_channels)
+        scaled_weights = {
+            channel.name: channel.weight / max_weight
+            for channel in active_channels
+        }
+        total_scaled_weight = math.fsum(scaled_weights.values())
         self._channels = active_channels
         self._normalized_weights = {
-            channel.name: channel.weight / total_weight
+            channel.name: scaled_weights[channel.name] / total_scaled_weight
             for channel in active_channels
         }
 
@@ -68,10 +75,15 @@ class WeightedRetriever(Generic[QueryT, ItemT]):
             }
             if not all(math.isfinite(score) for score in channel_scores.values()):
                 raise ValueError("retrieval channel scores must be finite")
-            score = sum(
-                self._normalized_weights[name] * channel_score
-                for name, channel_score in channel_scores.items()
-            )
+            try:
+                score = math.fsum(
+                    self._normalized_weights[name] * channel_score
+                    for name, channel_score in channel_scores.items()
+                )
+            except OverflowError as exc:
+                raise ValueError("retrieval aggregate score must be finite") from exc
+            if not math.isfinite(score):
+                raise ValueError("retrieval aggregate score must be finite")
             scored_items.append((score, input_index, item, channel_scores))
 
         scored_items.sort(key=lambda row: (-row[0], row[1]))
