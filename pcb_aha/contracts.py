@@ -178,6 +178,7 @@ class BundleStatus(str, Enum):
 class DecisionStatus(str, Enum):
     RESOLVED_BY_EVIDENCE = "RESOLVED_BY_EVIDENCE"
     RESOLVED_BY_CONTRASTIVE = "RESOLVED_BY_CONTRASTIVE"
+    RESOLVED_BY_SPECIAL_RULE = "RESOLVED_BY_SPECIAL_RULE"
     RESOLVED_BY_E_GATE = "RESOLVED_BY_E_GATE"
     RESOLVED_BY_FORCED_CHOICE = "RESOLVED_BY_FORCED_CHOICE"
     UNRESOLVED = "UNRESOLVED"
@@ -306,11 +307,10 @@ class FilteredVisualCase(VisualCase):
 
 @dataclass
 class AdmissionResult:
-    filtered_visual_case: FilteredVisualCase
-    raw_audit: Dict[str, Any] = field(default_factory=dict)
+    raw_experiences: List[AdmittedExperience] = field(default_factory=list)
     admitted_skills: List[Dict[str, Any]] = field(default_factory=list)
-    admitted_skill_audits: List["SkillAdmissionAudit"] = field(default_factory=list)
-    rejected_skill_audits: List["SkillAdmissionAudit"] = field(default_factory=list)
+    audits: Dict[str, Any] = field(default_factory=dict)
+    diagnostics: Dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -456,6 +456,7 @@ class AnswerBundle:
     refuted_clause_ids: List[str] = field(default_factory=list)
     unknown_clause_ids: List[str] = field(default_factory=list)
     argument_ids: List[str] = field(default_factory=list)
+    special_rule_valid: bool = False
     e_gate_valid: bool = False
 
 
