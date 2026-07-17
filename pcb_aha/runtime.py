@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
-from pcb_aha.contracts import ExperienceRecord, InferenceInput
+from pcb_aha.contracts import ExperienceRecord, InferenceInput, ProblemInstance
 
 
 class MemoryExperienceStore:
@@ -43,3 +44,43 @@ class JsonArtifactWriter:
             json.dumps(payload, ensure_ascii=False, indent=2, default=str) + "\n",
             encoding="utf-8",
         )
+
+
+def load_representation_cache(
+    path: str | Path,
+    *,
+    adapter_id: str,
+    adapter_version: str,
+    schema_version: str,
+) -> Mapping[tuple[str, str, str, str], Mapping[str, Any]]:
+    cache_path = Path(path)
+    if not cache_path.exists():
+        return {}
+    output = {}
+    for line in cache_path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        row = json.loads(line)
+        sample_id = str(row.get("sample_id") or "")
+        representation = row.get("representation") or row.get("visual_signature")
+        if sample_id and isinstance(representation, dict):
+            output[(adapter_id, adapter_version, schema_version, sample_id)] = representation
+    return output
+
+
+def apply_representation_cache(
+    problems: Sequence[ProblemInstance],
+    cache: Mapping[tuple[str, str, str, str], Mapping[str, Any]],
+    *,
+    adapter_id: str,
+    adapter_version: str,
+    schema_version: str,
+) -> list[ProblemInstance]:
+    output = []
+    for problem in problems:
+        key = (adapter_id, adapter_version, schema_version, problem.sample_id)
+        metadata = dict(problem.metadata)
+        if key in cache:
+            metadata["visual_signature"] = dict(cache[key])
+        output.append(replace(problem, metadata=metadata))
+    return output

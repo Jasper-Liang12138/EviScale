@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pcb-aha"
-version = "4.2.0"
+version = "5.0.0"
 description = "PCB-AHA: Experience Admission, Source-Separated Hypothesis Generation, and Cross-Candidate Evidence Adjudication."
 readme = "README.md"
 requires-python = ">=3.10"

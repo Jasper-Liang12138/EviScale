@@ -90,7 +90,7 @@ class PipelineTests(unittest.TestCase):
 
         self.assertEqual(report["aha_version"], "v5.0")
         self.assertEqual(report["ccea_version"], "v4.2")
-        self.assertEqual(report["results"][0]["decision"]["final_answer"], answer_id)
+        self.assertEqual(writer.traces[0]["decision"]["final_answer"], answer_id)
         self.assertEqual(len(writer.traces), 1)
         self.assertNotIn("gold_answer", "\n".join(client.prompts))
 

@@ -27,6 +27,7 @@ from pcb_aha.ports import (
     validate_task_adapter,
 )
 from pcb_aha.prompting import PromptComposer, compact_retry
+from pcb_aha.reporting import summarize_results
 from pcb_aha.stages.evidence_adjudication import (
     align_evidence_to_candidates,
     build_answer_bundles,
@@ -357,13 +358,12 @@ class AHAPipeline:
 
     def run(self, problems: Sequence[ProblemInstance]) -> Dict[str, Any]:
         results = [self.run_problem(problem) for problem in problems]
-        report = {
+        report = summarize_results(results, adapter=self.adapter)
+        report.update({
             "aha_version": AHA_VERSION,
             "ccea_version": CCEA_VERSION,
             "adapter": self.adapter.identity,
-            "completed": len(results),
-            "results": [result.to_dict() for result in results],
             "llm_calls": self.client.call_stats(),
-        }
+        })
         self.artifact_writer.write_report(report)
         return report
