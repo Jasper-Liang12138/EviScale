@@ -473,12 +473,15 @@ class CCEADecision:
 @dataclass
 class AHAResult:
     sample_id: str
-    gold_answer: str
+    gold_answer: Optional[AnswerValue]
     hypotheses: Dict[str, SourceHypothesis]
     decision: CCEADecision
     admission: Dict[str, Any] = field(default_factory=dict)
     adjudication: Dict[str, Any] = field(default_factory=dict)
     raw_calls: Dict[str, Any] = field(default_factory=dict)
+
+    def to_dict(self) -> Dict[str, Any]:
+        return _serialize(asdict(self))
 
 
 @dataclass

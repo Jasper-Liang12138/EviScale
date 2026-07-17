@@ -102,3 +102,20 @@ class StructuredVLMClient(Protocol):
     ) -> Any: ...
 
     def call_stats(self) -> Dict[str, Any]: ...
+
+
+@runtime_checkable
+class ExperienceStore(Protocol):
+    def list_for(self, query: InferenceInput) -> Sequence[ExperienceRecord]: ...
+
+
+@runtime_checkable
+class SkillStore(Protocol):
+    def list_for(self, query: InferenceInput) -> Sequence[Mapping[str, Any]]: ...
+
+
+@runtime_checkable
+class ArtifactWriter(Protocol):
+    def write_trace(self, payload: Mapping[str, Any]) -> None: ...
+
+    def write_report(self, payload: Mapping[str, Any]) -> None: ...
