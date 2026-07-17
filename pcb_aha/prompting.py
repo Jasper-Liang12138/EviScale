@@ -166,10 +166,44 @@ class PromptComposer:
         }
         if primary is not None:
             payload["primary_alignment"] = dict(primary)
+        first_candidate = next(iter(candidate_ids), "candidate")
+        first_clause = next(
+            (
+                clause.clause_id
+                for candidate_id in candidate_ids
+                for clause in clauses.get(candidate_id, ())
+            ),
+            "candidate:clause:1",
+        )
+        output_schema = {
+            "query_mode": "SELECT_TRUE|SELECT_FALSE",
+            "query_mode_reason": "brief reason",
+            "arguments": [{
+                "id": "ARG1",
+                "observation_ids": ["AO1"],
+                "dimension": "evidence dimension",
+                "answer": first_candidate,
+                "clause_id": first_clause,
+                "short_claim": "brief evidence claim",
+            }],
+            "alignments": {
+                candidate_id: {
+                    clause.clause_id: {
+                        "status": "SUPPORTS|REFUTES|NEI",
+                        "argument_ids": ["ARG1"],
+                    }
+                    for clause in candidate_clauses
+                }
+                for candidate_id, candidate_clauses in clauses.items()
+            },
+        }
         return SYSTEM_CCEA_ALIGN, (
-            f"{json.dumps(payload, ensure_ascii=False, default=str)}\nReturn query_mode, "
-            "arguments, and complete alignments. Every non-NEI clause must cite a "
-            "verified observation. Do not return a winner."
+            f"{json.dumps(payload, ensure_ascii=False, default=str)}\n"
+            "Return exactly one JSON object matching this schema: "
+            f"{json.dumps(output_schema, ensure_ascii=False, indent=2)}\n"
+            "Keep arguments as an array and alignments as a nested object even when "
+            "they are empty. Every non-NEI clause must cite a verified observation. "
+            "Do not return a winner or additional top-level keys."
         )
 
     def compare(

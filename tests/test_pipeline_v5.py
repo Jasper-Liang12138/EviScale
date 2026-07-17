@@ -3,6 +3,8 @@ import unittest
 from pcb_aha.adapters.reference_text_qa import ReferenceTextQAAdapter
 from pcb_aha.contracts import AnswerValue
 from pcb_aha.pipeline import AHAPipeline
+from pcb_aha.prompting import PromptComposer
+from pcb_aha.contracts import ClauseLogic, OptionClause
 
 
 class EmptyStore:
@@ -68,6 +70,19 @@ class FakeClient:
 
 
 class PipelineTests(unittest.TestCase):
+    def test_alignment_prompt_contains_candidate_scoped_json_schema(self):
+        adapter = ReferenceTextQAAdapter()
+        query = adapter.to_problem({
+            "sample_id": "schema", "question": "Question", "gold_answer": "answer"
+        }).to_inference_input()
+        clause = OptionClause("candidate:clause:1", "candidate", "answer", ClauseLogic.AND_REQUIRED)
+        _, prompt = PromptComposer(adapter).alignment(
+            query, ["candidate"], {"candidate": [clause]}, []
+        )
+        self.assertIn('"arguments": [', prompt)
+        self.assertIn('"candidate:clause:1": {', prompt)
+        self.assertIn('"status": "SUPPORTS|REFUTES|NEI"', prompt)
+
     def test_text_qa_runs_end_to_end_without_gold_leakage(self):
         adapter = ReferenceTextQAAdapter()
         problem = adapter.to_problem({
