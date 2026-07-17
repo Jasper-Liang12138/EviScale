@@ -25,9 +25,44 @@ def _options(value: Any) -> tuple[AnswerOption, ...]:
     rows = value.items() if isinstance(value, Mapping) else value or ()
     output = []
     for row in rows:
+        if isinstance(row, Mapping):
+            output.append(
+                AnswerOption(
+                    option_id=str(row.get("option_id") or "").strip().upper(),
+                    content=str(row.get("content") or ""),
+                    media_assets=_media_assets(row.get("media_assets")),
+                    metadata=(
+                        dict(row.get("metadata"))
+                        if isinstance(row.get("metadata"), Mapping)
+                        else {}
+                    ),
+                )
+            )
+            continue
         if not isinstance(row, (list, tuple)) or len(row) < 2:
             raise ValueError("Task2 options must contain [option_id, content] pairs")
         output.append(AnswerOption(str(row[0]).strip().upper(), str(row[1])))
+    return tuple(output)
+
+
+def _media_assets(value: Any) -> tuple[MediaAsset, ...]:
+    output = []
+    for row in value or ():
+        if not isinstance(row, Mapping):
+            raise ValueError("AHA5 media_assets must contain objects")
+        output.append(
+            MediaAsset(
+                asset_id=str(row.get("asset_id") or ""),
+                modality=Modality(str(row.get("modality") or "")),
+                uri=str(row.get("uri") or ""),
+                mime_type=str(row.get("mime_type") or ""),
+                metadata=(
+                    dict(row.get("metadata"))
+                    if isinstance(row.get("metadata"), Mapping)
+                    else {}
+                ),
+            )
+        )
     return tuple(output)
 
 
@@ -37,27 +72,45 @@ def problem_from_record(row: Mapping[str, Any]) -> ProblemInstance:
         row.get("answer") if "answer" in row else row.get("Answer") or ""
     ).strip().upper()
     option_by_id = {option.option_id: option for option in options}
-    gold_answer = (
-        AnswerValue.for_option(option_by_id[answer_id])
-        if answer_id in option_by_id
-        else None
-    )
+    raw_gold = row.get("gold_answer")
+    if isinstance(raw_gold, Mapping):
+        gold_answer = AnswerValue.from_dict(dict(raw_gold))
+    else:
+        gold_answer = (
+            AnswerValue.for_option(option_by_id[answer_id])
+            if answer_id in option_by_id
+            else None
+        )
     image_path = str(row.get("image_path") or row.get("ImagePath") or "")
-    media_assets = (
-        (MediaAsset("image-1", Modality.IMAGE, image_path),)
-        if image_path
-        else ()
+    media_assets = _media_assets(row.get("media_assets"))
+    if not media_assets and image_path:
+        media_assets = (MediaAsset("image-1", Modality.IMAGE, image_path),)
+    raw_capabilities = row.get("capabilities")
+    capabilities = TASK2_CAPABILITIES
+    if isinstance(raw_capabilities, Mapping):
+        capabilities = TaskCapabilities(
+            modalities=tuple(
+                Modality(str(value))
+                for value in raw_capabilities.get("modalities", ())
+            ),
+            answer_mode=AnswerMode(str(raw_capabilities.get("answer_mode") or "")),
+        )
+    raw_metadata = row.get("metadata")
+    metadata = (
+        dict(raw_metadata)
+        if isinstance(raw_metadata, Mapping)
+        else {"question_type": str(row.get("question_type") or "choice")}
     )
     return ProblemInstance(
         sample_id=str(row.get("sample_id") or row.get("Id") or ""),
         task=str(row.get("task") or "task2"),
         question=str(row.get("question") or row.get("Question") or ""),
-        capabilities=TASK2_CAPABILITIES,
+        capabilities=capabilities,
         media_assets=media_assets,
         options=options,
         gold_answer=gold_answer,
         split=str(row.get("split") or ""),
-        metadata={"question_type": str(row.get("question_type") or "choice")},
+        metadata=metadata,
     )
 
 

@@ -101,6 +101,32 @@ class Task2CodecTests(unittest.TestCase):
         self.assertNotIn("answer", payload)
         self.assertNotIn("image_path", payload)
 
+    def test_dumped_aha5_schema_round_trips(self):
+        with TemporaryDirectory() as directory:
+            source = Path(directory) / "source.jsonl"
+            source.write_text(
+                json.dumps(
+                    {
+                        "sample_id": "x",
+                        "task": "task2",
+                        "split": "val",
+                        "question": "Which package?",
+                        "options": [["A", "DIP"], ["B", "SOIC"]],
+                        "answer": "B",
+                        "image_path": "x.png",
+                    }
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            original = load_manifest(source)[0]
+            destination = Path(directory) / "aha5.jsonl"
+            Task2DatasetCodec().dump([original], destination)
+
+            restored = Task2DatasetCodec().load(destination)[0]
+
+        self.assertEqual(restored, original)
+
     def test_filter_samples_preserves_order_and_applies_limit_last(self):
         capabilities = TaskCapabilities(
             modalities=(Modality.TEXT, Modality.IMAGE),
