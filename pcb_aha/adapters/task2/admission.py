@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from dataclasses import asdict
 from copy import deepcopy
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
@@ -21,10 +22,151 @@ from pcb_aha.contracts import (
     TransferCriterion,
     TransferMatch,
 )
+from .prompts import raw_transfer_audit_prompt, skill_gate_prompt
 
 
 class Task2AdmissionPolicy:
     """Frozen v4.2 admission behavior scoped to PCB-Bench Task 2."""
+
+    def __init__(self) -> None:
+        self._runtime_client = None
+        self._runtime_config = None
+
+    def bind_runtime(self, client: Any, config: Any) -> None:
+        self._runtime_client = client
+        self._runtime_config = config
+
+    @staticmethod
+    def _response_payload(response: Any) -> Dict[str, Any]:
+        payload = response.payload if hasattr(response, "payload") else response
+        if not isinstance(payload, dict):
+            raise ValueError("Task2 gate response must be a JSON object")
+        return payload
+
+    def admit_skills(
+        self,
+        query: InferenceInput,
+        skills: Sequence[Mapping[str, Any]],
+    ) -> Dict[str, Any]:
+        if self._runtime_client is None or self._runtime_config is None or not skills:
+            return {"admitted": [], "audits": {}, "diagnostics": {}}
+        options = [(option.option_id, option.content) for option in query.options]
+        signature = dict(query.metadata.get("visual_signature") or {})
+        retrieved = self.retrieve_skill_cards(
+            {"skills": [dict(row) for row in skills]},
+            signature,
+            top_k=self._runtime_config.skill_retrieval_top_k,
+            question=query.question,
+            options=options,
+        )
+        if not retrieved:
+            return {"admitted": [], "audits": {}, "diagnostics": {}}
+        prompt = skill_gate_prompt(query.question, options, signature, retrieved)
+        response = self._runtime_client.generate_json(
+            prompt=prompt,
+            repair_prompt=prompt + "\nReturn one compact JSON object only.",
+            system=(
+                "You are a PCB external-memory safety gate. Audit applicability "
+                "without answering the question. Return only JSON."
+            ),
+            image_paths=[asset.uri for asset in query.media_assets],
+            max_tokens=self._runtime_config.token_budgets.gate,
+            required_keys={"gate_results"},
+        )
+        audits = self.parse_skill_gate_audits(
+            self._response_payload(response), retrieved
+        )
+        admitted_audits = self.select_skills_with_forced(
+            audits, limit=self._runtime_config.max_admitted_skills
+        )
+        admitted = self.prepare_admitted_skill_cards(
+            retrieved, admitted_audits, signature
+        )
+        admitted_ids = {row.skill_id for row in admitted_audits}
+        return {
+            "admitted": admitted,
+            "audits": {
+                "admitted": [asdict(row) for row in admitted_audits],
+                "rejected_count": sum(
+                    row.skill_id not in admitted_ids for row in audits
+                ),
+            },
+            "diagnostics": {"retrieved_count": len(retrieved)},
+        }
+
+    def admit_for_inference(
+        self,
+        query: InferenceInput,
+        experiences: Sequence[ExperienceRecord],
+    ) -> Sequence[AdmittedExperience]:
+        ranked = list(self.admit(query, experiences))
+        if not ranked:
+            return ()
+        selected = ranked[0]
+        experience = selected.experience
+        historical = experience.problem
+        case = {
+            "sample_id": historical.sample_id,
+            "image_path": next(
+                (asset.uri for asset in historical.media_assets), ""
+            ),
+            "question": historical.question,
+            "options": [
+                (option.option_id, option.content) for option in historical.options
+            ],
+            "answer": experience.answer.answer_id,
+            "visual_signature": dict(
+                historical.metadata.get("visual_signature") or {}
+            ),
+            "retrieval": {
+                criterion.name: criterion.score for criterion in selected.criteria
+            },
+        }
+        if self._runtime_client is None or self._runtime_config is None:
+            audit = {
+                "same_question_intent": "partial",
+                "same_visual_pattern": "partial",
+                "same_option_semantics": "partial",
+                "transfer_decision": "fallback",
+                "reason": "runtime gate unavailable",
+            }
+        else:
+            options = [(option.option_id, option.content) for option in query.options]
+            prompt = raw_transfer_audit_prompt(query.question, options, case)
+            response = self._runtime_client.generate_json(
+                prompt=prompt,
+                repair_prompt=prompt + "\nReturn one compact JSON object only.",
+                system=(
+                    "You are a PCB external-memory safety gate. Audit applicability "
+                    "without answering the question. Return only JSON."
+                ),
+                image_paths=[asset.uri for asset in query.media_assets]
+                + [asset.uri for asset in historical.media_assets],
+                max_tokens=self._runtime_config.token_budgets.gate,
+                required_keys={
+                    "same_question_intent",
+                    "same_visual_pattern",
+                    "same_option_semantics",
+                    "transfer_decision",
+                },
+            )
+            audit = self._response_payload(response)
+        filtered = self.filter_visual_case(case, audit)
+        metadata = dict(selected.metadata)
+        metadata.update(
+            {
+                "prompt_payload": asdict(filtered),
+                "raw_transfer_audit": dict(audit),
+            }
+        )
+        return (
+            AdmittedExperience(
+                experience=selected.experience,
+                criteria=selected.criteria,
+                score=selected.score,
+                metadata=metadata,
+            ),
+        )
 
     @staticmethod
     def normalize_skill_text(value: Any) -> str:

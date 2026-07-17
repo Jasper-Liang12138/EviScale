@@ -70,3 +70,6 @@ class Task2Adapter:
             "evidence_rubric": EVIDENCE_RUBRIC,
             "evidence_dimensions": list(self.evidence_policy.evidence_dimensions),
         }
+
+    def bind_runtime(self, client: Any, config: Any) -> None:
+        self.admission_policy.bind_runtime(client, config)

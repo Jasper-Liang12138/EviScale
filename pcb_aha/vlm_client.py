@@ -218,5 +218,8 @@ class OpenRouterVLM:
     def json(self, **kwargs: Any) -> VLMResponse:
         return self.structured.generate_json(**kwargs)
 
+    def generate_json(self, **kwargs: Any) -> VLMResponse:
+        return self.structured.generate_json(**kwargs)
+
     def call_stats(self) -> Dict[str, Any]:
         return self.structured.call_stats()

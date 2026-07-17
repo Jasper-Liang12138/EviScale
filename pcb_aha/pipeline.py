@@ -89,6 +89,9 @@ class AHAPipeline:
         self.artifact_writer = artifact_writer
         self.config = config or AHAConfig()
         self.prompts = prompt_composer or PromptComposer(adapter)
+        bind_runtime = getattr(adapter, "bind_runtime", None)
+        if callable(bind_runtime):
+            bind_runtime(client, self.config)
 
     def _json(
         self,
@@ -98,13 +101,14 @@ class AHAPipeline:
         query: InferenceInput,
         max_tokens: int,
         required_keys: set[str],
+        image_paths: Sequence[str] | None = None,
     ) -> Mapping[str, Any]:
         return _payload(
             self.client.generate_json(
                 prompt=prompt,
                 repair_prompt=compact_retry(prompt),
                 system=system,
-                image_paths=_media_paths(query),
+                image_paths=tuple(image_paths or _media_paths(query)),
                 max_tokens=max_tokens,
                 required_keys=required_keys,
             )
@@ -141,6 +145,16 @@ class AHAPipeline:
                 query=query,
                 max_tokens=self.config.token_budgets.candidate,
                 required_keys={"answer", "observations", "claims"},
+                image_paths=(
+                    tuple(_media_paths(query))
+                    + tuple(
+                        asset.uri
+                        for admitted in admission.raw_experiences
+                        for asset in admitted.experience.problem.media_assets
+                    )
+                    if source == "raw"
+                    else _media_paths(query)
+                ),
             )
             validator = (
                 validator_factory(source, admission)

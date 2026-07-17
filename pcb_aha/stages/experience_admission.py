@@ -14,7 +14,12 @@ def run_experience_admission(
     skill_records: Sequence[Mapping[str, Any]] = (),
 ) -> AdmissionResult:
     """Run task-owned admission without exposing rejected material downstream."""
-    admitted_raw = list(policy.admit(query, raw_experiences))
+    inference_admission = getattr(policy, "admit_for_inference", None)
+    admitted_raw = list(
+        inference_admission(query, raw_experiences)
+        if callable(inference_admission)
+        else policy.admit(query, raw_experiences)
+    )
     admit_skills = getattr(policy, "admit_skills", None)
     skill_result = (
         admit_skills(query, skill_records)
