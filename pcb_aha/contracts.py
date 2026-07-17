@@ -34,8 +34,8 @@ class Modality(str, Enum):
 
 
 class AnswerMode(str, Enum):
-    QA = "qa"
-    MCQ = "mcq"
+    FREE_FORM = "free_form"
+    MULTIPLE_CHOICE = "multiple_choice"
 
 
 @dataclass(frozen=True)

@@ -55,11 +55,29 @@ class AnswerValueTests(unittest.TestCase):
         self.assertEqual(answer.to_dict()["content"], "four pins")
 
 
+class AnswerModeTests(unittest.TestCase):
+    def test_public_modes_use_free_form_and_multiple_choice_names(self):
+        self.assertEqual(
+            list(contracts.AnswerMode),
+            [
+                contracts.AnswerMode.FREE_FORM,
+                contracts.AnswerMode.MULTIPLE_CHOICE,
+            ],
+        )
+        self.assertEqual(contracts.AnswerMode.FREE_FORM.value, "free_form")
+        self.assertEqual(
+            contracts.AnswerMode.MULTIPLE_CHOICE.value,
+            "multiple_choice",
+        )
+        self.assertNotIn("QA", contracts.AnswerMode.__members__)
+        self.assertNotIn("MCQ", contracts.AnswerMode.__members__)
+
+
 class ProblemInstanceTests(unittest.TestCase):
     def test_inference_projection_contains_inputs_but_excludes_gold(self):
         capabilities = contracts.TaskCapabilities(
             modalities=(contracts.Modality.TEXT, contracts.Modality.IMAGE),
-            answer_mode=contracts.AnswerMode.MCQ,
+            answer_mode=contracts.AnswerMode.MULTIPLE_CHOICE,
         )
         image = contracts.MediaAsset(
             asset_id="front",
@@ -87,7 +105,10 @@ class ProblemInstanceTests(unittest.TestCase):
         self.assertEqual(inference.options, (option,))
         self.assertFalse(hasattr(inference, "gold_answer"))
         self.assertNotIn("gold_answer", inference.to_dict())
-        self.assertEqual(inference.to_dict()["capabilities"]["answer_mode"], "mcq")
+        self.assertEqual(
+            inference.to_dict()["capabilities"]["answer_mode"],
+            "multiple_choice",
+        )
 
 
 class SourceHypothesisTests(unittest.TestCase):
@@ -112,7 +133,7 @@ class ExperienceContractTests(unittest.TestCase):
     def test_admitted_experience_serializes_candidate_and_transfer_criteria(self):
         capabilities = contracts.TaskCapabilities(
             modalities=(contracts.Modality.TEXT,),
-            answer_mode=contracts.AnswerMode.QA,
+            answer_mode=contracts.AnswerMode.FREE_FORM,
         )
         inference = contracts.InferenceInput(
             sample_id="history-1",
@@ -175,7 +196,7 @@ class PortContractTests(unittest.TestCase):
 
         task_capabilities = contracts.TaskCapabilities(
             modalities=(contracts.Modality.TEXT,),
-            answer_mode=contracts.AnswerMode.QA,
+            answer_mode=contracts.AnswerMode.FREE_FORM,
         )
 
         class OldShapeAdapter:
@@ -263,7 +284,7 @@ class PortContractTests(unittest.TestCase):
     def _make_adapter():
         task_capabilities = contracts.TaskCapabilities(
             modalities=(contracts.Modality.TEXT,),
-            answer_mode=contracts.AnswerMode.QA,
+            answer_mode=contracts.AnswerMode.FREE_FORM,
         )
 
         class Codec:
