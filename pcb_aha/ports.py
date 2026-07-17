@@ -1,0 +1,72 @@
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any, Dict, Iterable, Mapping, Protocol, Sequence, Set, runtime_checkable
+
+from .contracts import (
+    AdmittedExperience,
+    AnswerValue,
+    CandidateExpression,
+    ExperienceRecord,
+    InferenceInput,
+    ProblemInstance,
+    TaskCapabilities,
+)
+
+
+@runtime_checkable
+class DatasetCodec(Protocol):
+    def load(self, source: str | Path) -> Iterable[ProblemInstance]: ...
+
+    def dump(self, instances: Iterable[ProblemInstance], destination: str | Path) -> None: ...
+
+
+@runtime_checkable
+class AdmissionPolicy(Protocol):
+    def admit(
+        self,
+        query: InferenceInput,
+        experiences: Sequence[ExperienceRecord],
+    ) -> Sequence[AdmittedExperience]: ...
+
+
+@runtime_checkable
+class SemanticsPolicy(Protocol):
+    def analyze(self, query: InferenceInput) -> Mapping[str, Any]: ...
+
+
+@runtime_checkable
+class EvidencePolicy(Protocol):
+    def assess(
+        self,
+        query: InferenceInput,
+        candidates: Sequence[CandidateExpression],
+    ) -> Mapping[str, Any]: ...
+
+
+@runtime_checkable
+class TaskAdapter(Protocol):
+    @property
+    def capabilities(self) -> TaskCapabilities: ...
+
+    def to_problem(self, record: Mapping[str, Any]) -> ProblemInstance: ...
+
+    def format_input(self, query: InferenceInput) -> Mapping[str, Any]: ...
+
+    def parse_answer(self, payload: Mapping[str, Any], query: InferenceInput) -> AnswerValue: ...
+
+
+@runtime_checkable
+class StructuredVLMClient(Protocol):
+    def generate_json(
+        self,
+        *,
+        prompt: str,
+        system: str,
+        image_paths: Iterable[str],
+        max_tokens: int,
+        required_keys: Set[str],
+        repair_prompt: str | None = None,
+    ) -> Any: ...
+
+    def call_stats(self) -> Dict[str, Any]: ...
