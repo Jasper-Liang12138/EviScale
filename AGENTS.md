@@ -1,19 +1,27 @@
 # PCB-AHA Agent Guide
 
-Treat this repository as the clean AHA v4.2 core, not as a scratch experiment directory.
+Treat this repository as the clean AHA 5.0 core, not as a scratch experiment directory.
 
 ## Invariants
 
-- EA admits experience; it never answers the question.
-- SHG keeps baseline, raw, and skill sources separated and locks each answer.
-- CCEA cannot create an answer outside the non-empty SHG hypotheses.
-- CCEA does not use source weights, baseline fallback, alphabetic tie-breaking, or historical accuracy.
-- `pcb_aha` must not import a concrete task Skill Builder.
-- Task-specific Bank construction belongs under `skill_builders/<task>/<builder>/`.
-- Generated Banks, reports, traces, caches, and credentials never enter this repository.
+- EA admits experience; it never answers.
+- SHG keeps Baseline, Raw, and Skill isolated and locks each answer.
+- CCEA cannot create a candidate outside non-empty SHG hypotheses.
+- Core CCEA has no task-specific answer alphabet, special option, intent, PCB field, or Builder import.
+- Task rules belong in `pcb_aha/adapters/<task>/`.
+- Builder logic belongs in `skill_builders/<task>/<builder>/` and cannot be imported by `pcb_aha`.
+- Experimental scripts belong outside the clean core or in an experiment worktree.
+- Reports, traces, caches, credentials, and generated Banks never enter Git.
 
-## Change Workflow
+## Verification
 
-Create a worktree from a release tag, add tests with the change, run the offline suite, then run a smoke configuration. Formal results must be produced from a clean tagged commit and promoted from staging by `validate_run.py`.
+Run the full offline suite, hardcoding scan, then Smoke5. Formal runs require a clean tagged commit and immutable artifact directory.
 
-Historical pre-AHA and Skill v4.4/v4.5 code is read-only at `/work/home/PCB_AHA/archive/legacy_full_20260715/`.
+## 中文约束
+
+- EA 只做准入，不回答问题。
+- SHG 三路来源隔离，答案生成后锁定。
+- CCEA 不能创造 Stage2 没有提出的候选。
+- 通用 core 不得包含 Task2 答案字母、特殊选项、五类 intent、PCB 字段或具体 Builder import。
+- 任务规则放入 `pcb_aha/adapters/<task>/`；Skill 构建方案放入 `skill_builders/<task>/<builder>/`。
+- 实验输出、缓存、密钥和生成 Bank 不进入 Git。

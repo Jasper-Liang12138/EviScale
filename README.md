@@ -1,35 +1,27 @@
 # PCB-AHA
 
-PCB-AHA is a three-stage, source-fair framework for auditable PCB reasoning:
+PCB-AHA is a three-stage, source-fair framework for auditable multimodal reasoning:
 
-1. **Experience Admission (EA)** decides which retrieved cases and skills may enter reasoning.
-2. **Source-Separated Hypothesis Generation (SHG)** generates one locked hypothesis from each source.
-3. **Cross-Candidate Evidence Adjudication (CCEA)** verifies shared current-image evidence and adjudicates only among proposed answers.
+1. **Experience Admission (EA)** admits transferable cases and skills.
+2. **Source-Separated Hypothesis Generation (SHG)** generates locked Baseline, Raw, and Skill hypotheses.
+3. **Cross-Candidate Evidence Adjudication (CCEA)** verifies shared evidence and decides only among locked candidates.
 
-This release contains AHA/CCEA v4.2. Skill Bank construction is task-specific and lives under `skill_builders/`; it is not part of the core adjudication algorithm.
-
-## Start Here
+This branch exposes the task-neutral **AHA 5.0** API while preserving **CCEA v4.2** behavior. Task-specific rules live under `pcb_aha/adapters/`; Skill Bank construction lives under `skill_builders/`.
 
 ```bash
 python -m unittest discover -s tests -p 'test_*.py'
-python scripts/aha/check_environment.py --config configs/smoke/task2_ccea_v42_smoke5.yaml
-python scripts/aha/run_experiment.py --config configs/smoke/task2_ccea_v42_smoke5.yaml
+python scripts/aha/run_experiment.py \
+  --config configs/smoke/task2_ccea_v42_smoke5.yaml
 ```
 
-Build the reference Task2 v4.2 Bank with:
+See `docs/ARCHITECTURE.md`, `docs/REPOSITORY_LAYOUT.md`, and `docs/EXPERIMENT_GUIDE.md` before changing code or adding experiments.
 
-```bash
-python scripts/aha/build_skill_bank.py \
-  --builder task2.v42 \
-  --config configs/development/task2_bank_v42.yaml
-```
+## 中文
 
-Runs are written outside the source tree under `/work/home/PCB_AHA/artifacts/staging`. Promote a completed run only after validation:
+PCB-AHA 是一个面向可审计多模态推理的三阶段、来源公平框架：
 
-```bash
-python scripts/aha/validate_run.py \
-  --run-dir /work/home/PCB_AHA/artifacts/staging/<run_id> \
-  --promote
-```
+1. **经验准入（EA）**：只允许可迁移的历史案例和 Skill 进入推理。
+2. **来源隔离假设生成（SHG）**：Baseline、Raw、Skill 三路独立生成并锁定答案。
+3. **跨候选证据裁决（CCEA）**：验证公共证据，只在已锁定候选中裁决。
 
-See `docs/ARCHITECTURE.md` and `docs/EXPERIMENT_GUIDE.md` before changing experiments.
+当前分支提供任务无关的 **AHA 5.0** 公共接口，同时保持 **CCEA v4.2** 推理行为。任务规则放在 `pcb_aha/adapters/`，Skill Bank 构建方案放在 `skill_builders/`。
