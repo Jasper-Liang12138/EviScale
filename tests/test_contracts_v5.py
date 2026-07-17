@@ -142,6 +142,67 @@ class PortContractTests(unittest.TestCase):
             self.assertTrue(getattr(protocol, "_is_runtime_protocol", False), name)
         self.assertNotIn("task2", inspect.getsource(ports).lower())
 
+    def test_task_adapter_composes_all_task_policies_and_dataset_codec(self):
+        from pcb_aha import ports
+
+        task_capabilities = contracts.TaskCapabilities(
+            modalities=(contracts.Modality.TEXT,),
+            answer_mode=contracts.AnswerMode.QA,
+        )
+
+        class OldShapeAdapter:
+            identity = "old-shape"
+            capabilities = task_capabilities
+
+            def to_problem(self, record):
+                raise NotImplementedError
+
+            def format_input(self, query):
+                raise NotImplementedError
+
+            def parse_answer(self, payload, query):
+                raise NotImplementedError
+
+        class Codec:
+            def load(self, source):
+                return ()
+
+            def dump(self, instances, destination):
+                return None
+
+        class Admission:
+            def admit(self, query, experiences):
+                return ()
+
+        class Semantics:
+            def analyze(self, query):
+                return {}
+
+        class Evidence:
+            def assess(self, query, candidates):
+                return {}
+
+        codec_instance = Codec()
+        admission_instance = Admission()
+        semantics_instance = Semantics()
+        evidence_instance = Evidence()
+
+        class ComposedAdapter(OldShapeAdapter):
+            dataset_codec = codec_instance
+            admission_policy = admission_instance
+            semantics_policy = semantics_instance
+            evidence_policy = evidence_instance
+
+        adapter = ComposedAdapter()
+
+        self.assertFalse(isinstance(OldShapeAdapter(), ports.TaskAdapter))
+        self.assertIsInstance(adapter, ports.TaskAdapter)
+        self.assertEqual(adapter.identity, "old-shape")
+        self.assertIs(adapter.dataset_codec, codec_instance)
+        self.assertIs(adapter.admission_policy, admission_instance)
+        self.assertIs(adapter.semantics_policy, semantics_instance)
+        self.assertIs(adapter.evidence_policy, evidence_instance)
+
 
 if __name__ == "__main__":
     unittest.main()
