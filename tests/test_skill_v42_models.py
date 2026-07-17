@@ -1,18 +1,18 @@
 import unittest
 
 from pcb_aha import contracts as models
+from pcb_aha.adapters.task2.contracts import SkillKind
+from pcb_aha.adapters.task2.hypotheses import compile_task2_hypothesis
+from types import SimpleNamespace
 
 
 class SkillV42ModelTests(unittest.TestCase):
     def test_skill_kind_has_decision_and_primitive_values(self):
-        skill_kind = getattr(models, "SkillKind", None)
-
-        self.assertIsNotNone(skill_kind)
-        self.assertEqual(skill_kind.DECISION_PROGRAM.value, "DECISION_PROGRAM")
-        self.assertEqual(skill_kind.VISUAL_PRIMITIVE.value, "VISUAL_PRIMITIVE")
+        self.assertEqual(SkillKind.DECISION_PROGRAM.value, "DECISION_PROGRAM")
+        self.assertEqual(SkillKind.VISUAL_PRIMITIVE.value, "VISUAL_PRIMITIVE")
 
     def test_candidate_parses_structured_skill_uses(self):
-        card = models.SourceHypothesis.from_payload(
+        card = compile_task2_hypothesis(
             "skill",
             {
                 "answer": "C",
@@ -27,6 +27,11 @@ class SkillV42ModelTests(unittest.TestCase):
                     }
                 ],
             },
+            SimpleNamespace(
+                question="Which family?",
+                options=[["A", "a"], ["B", "b"], ["C", "c"], ["D", "d"], ["E", "none"]],
+                image_path="x.png",
+            ),
         )
 
         self.assertEqual(len(card.skill_uses), 1)

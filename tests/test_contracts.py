@@ -1,15 +1,18 @@
 import unittest
 
 from pcb_aha.contracts import (
-    BundleStatus, SourceHypothesis, DecisionStatus, FailureBoundaryStatus,
+    AnswerOption, AnswerValue, BundleStatus, SourceHypothesis, DecisionStatus, FailureBoundaryStatus,
     GateDecision, QueryPolarity, TransferMatch,
 )
 
 
 class ModelTests(unittest.TestCase):
     def test_candidate_locks_legal_answer(self):
-        card = SourceHypothesis.from_payload("baseline", {"final_answer": "b", "observations": []})
-        self.assertEqual(card.locked_answer, "B")
+        answer = AnswerValue.for_option(AnswerOption("B", "beta"))
+        card = SourceHypothesis.from_payload(
+            "baseline", {"locked_answer": answer.to_dict(), "observations": []}
+        )
+        self.assertEqual(card.locked_answer, answer)
         self.assertEqual(card.source, "baseline")
 
     def test_enums_have_unambiguous_values(self):

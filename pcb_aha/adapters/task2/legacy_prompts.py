@@ -3,7 +3,8 @@ from __future__ import annotations
 import json
 from typing import Any, Dict, Iterable, List, Mapping
 
-from .contracts import AtomicObservation, SourceHypothesis, FilteredVisualCase, OptionClause, SkillAdmissionAudit
+from pcb_aha.contracts import AtomicObservation, SourceHypothesis, OptionClause
+from .contracts import FilteredVisualCase, SkillAdmissionAudit
 
 SYSTEM_BASELINE = "You are a PCB visual question-answering candidate. Inspect the current image and return only JSON."
 SYSTEM_RAW = "You are a PCB visual case-transfer candidate. Historical cases are optional evidence, not answer keys. Return only JSON."

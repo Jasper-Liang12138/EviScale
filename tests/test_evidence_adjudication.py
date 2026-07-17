@@ -1,14 +1,32 @@
 import unittest
 
-from pcb_aha.evidence_adjudication import (
-    align_evidence_to_answers, build_answer_bundles,
-    parse_program_option_clauses, run_forced_choice, select_by_evidence,
+from pcb_aha.stages.evidence_adjudication import (
+    align_evidence_to_candidates, build_answer_bundles as build_core_bundles,
+    run_forced_choice, select_by_evidence,
 )
+from pcb_aha.adapters.task2.semantics import Task2SemanticsPolicy
 from pcb_aha.contracts import (
     BundleStatus, CCEADecision, ClauseStatus, DecisionStatus,
     QueryPolarity, QuestionSemantics,
 )
-from pcb_aha.prompts import alignment
+from pcb_aha.adapters.task2.legacy_prompts import alignment
+
+
+_SEMANTICS = Task2SemanticsPolicy()
+parse_program_option_clauses = _SEMANTICS.parse_program_option_clauses
+align_evidence_to_answers = align_evidence_to_candidates
+
+
+def build_answer_bundles(proposed, clauses, alignments, *, semantics=None):
+    semantics = semantics or QuestionSemantics(QueryPolarity.SELECT_TRUE, "default")
+    bundles = build_core_bundles(
+        set(proposed) - {"E"}, clauses, alignments, semantics=semantics
+    )
+    if "E" in proposed:
+        bundles["E"] = _SEMANTICS.evaluate_e_gate(
+            set(proposed), clauses, alignments, query_mode=semantics.polarity
+        )
+    return bundles
 
 
 class FusionTests(unittest.TestCase):
@@ -131,7 +149,7 @@ class FusionTests(unittest.TestCase):
         )
 
         self.assertEqual(bundles["E"].status, BundleStatus.INVALID)
-        self.assertFalse(bundles["E"].e_gate_valid)
+        self.assertFalse(bundles["E"].special_rule_valid)
 
     def test_select_false_e_gate_requires_all_a_d_to_be_supported(self):
         clauses = parse_program_option_clauses(
@@ -148,7 +166,7 @@ class FusionTests(unittest.TestCase):
             semantics=QuestionSemantics(QueryPolarity.SELECT_FALSE, "alignment_vlm"),
         )["E"]
 
-        self.assertTrue(bundle.e_gate_valid)
+        self.assertTrue(bundle.special_rule_valid)
         self.assertEqual(bundle.status, BundleStatus.FULL)
 
     def test_forced_choice_becomes_formal_answer_and_keeps_evidence_unresolved(self):

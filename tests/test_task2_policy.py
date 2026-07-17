@@ -11,17 +11,28 @@ from pcb_aha.contracts import (
     GateDecision,
     QueryPolarity,
 )
-from pcb_aha.evidence_adjudication import (
-    build_answer_bundles as frozen_build_answer_bundles,
-    parse_program_option_clauses as frozen_parse_program_option_clauses,
-)
-from pcb_aha.experience_admission import (
-    filter_visual_case as frozen_filter_visual_case,
-    infer_question_intent as frozen_infer_question_intent,
-    retrieve_skill_cards as frozen_retrieve_skill_cards,
-    retrieve_visual_case as frozen_retrieve_visual_case,
-    select_skills_with_forced as frozen_select_skills_with_forced,
-)
+from pcb_aha.adapters.task2.admission import Task2AdmissionPolicy
+from pcb_aha.adapters.task2.semantics import Task2SemanticsPolicy
+from pcb_aha.stages.evidence_adjudication import build_answer_bundles
+
+
+_FROZEN_ADMISSION = Task2AdmissionPolicy()
+_FROZEN_SEMANTICS = Task2SemanticsPolicy()
+frozen_filter_visual_case = _FROZEN_ADMISSION.filter_visual_case
+frozen_infer_question_intent = _FROZEN_ADMISSION.infer_question_intent
+frozen_retrieve_skill_cards = _FROZEN_ADMISSION.retrieve_skill_cards
+frozen_retrieve_visual_case = _FROZEN_ADMISSION.retrieve_visual_case
+frozen_select_skills_with_forced = _FROZEN_ADMISSION.select_skills_with_forced
+frozen_parse_program_option_clauses = _FROZEN_SEMANTICS.parse_program_option_clauses
+
+
+def frozen_build_answer_bundles(proposed, clauses, alignments, *, semantics):
+    bundles = build_answer_bundles(set(proposed) - {"E"}, clauses, alignments, semantics=semantics)
+    if "E" in proposed:
+        bundles["E"] = _FROZEN_SEMANTICS.evaluate_e_gate(
+            set(proposed), clauses, alignments, query_mode=semantics.polarity
+        )
+    return bundles
 
 
 class Task2PolicyCharacterizationTests(unittest.TestCase):
@@ -161,7 +172,7 @@ class Task2PolicyCharacterizationTests(unittest.TestCase):
         self.assertEqual(new[0].forced_score, old[0].forced_score)
 
     def _old_audits(self, payload, cards):
-        from pcb_aha.experience_admission import parse_skill_gate_audits
+        parse_skill_gate_audits = self.admission.parse_skill_gate_audits
         return parse_skill_gate_audits(deepcopy(payload), deepcopy(cards))
 
     def test_clause_parser_and_diagnostics_match_frozen_behavior(self):
@@ -211,7 +222,7 @@ class Task2PolicyCharacterizationTests(unittest.TestCase):
             )
             self.assertEqual(new, old["E"])
             self.assertEqual(new.status, BundleStatus.FULL)
-            self.assertTrue(new.e_gate_valid)
+            self.assertTrue(new.special_rule_valid)
 
 
 if __name__ == "__main__":

@@ -1,22 +1,29 @@
 import unittest
 
 from pcb_aha.contracts import (
+    AnswerOption,
+    AnswerValue,
     CCEADecision,
     SourceHypothesis,
     DecisionStatus,
     AHAResult,
 )
+from pcb_aha.adapters.task2 import Task2Adapter
 from pcb_aha.reporting import summarize_results
 
 
 def _result(sample_id, gold, baseline, raw, skill, intent, retrieved, admitted):
+    options = {
+        answer: AnswerOption(answer, answer.lower()) for answer in "ABCDE"
+    }
+    value = lambda answer: AnswerValue.for_option(options[answer])
     return AHAResult(
         sample_id=sample_id,
-        gold_answer=gold,
+        gold_answer=value(gold),
         hypotheses={
-            "baseline": SourceHypothesis("baseline", baseline),
-            "raw": SourceHypothesis("raw", raw),
-            "skill": SourceHypothesis("skill", skill),
+            "baseline": SourceHypothesis("baseline", value(baseline)),
+            "raw": SourceHypothesis("raw", value(raw)),
+            "skill": SourceHypothesis("skill", value(skill)),
         },
         decision=CCEADecision(
             DecisionStatus.RESOLVED_BY_EVIDENCE,
@@ -52,7 +59,7 @@ class SkillV42ReportingTests(unittest.TestCase):
             ),
         ]
 
-        report = summarize_results(rows)
+        report = summarize_results(rows, adapter=Task2Adapter())["task_metrics"]
 
         self.assertAlmostEqual(report["baseline_raw_oracle"], 1 / 3)
         self.assertEqual(report["skill_unique_correct_count"], 1)

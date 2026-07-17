@@ -1,22 +1,30 @@
 import unittest
 from types import SimpleNamespace
 
-from pcb_aha.hypothesis_generation import enforce_skill_candidate, request_skill
+from pcb_aha.adapters.task2.hypotheses import (
+    compile_task2_hypothesis, enforce_skill_candidate, request_skill,
+)
 from pcb_aha.contracts import (
     AdmissionMode, SourceHypothesis, FailureBoundaryStatus, GateDecision,
-    SkillAdmissionAudit, SkillKind,
 )
+from pcb_aha.adapters.task2.contracts import SkillAdmissionAudit, SkillKind
 
 
 class CandidateTests(unittest.TestCase):
+    sample = SimpleNamespace(
+        question="Which package?",
+        options=[("A", "x"), ("B", "y"), ("C", "z"), ("D", "w"), ("E", "none")],
+        image_path="x.png",
+    )
+
     def test_rejected_skill_reference_forces_abstain(self):
-        card = SourceHypothesis.from_payload("skill", {"answer":"B", "skill_ids":["rejected"], "observations":[]})
+        card = compile_task2_hypothesis("skill", {"answer":"B", "skill_ids":["rejected"], "observations":[]}, self.sample)
         guarded = enforce_skill_candidate(card, admitted_skill_ids={"admitted"})
         self.assertIsNone(guarded.locked_answer)
         self.assertTrue(guarded.abstain)
 
     def test_skill_e_is_rejected_even_with_partial_ruleouts(self):
-        card = SourceHypothesis.from_payload(
+        card = compile_task2_hypothesis(
             "skill",
             {
                 "answer": "E",
@@ -26,7 +34,7 @@ class CandidateTests(unittest.TestCase):
                     "mapped_option": "E",
                 }],
                 "positive_ruleout_links": ["A"],
-            },
+            }, self.sample,
         )
         guarded = enforce_skill_candidate(
             card, admitted_skill_ids={"s1"}, decision_skill_ids={"s1"},
@@ -57,7 +65,11 @@ class CandidateTests(unittest.TestCase):
                 return SimpleNamespace(payload=next(payloads))
 
         client = Client()
-        sample = SimpleNamespace(question="Which package?", options=[("A", "x"), ("B", "y")], image_path="x.png")
+        sample = SimpleNamespace(
+            question="Which package?",
+            options=[("A", "x"), ("B", "y"), ("C", "z"), ("D", "w"), ("E", "none")],
+            image_path="x.png",
+        )
         audit = SkillAdmissionAudit(
             "s1", GateDecision.APPLICABLE, FailureBoundaryStatus.CLEAR,
             ["pin_layout"], "yes", "yes", 0.8,
@@ -72,5 +84,5 @@ class CandidateTests(unittest.TestCase):
         )
 
         self.assertEqual(client.calls, 2)
-        self.assertEqual(card.locked_answer, "B")
+        self.assertEqual(card.locked_answer.answer_id, "B")
         self.assertTrue(card.provenance["skill_candidate_repair_used"])

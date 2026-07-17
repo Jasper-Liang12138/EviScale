@@ -12,26 +12,26 @@ from pcb_aha.contracts import (
     FailureBoundaryStatus,
     GateDecision,
     InferenceInput,
-    SkillAdmissionAudit,
-    SkillKind,
     TaskCapabilities,
 )
-from pcb_aha.experience_admission import (
-    deduplicate_skill_cards as frozen_deduplicate_skill_cards,
-    duplicate_skill_id_count as frozen_duplicate_skill_id_count,
-    filter_visual_case as frozen_filter_visual_case,
-    forced_admission_score as frozen_forced_admission_score,
-    infer_question_intent as frozen_infer_question_intent,
-    normalize_skill_text as frozen_normalize_skill_text,
-    parse_skill_gate_audits as frozen_parse_skill_gate_audits,
-    prepare_admitted_skill_cards as frozen_prepare_admitted_skill_cards,
-    retrieve_skill_cards as frozen_retrieve_skill_cards,
-    retrieve_visual_case as frozen_retrieve_visual_case,
-    select_diverse_skills as frozen_select_diverse_skills,
-    select_skills_with_forced as frozen_select_skills_with_forced,
-    similarity as frozen_similarity,
-)
+from pcb_aha.adapters.task2.contracts import SkillAdmissionAudit, SkillKind
 from pcb_aha.ports import AdmissionPolicy
+
+
+_FROZEN = Task2AdmissionPolicy()
+frozen_deduplicate_skill_cards = _FROZEN.deduplicate_skill_cards
+frozen_duplicate_skill_id_count = _FROZEN.duplicate_skill_id_count
+frozen_filter_visual_case = _FROZEN.filter_visual_case
+frozen_forced_admission_score = _FROZEN.forced_admission_score
+frozen_infer_question_intent = _FROZEN.infer_question_intent
+frozen_normalize_skill_text = _FROZEN.normalize_skill_text
+frozen_parse_skill_gate_audits = _FROZEN.parse_skill_gate_audits
+frozen_prepare_admitted_skill_cards = _FROZEN.prepare_admitted_skill_cards
+frozen_retrieve_skill_cards = _FROZEN.retrieve_skill_cards
+frozen_retrieve_visual_case = _FROZEN.retrieve_visual_case
+frozen_select_diverse_skills = _FROZEN.select_diverse_skills
+frozen_select_skills_with_forced = _FROZEN.select_skills_with_forced
+frozen_similarity = _FROZEN.similarity
 
 
 class Task2AdmissionPolicyTests(unittest.TestCase):

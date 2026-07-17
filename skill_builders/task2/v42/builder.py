@@ -7,7 +7,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any, Dict, Iterable, List, Tuple
 
-from pcb_aha.contracts import SkillKind
+from pcb_aha.adapters.task2.contracts import SkillKind
 
 
 DECISION_INTENTS = (

@@ -13,14 +13,16 @@ from pcb_aha.contracts import (
     AdmittedExperience,
     ExperienceRecord,
     FailureBoundaryStatus,
-    FilteredVisualCase,
     GateDecision,
     InferenceInput,
+    TransferCriterion,
+    TransferMatch,
+)
+from .contracts import (
+    FilteredVisualCase,
     RawExperienceAudit,
     SkillAdmissionAudit,
     SkillKind,
-    TransferCriterion,
-    TransferMatch,
 )
 from .prompts import raw_transfer_audit_prompt, skill_gate_prompt
 
@@ -418,12 +420,24 @@ class Task2AdmissionPolicy:
     ) -> Tuple[Optional[Any], Optional[Dict[str, Any]]]:
         best = None
         current_signature = signatures.get(current.sample_id, {})
+        current_image = getattr(current, "image_path", None) or next(
+            (asset.uri for asset in getattr(current, "media_assets", ())), ""
+        )
+        current_options = [
+            (option.option_id, option.content) for option in current.options
+        ] if current.options and not isinstance(current.options[0], (list, tuple)) else current.options
         for sample in train_samples:
-            if sample.image_path == current.image_path:
+            sample_image = getattr(sample, "image_path", None) or next(
+                (asset.uri for asset in getattr(sample, "media_assets", ())), ""
+            )
+            if sample_image == current_image:
                 continue
             visual = self.similarity(current_signature, signatures.get(sample.sample_id, {}))
             intent = self.similarity(current.question, sample.question)
-            option_match = self.similarity(current.options, sample.options)
+            sample_options = [
+                (option.option_id, option.content) for option in sample.options
+            ] if sample.options and not isinstance(sample.options[0], (list, tuple)) else sample.options
+            option_match = self.similarity(current_options, sample_options)
             score = 0.65 * visual + 0.25 * intent + 0.10 * option_match
             if best is None or score > best[0]:
                 best = (score, sample, visual, intent, option_match)
@@ -432,10 +446,18 @@ class Task2AdmissionPolicy:
         score, sample, visual, intent, option_match = best
         return sample, {
             "sample_id": sample.sample_id,
-            "image_path": sample.image_path,
+            "image_path": getattr(sample, "image_path", None) or next(
+                (asset.uri for asset in getattr(sample, "media_assets", ())), ""
+            ),
             "question": sample.question,
-            "options": sample.options,
-            "answer": sample.answer,
+            "options": [
+                (option.option_id, option.content) for option in sample.options
+            ] if sample.options and not isinstance(sample.options[0], (list, tuple)) else sample.options,
+            "answer": (
+                sample.gold_answer.answer_id
+                if getattr(sample, "gold_answer", None) is not None
+                else getattr(sample, "answer", None)
+            ),
             "visual_signature": signatures.get(sample.sample_id, {}),
             "retrieval": {
                 "score": score,

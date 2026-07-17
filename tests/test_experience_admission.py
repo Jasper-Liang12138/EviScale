@@ -1,10 +1,15 @@
 import unittest
 
-from pcb_aha.contracts import AdmissionMode, FailureBoundaryStatus, GateDecision, SkillAdmissionAudit, TransferMatch
-from pcb_aha.experience_admission import (
-    filter_visual_case, prepare_admitted_skill_cards, select_diverse_skills,
-    select_skills_with_forced,
-)
+from pcb_aha.contracts import AdmissionMode, FailureBoundaryStatus, GateDecision, TransferMatch
+from pcb_aha.adapters.task2.contracts import SkillAdmissionAudit
+from pcb_aha.adapters.task2.admission import Task2AdmissionPolicy
+
+
+_POLICY = Task2AdmissionPolicy()
+filter_visual_case = _POLICY.filter_visual_case
+prepare_admitted_skill_cards = _POLICY.prepare_admitted_skill_cards
+select_diverse_skills = _POLICY.select_diverse_skills
+select_skills_with_forced = _POLICY.select_skills_with_forced
 
 
 class Stage1Tests(unittest.TestCase):

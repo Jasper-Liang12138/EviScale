@@ -1,6 +1,7 @@
 import unittest
 
 from pcb_aha.adapters.task2.admission import Task2AdmissionPolicy
+from pcb_aha.adapters.task2 import Task2Adapter
 from pcb_aha.config import AHAConfig
 from pcb_aha.contracts import (
     AnswerValue,
@@ -34,6 +35,12 @@ class FakeClient:
 
 
 class Task2RuntimeAdmissionTests(unittest.TestCase):
+    def test_skill_hypothesis_contract_requires_traceable_skill_use_and_one_repair(self):
+        adapter = Task2Adapter()
+        self.assertIn("skill_uses", adapter.hypothesis_required_keys("skill"))
+        self.assertTrue(adapter.should_repair_hypothesis("skill"))
+        self.assertFalse(adapter.should_repair_hypothesis("baseline"))
+
     def test_skill_gate_is_adapter_owned_and_returns_only_admitted_cards(self):
         query = InferenceInput(
             sample_id="sample",

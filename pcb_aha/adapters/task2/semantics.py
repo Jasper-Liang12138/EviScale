@@ -239,5 +239,6 @@ class Task2SemanticsPolicy:
         return AnswerBundle(
             "E",
             BundleStatus.FULL if e_valid else BundleStatus.INVALID,
-            e_gate_valid=e_valid,
+            special_rule_valid=e_valid,
+            metadata={"task2_e_gate_valid": e_valid},
         )

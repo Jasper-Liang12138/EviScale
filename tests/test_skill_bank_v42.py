@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from pcb_aha.contracts import SkillKind
+from pcb_aha.adapters.task2.contracts import SkillKind
 from skill_builders.task2.v42.builder import (
     DecisionSkillMetrics,
     PrimitiveSkillMetrics,

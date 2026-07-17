@@ -1,8 +1,9 @@
 import unittest
 from types import SimpleNamespace
 
-from pcb_aha.hypothesis_generation import (
+from pcb_aha.adapters.task2.hypotheses import (
     SkillCandidateValidationError,
+    compile_task2_hypothesis,
     enforce_skill_candidate,
     request_skill,
 )
@@ -11,9 +12,8 @@ from pcb_aha.contracts import (
     SourceHypothesis,
     FailureBoundaryStatus,
     GateDecision,
-    SkillAdmissionAudit,
-    SkillKind,
 )
+from pcb_aha.adapters.task2.contracts import SkillAdmissionAudit, SkillKind
 
 
 def _payload(answer="C", mapped_option="C", intermediate_concept="three-pin package"):
@@ -34,8 +34,14 @@ def _payload(answer="C", mapped_option="C", intermediate_concept="three-pin pack
 
 
 class SkillV42CandidateTests(unittest.TestCase):
+    sample = SimpleNamespace(
+        question="Which family?",
+        options=[["A", "SOIC"], ["B", "DIP"], ["C", "TO-92"], ["D", "SOT-23"], ["E", "None"]],
+        image_path="x.png",
+    )
+
     def test_skill_candidate_rejects_e_even_with_ruleouts(self):
-        card = SourceHypothesis.from_payload("skill", _payload(answer="E", mapped_option="E"))
+        card = compile_task2_hypothesis("skill", _payload(answer="E", mapped_option="E"), self.sample)
 
         guarded = enforce_skill_candidate(
             card,
@@ -47,7 +53,7 @@ class SkillV42CandidateTests(unittest.TestCase):
         self.assertIn("skill_answer_must_be_a_to_d", guarded.diagnostics)
 
     def test_skill_candidate_requires_decision_program_use(self):
-        card = SourceHypothesis.from_payload("skill", _payload())
+        card = compile_task2_hypothesis("skill", _payload(), self.sample)
 
         guarded = enforce_skill_candidate(
             card,
@@ -59,8 +65,8 @@ class SkillV42CandidateTests(unittest.TestCase):
         self.assertIn("missing_decision_skill_use", guarded.diagnostics)
 
     def test_skill_candidate_requires_matching_option_and_intermediate_concept(self):
-        wrong_mapping = SourceHypothesis.from_payload("skill", _payload(mapped_option="B"))
-        missing_concept = SourceHypothesis.from_payload("skill", _payload(intermediate_concept=""))
+        wrong_mapping = compile_task2_hypothesis("skill", _payload(mapped_option="B"), self.sample)
+        missing_concept = compile_task2_hypothesis("skill", _payload(intermediate_concept=""), self.sample)
 
         wrong_mapping = enforce_skill_candidate(
             wrong_mapping,
@@ -93,7 +99,7 @@ class SkillV42CandidateTests(unittest.TestCase):
         client = Client()
         sample = SimpleNamespace(
             question="Which family?",
-            options=[["A", "SOIC"], ["B", "DIP"], ["C", "TO-92"], ["D", "SOT-23"]],
+            options=[["A", "SOIC"], ["B", "DIP"], ["C", "TO-92"], ["D", "SOT-23"], ["E", "None"]],
             image_path="x.png",
         )
         audit = SkillAdmissionAudit(

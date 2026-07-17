@@ -90,12 +90,38 @@ class PromptComposer:
             "raw": "Use only admitted raw fields; re-check every claim on the current input.",
             "skill": "Apply admitted procedures; re-check every observation on the current input.",
         }
+        schema_factory = getattr(self.adapter, "hypothesis_schema", None)
+        schema = (
+            schema_factory(source)
+            if callable(schema_factory)
+            else {"answer": "...", "observations": [], "claims": [], "reason": "..."}
+        )
         prompt = (
             f"{json.dumps(payload, ensure_ascii=False)}\n{rules[source]} "
-            "Return exactly: {\"answer\":\"...\",\"observations\":[],"
-            "\"claims\":[],\"reason\":\"...\"}."
+            f"Return exactly this schema: {json.dumps(schema, ensure_ascii=False)}."
         )
         return systems[source], prompt
+
+    def hypothesis_repair(
+        self,
+        source: str,
+        query: InferenceInput,
+        invalid_payload: Mapping[str, Any],
+        *,
+        admitted_raw: Sequence[Mapping[str, Any]] = (),
+        admitted_skills: Sequence[Mapping[str, Any]] = (),
+    ) -> tuple[str, str]:
+        system, original = self.hypothesis(
+            source,
+            query,
+            admitted_raw=admitted_raw,
+            admitted_skills=admitted_skills,
+        )
+        return system, (
+            f"{original}\n[Invalid Initial Hypothesis]\n"
+            f"{json.dumps(dict(invalid_payload), ensure_ascii=False)}\n"
+            "Repair once. Preserve source isolation and use only current-input evidence."
+        )
 
     def verify_observations(
         self,

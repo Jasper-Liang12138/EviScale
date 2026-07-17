@@ -1,18 +1,22 @@
 import unittest
 
-from pcb_aha import prompts
+from pcb_aha.adapters.task2 import legacy_prompts as prompts
 from pcb_aha.contracts import (
     AdmissionMode,
     FailureBoundaryStatus,
     GateDecision,
-    SkillAdmissionAudit,
-    SkillKind,
 )
+from pcb_aha.adapters.task2.contracts import SkillAdmissionAudit, SkillKind
 from skill_builders.task2.v42.builder import (
     deduplicate_skill_cards,
     infer_question_intent,
 )
-from pcb_aha.experience_admission import retrieve_skill_cards, select_skills_with_forced
+from pcb_aha.adapters.task2.admission import Task2AdmissionPolicy
+
+
+_ADMISSION = Task2AdmissionPolicy()
+retrieve_skill_cards = _ADMISSION.retrieve_skill_cards
+select_skills_with_forced = _ADMISSION.select_skills_with_forced
 
 
 def _skill(skill_id, kind, intent, operation, concept, visual=None):

@@ -13,8 +13,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from pcb_aha.adapters.task2 import filter_samples, load_manifest
-from pcb_aha import prompts
-from pcb_aha.hypothesis_generation import (
+from pcb_aha.adapters.task2 import legacy_prompts as prompts
+from pcb_aha.adapters.task2.hypotheses import (
     SkillCandidateValidationError,
     request_baseline,
     request_raw,
@@ -24,10 +24,9 @@ from pcb_aha.contracts import (
     AdmissionMode,
     FailureBoundaryStatus,
     GateDecision,
-    SkillAdmissionAudit,
-    SkillKind,
     ProblemInstance,
 )
+from pcb_aha.adapters.task2.contracts import SkillAdmissionAudit, SkillKind
 from .grouping import (
     build_induction_groups,
     build_primitive_rows,
@@ -44,8 +43,25 @@ from .builder import (
     validate_decision_skill,
     validate_visual_primitive,
 )
-from pcb_aha.experience_admission import filter_visual_case, retrieve_visual_case
+from pcb_aha.adapters.task2.admission import Task2AdmissionPolicy
 from pcb_aha.vlm_client import OpenRouterVLM
+
+
+_ADMISSION = Task2AdmissionPolicy()
+filter_visual_case = _ADMISSION.filter_visual_case
+retrieve_visual_case = _ADMISSION.retrieve_visual_case
+
+
+def _options(sample: ProblemInstance):
+    return [(option.option_id, option.content) for option in sample.options]
+
+
+def _answer_id(sample: ProblemInstance) -> str:
+    return sample.gold_answer.answer_id if sample.gold_answer is not None else ""
+
+
+def _image_path(sample: ProblemInstance) -> str:
+    return next((asset.uri for asset in sample.media_assets), "")
 
 
 SYSTEM_INDUCTION = (
@@ -134,13 +150,13 @@ def ensure_training_signatures(
         if sample.sample_id in signatures:
             continue
         prompt = prompts.training_skill_signature(
-            sample.question, sample.options or [], str(sample.answer)
+            sample.question, _options(sample), _answer_id(sample)
         )
         response = client.json(
             prompt=prompt,
             repair_prompt=prompts.compact_retry(prompt),
             system=prompts.SYSTEM_SIGNATURE,
-            image_paths=[sample.image_path],
+            image_paths=[_image_path(sample)],
             max_tokens=max_tokens,
             required_keys=required,
         )
@@ -188,12 +204,12 @@ def ensure_baseline_raw_cache(
             )
             raw_audit = {"reason": "no_case"}
         else:
-            audit_prompt = prompts.raw_transfer_audit(sample.question, sample.options or [], raw_case)
+            audit_prompt = prompts.raw_transfer_audit(sample.question, _options(sample), raw_case)
             raw_audit = client.json(
                 prompt=audit_prompt,
                 repair_prompt=prompts.compact_retry(audit_prompt),
                 system=prompts.SYSTEM_GATE,
-                image_paths=[sample.image_path, exemplar.image_path],
+                image_paths=[_image_path(sample), _image_path(exemplar)],
                 max_tokens=gate_max_tokens,
                 required_keys={
                     "same_question_intent",
@@ -213,7 +229,7 @@ def ensure_baseline_raw_cache(
         )
         cache[sample.sample_id] = {
             "sample_id": sample.sample_id,
-            "gold": str(sample.answer).upper(),
+            "gold": _answer_id(sample),
             "baseline": baseline.to_dict(),
             "raw": raw.to_dict(),
             "raw_transfer_audit": raw_audit,
@@ -258,7 +274,7 @@ def audit_applicability(
             prompt=prompt,
             repair_prompt=prompts.compact_retry(prompt),
             system=SYSTEM_APPLICABILITY,
-            image_paths=[sample.image_path for sample in chunk],
+            image_paths=[_image_path(sample) for sample in chunk],
             max_tokens=max_tokens,
             required_keys={"results"},
         ).payload
@@ -375,7 +391,7 @@ def build_decision_programs(
                 })
             records.append({
                 "sample_id": sample.sample_id,
-                "gold": str(sample.answer).upper(),
+                "gold": _answer_id(sample),
                 "skill": skill_answer,
                 "baseline": cached["baseline"].get("locked_answer"),
                 "raw": cached["raw"].get("locked_answer"),

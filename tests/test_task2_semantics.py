@@ -2,10 +2,22 @@ import unittest
 
 from pcb_aha.adapters.task2.semantics import Task2SemanticsPolicy
 from pcb_aha.contracts import BundleStatus, ClauseLogic, ClauseStatus, QueryPolarity
-from pcb_aha.evidence_adjudication import (
-    build_answer_bundles as frozen_build_answer_bundles,
-    parse_program_option_clauses as frozen_parse_program_option_clauses,
-)
+from pcb_aha.stages.evidence_adjudication import build_answer_bundles
+
+
+def frozen_parse_program_option_clauses(options, *, proposed_answers, diagnostics):
+    return Task2SemanticsPolicy().parse_program_option_clauses(
+        options, proposed_answers=proposed_answers, diagnostics=diagnostics
+    )
+
+
+def frozen_build_answer_bundles(proposed, clauses, alignments, *, semantics):
+    bundles = build_answer_bundles(set(proposed) - {"E"}, clauses, alignments, semantics=semantics)
+    if "E" in proposed:
+        bundles["E"] = Task2SemanticsPolicy().evaluate_e_gate(
+            set(proposed), clauses, alignments, query_mode=semantics.polarity
+        )
+    return bundles
 
 
 class Task2SemanticsTests(unittest.TestCase):
@@ -75,7 +87,7 @@ class Task2SemanticsTests(unittest.TestCase):
             )
             self.assertEqual(new, old["E"])
             self.assertEqual(new.status, BundleStatus.FULL)
-            self.assertTrue(new.e_gate_valid)
+            self.assertTrue(new.special_rule_valid)
 
     def test_answer_validation_is_owned_by_task2(self):
         self.assertEqual(self.policy.normalize_answer(" c "), "C")

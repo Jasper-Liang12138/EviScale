@@ -176,8 +176,11 @@ class OpenRouterVLM:
         self.model = model
         self.image_root = image_root
         self.timeout = timeout
-        self.api_base = (os.environ.get("OPENROUTER_BASE_URL") or os.environ.get("PCB_CAPTIONER_API_BASE") or "https://openrouter.ai/api/v1").rstrip("/")
-        self.api_key = os.environ.get("OPENROUTER_API_KEY") or os.environ.get("PCB_CAPTIONER_API_KEY")
+        self.api_base = (
+            os.environ.get("OPENROUTER_BASE_URL")
+            or "https://openrouter.ai/api/v1"
+        ).rstrip("/")
+        self.api_key = os.environ.get("OPENROUTER_API_KEY")
         if not self.api_key:
             raise RuntimeError("OpenRouter API key is not configured")
         self.structured = StructuredVLMClient(self._request)

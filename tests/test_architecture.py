@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 
-from pcb_aha.contracts import SkillBankArtifact, SourceHypothesis
+from pcb_aha.contracts import AnswerOption, AnswerValue, SkillBankArtifact, SourceHypothesis
 from skill_builders.base import BuildContext
 from skill_builders.registry import get_builder, register_builder
 
@@ -11,9 +11,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class ArchitectureTests(unittest.TestCase):
     def test_source_hypothesis_serializes_only_locked_answer(self):
-        payload = SourceHypothesis.from_payload("baseline", {"answer": "B"}).to_dict()
+        answer = AnswerValue.for_option(AnswerOption("B", "beta"))
+        payload = SourceHypothesis.from_payload(
+            "baseline", {"locked_answer": answer.to_dict()}
+        ).to_dict()
 
-        self.assertEqual(payload["locked_answer"], "B")
+        self.assertEqual(payload["locked_answer"], answer.to_dict())
         self.assertNotIn("answer", payload)
 
     def test_skill_bank_artifact_rejects_legacy_untyped_payload(self):
@@ -51,6 +54,27 @@ class ArchitectureTests(unittest.TestCase):
                     offenders.append(str(path.relative_to(ROOT)))
 
         self.assertEqual(offenders, [])
+
+    def test_generic_core_contains_no_task2_reasoning_rules(self):
+        generic_paths = [
+            ROOT / "pcb_aha" / "contracts.py",
+            ROOT / "pcb_aha" / "ports.py",
+            ROOT / "pcb_aha" / "retrieval.py",
+            ROOT / "pcb_aha" / "prompting.py",
+            ROOT / "pcb_aha" / "pipeline.py",
+            ROOT / "pcb_aha" / "runtime.py",
+            ROOT / "pcb_aha" / "reporting.py",
+            *(ROOT / "pcb_aha" / "stages").glob("*.py"),
+        ]
+        forbidden = (
+            "task2", "package_shape", "pin_count", "question_intent",
+            "DECISION_PROGRAM", "VISUAL_PRIMITIVE", "e_gate", "A|B|C|D|E",
+        )
+        offenders = {
+            token: [str(path.relative_to(ROOT)) for path in generic_paths if token in path.read_text(encoding="utf-8")]
+            for token in forbidden
+        }
+        self.assertEqual({token: paths for token, paths in offenders.items() if paths}, {})
 
 
 if __name__ == "__main__":

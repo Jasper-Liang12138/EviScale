@@ -145,7 +145,11 @@ class AHAPipeline:
                 prompt=prompt,
                 query=query,
                 max_tokens=self.config.token_budgets.candidate,
-                required_keys={"answer", "observations", "claims"},
+                required_keys=(
+                    self.adapter.hypothesis_required_keys(source)
+                    if callable(getattr(self.adapter, "hypothesis_required_keys", None))
+                    else {"answer", "observations", "claims"}
+                ),
                 image_paths=(
                     tuple(_media_paths(query))
                     + tuple(
@@ -170,6 +174,39 @@ class AHAPipeline:
                 validator=validator,
                 provenance={"admission_applied": source != "baseline"},
             )
+            if (
+                hypotheses[source].abstain
+                and callable(getattr(self.adapter, "should_repair_hypothesis", None))
+                and self.adapter.should_repair_hypothesis(source)
+            ):
+                system, repair_prompt = self.prompts.hypothesis_repair(
+                    source,
+                    query,
+                    response,
+                    admitted_raw=raw_payload,
+                    admitted_skills=skill_payload,
+                )
+                repaired = self._json(
+                    system=system,
+                    prompt=repair_prompt,
+                    query=query,
+                    max_tokens=self.config.token_budgets.candidate,
+                    required_keys=self.adapter.hypothesis_required_keys(source),
+                    image_paths=_media_paths(query),
+                )
+                hypotheses[source] = generate_source_hypothesis(
+                    source,
+                    repaired,
+                    query=query,
+                    parse_answer=self.adapter.parse_answer,
+                    validator=validator,
+                    provenance={
+                        "admission_applied": True,
+                        "skill_candidate_repair_used": True,
+                    },
+                )
+                if hypotheses[source].abstain:
+                    raise ValueError("invalid hypothesis after one repair")
         return hypotheses
 
     def _compile_clauses(
