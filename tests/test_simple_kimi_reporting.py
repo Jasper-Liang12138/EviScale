@@ -9,7 +9,7 @@ def answer(letter):
     return AnswerValue.for_option(AnswerOption(letter, letter))
 
 
-def result(sample_id, gold="A", skill="A", admitted=1, gate=None, intent="package_recognition"):
+def result(sample_id, gold="A", skill="A", admitted=1, gate=None, intent="package_recognition", raw_mode="TRANSFER"):
     hypotheses = {
         "baseline": SourceHypothesis("baseline", answer("B")),
         "raw": SourceHypothesis("raw", answer("B")),
@@ -28,6 +28,7 @@ def result(sample_id, gold="A", skill="A", admitted=1, gate=None, intent="packag
             "retrieved_count": 6,
             "admitted_count": admitted,
             "gate_decision_counts": gate or {"APPLICABLE": 1, "UNCERTAIN": 0, "REJECT": 5},
+            "raw": {"raw_mode": raw_mode},
         }},
         adjudication={},
     )
@@ -58,3 +59,13 @@ def test_reporting_aggregates_gate_decisions():
 def test_reporting_tracks_unique_skill_rescue():
     metrics = Task2Adapter().report_metrics([result("1", gold="A", skill="A")])
     assert metrics["skill_unique_correct_count"] == 1
+
+
+def test_reporting_tracks_raw_transfer_and_current_only_modes():
+    metrics = Task2Adapter().report_metrics([
+        result("1", raw_mode="TRANSFER"),
+        result("2", raw_mode="CURRENT_ONLY"),
+    ])
+    assert metrics["raw_transfer_count"] == 1
+    assert metrics["raw_current_only_count"] == 1
+    assert metrics["raw_current_only_rate"] == 0.5

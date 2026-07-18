@@ -129,9 +129,14 @@ class Task2Adapter:
         skill_correct = 0
         skill_abstain = 0
         skill_unique = 0
+        raw_transfer_count = 0
+        raw_current_only_count = 0
         intent_coverage = {}
         for result in results:
             diagnostics = result.admission.get("diagnostics", {})
+            raw_mode = str(diagnostics.get("raw", {}).get("raw_mode") or "")
+            raw_transfer_count += int(raw_mode == "TRANSFER")
+            raw_current_only_count += int(raw_mode == "CURRENT_ONLY")
             admitted_count = min(3, int(diagnostics.get("admitted_count") or 0))
             admission_distribution[str(admitted_count)] += 1
             for decision, count in diagnostics.get("gate_decision_counts", {}).items():
@@ -168,5 +173,8 @@ class Task2Adapter:
             "skill_abstain_count": skill_abstain,
             "skill_abstain_rate": rate(skill_abstain),
             "skill_unique_correct_count": skill_unique,
+            "raw_transfer_count": raw_transfer_count,
+            "raw_current_only_count": raw_current_only_count,
+            "raw_current_only_rate": rate(raw_current_only_count),
             "intent_to_skill_coverage": intent_coverage,
         }

@@ -30,12 +30,15 @@ EA 负责检索历史案例和 Skill Cards，审计它们是否适用于当前�
 
 For the current Task2 adapter:
 
-- Raw retrieval uses visual, question, and option similarity.
+- Raw retrieval ranks the training memory by visual, question, and option similarity and recalls the top 3 cases.
+- EA audits all 3 cases independently and selects at most one strict `USE` case by: more `yes`, fewer `no`, more `partial`, then higher retrieval score.
+- A case is eligible only when `transfer_decision == use` and none of the three match fields is `no`.
+- If no case is eligible, Raw-SHG still answers but receives only the current input; no historical image, signature, text, options, or answer is passed downstream.
 - Skill retrieval prefers the same question intent and ranks by `0.7 × visual-field overlap + 0.3 × question/options text overlap`.
 - The top-6 Skill Cards enter a VLM Gate: `APPLICABLE | UNCERTAIN | REJECT`.
 - EA selects 1–3 non-rejected cards with relevance and visual-dimension complementarity; all rejected means the Skill source abstains.
 
-当前 Task2 adapter 中：Raw 按视觉、问题和选项相似度检索；Skill 优先召回相同问题意图，并使用 `0.7 × 视觉字段重合 + 0.3 × 问题/选项文本重合` 排序；top-6 进入三态 Gate；最终按相关性和视觉维度互补录用 1–3 张，全部拒绝时 Skill 路 abstain。
+当前 Task2 adapter 中：Raw 先按视觉、问题和选项相似度召回 top-3，再逐条审计。只有 `transfer_decision == use` 且三个匹配字段都不是 `no` 的案例可以进入 Raw-SHG；候选按 `yes` 更多、`no` 更少、`partial` 更多、检索分更高的顺序选 top-1。若三条都不合格，Raw-SHG 仍然作答，但只接收当前输入，不接收任何历史图片、签名、文本、选项或答案。Skill 则优先召回相同问题意图，按 `0.7 × 视觉字段重合 + 0.3 × 问题/选项文本重合` 排序，top-6 经过 Gate 后录用 1–3 张。
 
 ### Stage 2 — Source-Separated Hypothesis Generation (SHG) / 来源隔离假设生成
 
@@ -143,7 +146,7 @@ export OPENROUTER_BASE_URL='https://openrouter.ai/api/v1'  # optional
 python -m pytest -q
 ```
 
-The `aha-core-v5.0.0` release passes 138 offline tests.
+The `aha-core-v5.0.0` release passes 147 offline tests.
 
 ### 3. Check an experiment environment / 检查实验环境
 

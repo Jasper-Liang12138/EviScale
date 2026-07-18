@@ -107,22 +107,13 @@ class Task2AdmissionPolicy:
             },
         }
 
-    def admit_for_inference(
-        self,
-        query: InferenceInput,
-        experiences: Sequence[ExperienceRecord],
-    ) -> Sequence[AdmittedExperience]:
-        ranked = list(self.admit(query, experiences))
-        if not ranked:
-            return ()
-        selected = ranked[0]
+    @staticmethod
+    def _raw_case(selected: AdmittedExperience) -> Dict[str, Any]:
         experience = selected.experience
         historical = experience.problem
-        case = {
+        return {
             "sample_id": historical.sample_id,
-            "image_path": next(
-                (asset.uri for asset in historical.media_assets), ""
-            ),
+            "image_path": next((asset.uri for asset in historical.media_assets), ""),
             "question": historical.question,
             "options": [
                 (option.option_id, option.content) for option in historical.options
@@ -135,51 +126,128 @@ class Task2AdmissionPolicy:
                 criterion.name: criterion.score for criterion in selected.criteria
             },
         }
+
+    def _audit_raw_candidate(
+        self,
+        query: InferenceInput,
+        selected: AdmittedExperience,
+        case: Dict[str, Any],
+    ) -> Dict[str, Any]:
         if self._runtime_client is None or self._runtime_config is None:
-            audit = {
+            return {
                 "same_question_intent": "partial",
                 "same_visual_pattern": "partial",
                 "same_option_semantics": "partial",
                 "transfer_decision": "fallback",
                 "reason": "runtime gate unavailable",
             }
-        else:
-            options = [(option.option_id, option.content) for option in query.options]
-            prompt = raw_transfer_audit_prompt(query.question, options, case)
-            response = self._runtime_client.generate_json(
-                prompt=prompt,
-                repair_prompt=prompt + "\nReturn one compact JSON object only.",
-                system=(
-                    "You are a PCB external-memory safety gate. Audit applicability "
-                    "without answering the question. Return only JSON."
-                ),
-                image_paths=[asset.uri for asset in query.media_assets]
-                + [asset.uri for asset in historical.media_assets],
-                max_tokens=self._runtime_config.token_budgets.gate,
-                required_keys={
-                    "same_question_intent",
-                    "same_visual_pattern",
-                    "same_option_semantics",
-                    "transfer_decision",
-                },
-            )
-            audit = self._response_payload(response)
-        filtered = self.filter_visual_case(case, audit)
-        metadata = dict(selected.metadata)
-        metadata.update(
-            {
-                "prompt_payload": asdict(filtered),
-                "raw_transfer_audit": dict(audit),
-            }
+        options = [(option.option_id, option.content) for option in query.options]
+        prompt = raw_transfer_audit_prompt(query.question, options, case)
+        response = self._runtime_client.generate_json(
+            prompt=prompt,
+            repair_prompt=prompt + "\nReturn one compact JSON object only.",
+            system=(
+                "You are a PCB external-memory safety gate. Audit applicability "
+                "without answering the question. Return only JSON."
+            ),
+            image_paths=[asset.uri for asset in query.media_assets]
+            + [asset.uri for asset in selected.experience.problem.media_assets],
+            max_tokens=self._runtime_config.token_budgets.gate,
+            required_keys={
+                "same_question_intent",
+                "same_visual_pattern",
+                "same_option_semantics",
+                "transfer_decision",
+            },
         )
-        return (
-            AdmittedExperience(
+        return self._response_payload(response)
+
+    def admit_raw(
+        self,
+        query: InferenceInput,
+        experiences: Sequence[ExperienceRecord],
+    ) -> Dict[str, Any]:
+        retrieved = list(self.admit(query, experiences))[:3]
+        evaluated = []
+        audit_rows = []
+        for retrieval_rank, selected in enumerate(retrieved, 1):
+            case = self._raw_case(selected)
+            audit_payload = self._audit_raw_candidate(query, selected, case)
+            statuses = (
+                self._match(audit_payload.get("same_question_intent")),
+                self._match(audit_payload.get("same_visual_pattern")),
+                self._match(audit_payload.get("same_option_semantics")),
+            )
+            yes_count = sum(status is TransferMatch.YES for status in statuses)
+            no_count = sum(status is TransferMatch.NO for status in statuses)
+            partial_count = sum(
+                status is TransferMatch.PARTIAL for status in statuses
+            )
+            transfer_decision = str(
+                audit_payload.get("transfer_decision") or "fallback"
+            ).lower()
+            eligible = transfer_decision == "use" and no_count == 0
+            audit_row = {
+                "sample_id": selected.experience.problem.sample_id,
+                "retrieval_rank": retrieval_rank,
+                "retrieval_score": selected.score,
+                "transfer_decision": transfer_decision,
+                "same_question_intent": statuses[0].value,
+                "same_visual_pattern": statuses[1].value,
+                "same_option_semantics": statuses[2].value,
+                "yes_count": yes_count,
+                "no_count": no_count,
+                "partial_count": partial_count,
+                "eligible": eligible,
+                "selected": False,
+                "reason": str(audit_payload.get("reason") or ""),
+            }
+            audit_rows.append(audit_row)
+            if not eligible:
+                continue
+            filtered = self.filter_visual_case(case, audit_payload)
+            metadata = dict(selected.metadata)
+            metadata.update({
+                "prompt_payload": asdict(filtered),
+                "raw_transfer_audit": dict(audit_payload),
+                "raw_retrieval_rank": retrieval_rank,
+            })
+            admitted = AdmittedExperience(
                 experience=selected.experience,
                 criteria=selected.criteria,
                 score=selected.score,
                 metadata=metadata,
-            ),
-        )
+            )
+            selection_key = (
+                yes_count,
+                -no_count,
+                partial_count,
+                selected.score,
+                -retrieval_rank,
+            )
+            evaluated.append((selection_key, admitted, audit_row))
+
+        admitted_rows = []
+        selected_sample_id = None
+        if evaluated:
+            _, winner, winner_audit = max(evaluated, key=lambda row: row[0])
+            winner_audit["selected"] = True
+            admitted_rows = [winner]
+            selected_sample_id = winner.experience.problem.sample_id
+        return {
+            "admitted": admitted_rows,
+            "audits": {"candidates": audit_rows},
+            "diagnostics": {
+                "retrieved_count": len(retrieved),
+                "audited_count": len(audit_rows),
+                "eligible_count": len(evaluated),
+                "selected_sample_id": selected_sample_id,
+                "raw_mode": "TRANSFER" if admitted_rows else "CURRENT_ONLY",
+                "selection_rule": (
+                    "yes_desc,no_asc,partial_desc,retrieval_score_desc"
+                ),
+            },
+        }
 
     @staticmethod
     def normalize_skill_text(value: Any) -> str:

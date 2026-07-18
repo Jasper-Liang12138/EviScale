@@ -166,13 +166,18 @@ class AHAPipeline:
                 if callable(validator_factory)
                 else None
             )
+            source_provenance = {"admission_applied": source != "baseline"}
+            if source == "raw":
+                source_provenance["raw_mode"] = (
+                    "TRANSFER" if admission.raw_experiences else "CURRENT_ONLY"
+                )
             hypotheses[source] = generate_source_hypothesis(
                 source,
                 response,
                 query=query,
                 parse_answer=self.adapter.parse_answer,
                 validator=validator,
-                provenance={"admission_applied": source != "baseline"},
+                provenance=source_provenance,
             )
             if (
                 hypotheses[source].abstain

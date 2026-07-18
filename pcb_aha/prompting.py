@@ -87,7 +87,11 @@ class PromptComposer:
         }
         rules = {
             "baseline": "Use only the current input.",
-            "raw": "Use only admitted raw fields; re-check every claim on the current input.",
+            "raw": (
+                "Use only admitted raw fields and re-check every claim on the current "
+                "input. If admitted_raw is empty, inspect only the current input and "
+                "produce an independent current-only hypothesis."
+            ),
             "skill": "Apply admitted procedures; re-check every observation on the current input.",
         }
         schema_factory = getattr(self.adapter, "hypothesis_schema", None)

@@ -71,7 +71,7 @@ class Task2RuntimeAdmissionTests(unittest.TestCase):
         self.assertEqual([row["skill_id"] for row in result["admitted"]], ["decision"])
         self.assertNotIn("rejected", result)
 
-    def test_raw_fallback_removes_historical_answer_from_prompt_payload(self):
+    def test_raw_fallback_returns_current_only_mode_without_history(self):
         current = InferenceInput(
             sample_id="current",
             task="task2",
@@ -111,10 +111,11 @@ class Task2RuntimeAdmissionTests(unittest.TestCase):
 
         policy = Task2AdmissionPolicy()
         policy.bind_runtime(RawClient(), AHAConfig())
-        admitted = policy.admit_for_inference(current, [experience])
-        prompt_payload = admitted[0].metadata["prompt_payload"]
-        self.assertFalse(prompt_payload["raw_transfer_used"])
-        self.assertIsNone(prompt_payload["historical_answer"])
+        result = policy.admit_raw(current, [experience])
+        self.assertEqual(result["admitted"], [])
+        self.assertEqual(result["diagnostics"]["raw_mode"], "CURRENT_ONLY")
+        self.assertEqual(result["diagnostics"]["audited_count"], 1)
+        self.assertFalse(result["audits"]["candidates"][0]["eligible"])
 
 
 if __name__ == "__main__":
