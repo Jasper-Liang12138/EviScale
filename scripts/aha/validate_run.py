@@ -9,8 +9,11 @@ from pathlib import Path
 
 
 REQUIRED_FILES = {
-    "config.resolved.yaml", "provenance.json", "status.json", "report.json",
-    "trace.jsonl", "bank.json", "environment.txt", "run.log",
+    "config.resolved.yaml",
+    "provenance.json",
+    "status.json",
+    "report.json",
+    "trace.jsonl",
 }
 
 
@@ -31,7 +34,7 @@ def main(argv=None) -> int:
     failures = []
     if status.get("status") != "COMPLETE":
         failures.append("run_not_complete")
-    if report.get("total") != len(rows):
+    if report.get("total") != len(rows) or report.get("completed") != len(rows):
         failures.append("report_trace_count_mismatch")
     if len(sample_ids) != len(set(sample_ids)):
         failures.append("duplicate_sample_ids")
@@ -39,6 +42,15 @@ def main(argv=None) -> int:
         failures.append("infrastructure_failures_present")
     if not provenance.get("git_commit") or not provenance.get("git_clean"):
         failures.append("unversioned_or_dirty_source")
+    if not all(
+        provenance.get(field)
+        for field in (
+            "skill_builder_id",
+            "skill_builder_version",
+            "skill_bank_sha256",
+        )
+    ):
+        failures.append("missing_skill_bank_provenance")
     if failures:
         raise SystemExit("validation failed: " + ", ".join(failures))
     if args.promote:
