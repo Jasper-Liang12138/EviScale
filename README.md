@@ -32,4 +32,4 @@ python scripts/aha/validate_run.py \
   --promote
 ```
 
-See `docs/ARCHITECTURE.md` and `docs/EXPERIMENT_GUIDE.md` before changing experiments.
+See `docs/ARCHITECTURE.md`, `docs/EXPERIMENT_GUIDE.md`, and `docs/REPOSITORY_LAYOUT.md` before changing experiments.
