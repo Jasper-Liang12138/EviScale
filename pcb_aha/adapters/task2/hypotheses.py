@@ -61,7 +61,7 @@ def compile_task2_hypothesis(
 def _skill_candidate_error(
     card: SourceHypothesis,
     admitted_skill_ids: Set[str],
-    decision_skill_ids: Set[str],
+    allowed_answer_ids: Set[str],
 ) -> str | None:
     used_ids = {use.skill_id for use in card.skill_uses if use.skill_id}
     referenced_ids = set(card.skill_ids) | used_ids
@@ -71,21 +71,16 @@ def _skill_candidate_error(
         return "no_admitted_skills"
     if illegal_ids:
         return "unadmitted_skill_reference"
-    if answer_id not in {"A", "B", "C", "D"}:
-        return "skill_answer_must_be_a_to_d"
+    if answer_id not in allowed_answer_ids:
+        return "skill_answer_must_be_current_non_special_option"
     if not card.skill_uses:
         return "missing_skill_uses"
+    if any(not use.observed_fields for use in card.skill_uses):
+        return "missing_skill_observed_fields"
     if any(not use.operation_result.strip() for use in card.skill_uses):
         return "missing_skill_operation_result"
     if any(use.mapped_option != answer_id for use in card.skill_uses):
         return "skill_use_option_mismatch"
-    decision_uses = [
-        use for use in card.skill_uses if use.skill_id in decision_skill_ids
-    ]
-    if not decision_uses:
-        return "missing_decision_skill_use"
-    if any(not use.intermediate_concept.strip() for use in decision_uses):
-        return "missing_decision_intermediate_concept"
     return None
 
 
@@ -93,12 +88,9 @@ def enforce_skill_candidate(
     card: SourceHypothesis,
     *,
     admitted_skill_ids: Set[str],
-    decision_skill_ids: Set[str] | None = None,
+    allowed_answer_ids: Set[str],
 ) -> SourceHypothesis:
-    decision_ids = set(
-        admitted_skill_ids if decision_skill_ids is None else decision_skill_ids
-    )
-    error = _skill_candidate_error(card, admitted_skill_ids, decision_ids)
+    error = _skill_candidate_error(card, admitted_skill_ids, allowed_answer_ids)
     if error:
         card.locked_answer = None
         card.abstain = True
@@ -157,17 +149,15 @@ def request_skill(
     max_tokens: int,
 ) -> SourceHypothesis:
     if not cards:
-        raise ValueError("forced skill admission requires a non-empty Skill Bank")
+        return SourceHypothesis(
+            source="skill", locked_answer=None, abstain=True,
+            diagnostics=["no_admitted_skills"],
+            provenance={"skill_admission_mode": "ABSTAIN"},
+        )
     query = _query(sample)
     options = [(row.option_id, row.content) for row in query.options]
     admitted_ids = {str(card.get("skill_id")) for card in cards}
-    decision_ids = {
-        str(card.get("skill_id"))
-        for card in cards
-        if str(card.get("skill_kind") or "").upper() == "DECISION_PROGRAM"
-    }
-    if not decision_ids:
-        raise SkillCandidateValidationError("admission contains no Decision Program")
+    allowed_answer_ids = {option.option_id for option in query.options if option.option_id != "E"}
     prompt = prompts.skill_candidate(query.question, options, cards, audits)
     response = client.json(
         prompt=prompt,
@@ -178,7 +168,7 @@ def request_skill(
         repair_prompt=prompts.compact_retry(prompt),
     )
     card = _card("skill", response.payload, query)
-    error = _skill_candidate_error(card, admitted_ids, decision_ids)
+    error = _skill_candidate_error(card, admitted_ids, allowed_answer_ids)
     if error:
         repair_prompt = prompts.skill_candidate_repair(
             query.question, options, cards, card.to_dict()
@@ -193,18 +183,14 @@ def request_skill(
         )
         card = _card("skill", repaired.payload, query)
         card.provenance["skill_candidate_repair_used"] = True
-        repaired_error = _skill_candidate_error(card, admitted_ids, decision_ids)
+        repaired_error = _skill_candidate_error(card, admitted_ids, allowed_answer_ids)
         if repaired_error:
             raise SkillCandidateValidationError(
                 f"invalid Skill Candidate after repair: {repaired_error}"
             )
-    admission_mode = "FORCED" if any(
-        getattr(audit.admission_mode, "value", audit.admission_mode) == "FORCED"
-        for audit in audits
-    ) else "NORMAL"
-    card.provenance["skill_admission_mode"] = admission_mode
+    card.provenance["skill_admission_mode"] = "NORMAL"
     return enforce_skill_candidate(
         card,
         admitted_skill_ids=admitted_ids,
-        decision_skill_ids=decision_ids,
+        allowed_answer_ids=allowed_answer_ids,
     )

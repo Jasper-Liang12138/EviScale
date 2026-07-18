@@ -5,6 +5,7 @@ pcb_aha/                 clean task-neutral framework / 干净通用框架
   adapters/              task integrations / 任务适配
   stages/                EA, SHG, CCEA algorithms / 三阶段算法
 skill_builders/          task-specific Bank builders / Skill 构建插件
+  task2/simple_kimi_v1/  formal Task2 two-level Kimi Builder / Task2 正式两级 Kimi Builder
 scripts/aha/             stable release CLIs / 稳定正式命令
 configs/                 versioned run configurations / 版本化运行配置
 tests/                   unit and characterization tests / 单测与行为刻画

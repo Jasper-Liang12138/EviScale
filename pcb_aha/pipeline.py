@@ -162,7 +162,7 @@ class AHAPipeline:
                 ),
             )
             validator = (
-                validator_factory(source, admission)
+                validator_factory(source, admission, query)
                 if callable(validator_factory)
                 else None
             )

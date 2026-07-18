@@ -136,6 +136,12 @@ def main(argv=None) -> int:
     (run_dir / "config.resolved.yaml").write_text(
         yaml.safe_dump(resolved_config, sort_keys=False), encoding="utf-8"
     )
+    skill_bank_payload = json.loads(skill_bank.read_text(encoding="utf-8"))
+    configured_builder = str(payload.get("skill_builder") or "")
+    if configured_builder and skill_bank_payload.get("builder_id") != configured_builder:
+        parser.error(
+            "configured skill_builder does not match the Skill Bank artifact"
+        )
     provenance = {
         "run_id": run_id,
         "aha_version": "v5.0",
@@ -148,6 +154,8 @@ def main(argv=None) -> int:
         "config_sha256": hashlib.sha256(config_bytes).hexdigest(),
         "manifest_sha256": _sha256(manifest),
         "skill_bank_sha256": _sha256(skill_bank),
+        "skill_builder_id": str(skill_bank_payload.get("builder_id") or ""),
+        "skill_builder_version": str(skill_bank_payload.get("builder_version") or ""),
         "model": aha_config.model,
         "started_at": datetime.now(timezone.utc).isoformat(),
     }

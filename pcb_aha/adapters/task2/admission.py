@@ -22,7 +22,6 @@ from .contracts import (
     FilteredVisualCase,
     RawExperienceAudit,
     SkillAdmissionAudit,
-    SkillKind,
 )
 from .prompts import raw_transfer_audit_prompt, skill_gate_prompt
 
@@ -78,8 +77,8 @@ class Task2AdmissionPolicy:
         audits = self.parse_skill_gate_audits(
             self._response_payload(response), retrieved
         )
-        admitted_audits = self.select_skills_with_forced(
-            audits, limit=self._runtime_config.max_admitted_skills
+        admitted_audits = self.select_diverse_skills(
+            audits, limit=min(3, self._runtime_config.max_admitted_skills)
         )
         admitted = self.prepare_admitted_skill_cards(
             retrieved, admitted_audits, signature
@@ -93,7 +92,19 @@ class Task2AdmissionPolicy:
                     row.skill_id not in admitted_ids for row in audits
                 ),
             },
-            "diagnostics": {"retrieved_count": len(retrieved)},
+            "diagnostics": {
+                "question_intent": self.infer_question_intent(query.question, options),
+                "retrieved_count": len(retrieved),
+                "retrieved_skill_ids": [str(row.get("skill_id") or "") for row in retrieved],
+                "gate_decision_counts": {
+                    decision.value: sum(row.gate_decision is decision for row in audits)
+                    for decision in GateDecision
+                },
+                "admitted_count": len(admitted),
+                "admitted_skill_ids": [str(row.get("skill_id") or "") for row in admitted],
+                "skill_abstained": not admitted,
+                "duplicate_skill_id_count": self.duplicate_skill_id_count(skills),
+            },
         }
 
     def admit_for_inference(
@@ -219,38 +230,16 @@ class Task2AdmissionPolicy:
         return populated, heldout, accuracy
 
     def deduplicate_skill_cards(self, rows: Iterable[Dict[str, Any]]) -> List[Dict[str, Any]]:
-        by_id: Dict[str, Tuple[int, Dict[str, Any]]] = {}
-        order: List[str] = []
-        for index, row in enumerate(rows):
+        output: List[Dict[str, Any]] = []
+        seen = set()
+        for row in rows:
             if not isinstance(row, dict):
                 continue
             skill_id = str(row.get("skill_id") or "").strip()
-            if not skill_id:
+            if not skill_id or skill_id in seen:
                 continue
-            if skill_id not in by_id:
-                order.append(skill_id)
-                by_id[skill_id] = (index, row)
-            elif self._validation_completeness(row) > self._validation_completeness(by_id[skill_id][1]):
-                by_id[skill_id] = (index, row)
-        output: List[Dict[str, Any]] = []
-        seen_procedures = set()
-        seen_concepts = set()
-        for skill_id in order:
-            row = by_id[skill_id][1]
-            metadata = row.get("metadata", {}) if isinstance(row.get("metadata"), dict) else {}
-            procedure = self.normalize_skill_text(
-                metadata.get("visual_operation") or metadata.get("reasoning_template")
-            )
-            concept = self.normalize_skill_text(metadata.get("intermediate_concept"))
-            if procedure and procedure in seen_procedures:
-                continue
-            if concept and concept in seen_concepts:
-                continue
+            seen.add(skill_id)
             output.append(row)
-            if procedure:
-                seen_procedures.add(procedure)
-            if concept:
-                seen_concepts.add(concept)
         return output
 
     @staticmethod
@@ -322,8 +311,6 @@ class Task2AdmissionPolicy:
             row for row in audits
             if row.gate_decision is not GateDecision.REJECT
             and row.failure_boundary_status is not FailureBoundaryStatus.TRIGGERED
-            and row.question_relevance != "no"
-            and row.option_mapping_possible != "no"
         ]
         selected: List[SkillAdmissionAudit] = []
         covered = set()
@@ -333,7 +320,10 @@ class Task2AdmissionPolicy:
                 relevance = 2 if row.question_relevance == "yes" else 1
                 evidence = 2 if row.required_evidence_present == "yes" else 1
                 novelty = len(set(row.matched_visual_fields) - covered)
-                return priority, relevance, evidence, novelty, row.schema_match_score
+                return (
+                    priority, relevance, evidence, novelty,
+                    row.retrieval_score, row.schema_match_score,
+                )
 
             winner = max(eligible, key=rank)
             eligible.remove(winner)
@@ -341,59 +331,6 @@ class Task2AdmissionPolicy:
             selected.append(winner)
             covered.update(winner.matched_visual_fields)
         return selected
-
-    @staticmethod
-    def _ternary_points(value: str, *, yes: int) -> int:
-        normalized = str(value or "").lower()
-        return yes if normalized == "yes" else 1 if normalized == "partial" else 0
-
-    def forced_admission_score(self, audit: SkillAdmissionAudit) -> int:
-        conflicts = len(audit.violated_failure_boundaries)
-        if audit.failure_boundary_status is FailureBoundaryStatus.TRIGGERED and not conflicts:
-            conflicts = 1
-        return (
-            self._ternary_points(audit.question_relevance, yes=3)
-            + self._ternary_points(audit.option_mapping_possible, yes=3)
-            + self._ternary_points(audit.required_evidence_present, yes=2)
-            + self._ternary_points(audit.visual_pattern_match, yes=2)
-            - 3 * conflicts
-        )
-
-    def select_skills_with_forced(
-        self, audits: Iterable[SkillAdmissionAudit], *, limit: int
-    ) -> List[SkillAdmissionAudit]:
-        rows = list(audits)
-        decision_rows = [
-            row for row in rows if row.skill_kind is SkillKind.DECISION_PROGRAM
-        ]
-        primitive_rows = [
-            row for row in rows if row.skill_kind is SkillKind.VISUAL_PRIMITIVE
-        ]
-        selected_decisions = self.select_diverse_skills(decision_rows, limit=1)
-        if selected_decisions:
-            selected_primitives = self.select_diverse_skills(
-                primitive_rows, limit=max(0, min(2, limit - 1)),
-            )
-            return selected_decisions + selected_primitives
-        if not decision_rows:
-            return []
-        for row in decision_rows:
-            row.forced_score = self.forced_admission_score(row)
-        winner = min(
-            decision_rows,
-            key=lambda row: (
-                -row.forced_score,
-                -row.schema_match_score,
-                row.retrieval_rank,
-                row.skill_id,
-            ),
-        )
-        winner.admission_mode = AdmissionMode.FORCED
-        winner.forced_reason = "no_normally_admissible_skill"
-        selected_primitives = self.select_diverse_skills(
-            primitive_rows, limit=max(0, min(2, limit - 1)),
-        )
-        return [winner] + selected_primitives
 
     @staticmethod
     def _tokens(value: Any) -> set:
@@ -467,13 +404,6 @@ class Task2AdmissionPolicy:
             },
         }
 
-    @staticmethod
-    def _task2_skill_kind(value: Any) -> SkillKind:
-        try:
-            return SkillKind(str(value or "VISUAL_PRIMITIVE").upper())
-        except ValueError:
-            return SkillKind.VISUAL_PRIMITIVE
-
     def retrieve_skill_cards(
         self,
         bank_payload: Dict[str, Any],
@@ -485,113 +415,54 @@ class Task2AdmissionPolicy:
     ) -> List[Dict[str, Any]]:
         raw_skills = bank_payload.get("skills", []) if isinstance(bank_payload, dict) else []
         skills = self.deduplicate_skill_cards(raw_skills)
-        ranked = {kind: [] for kind in SkillKind}
         current_intent = self.infer_question_intent(question, options)
+        visible_fields = {
+            str(key) for key, value in signature.items()
+            if value not in (None, "", "unknown", [], {})
+        }
+        ranked = []
         for skill in skills:
-            metadata = skill.get("metadata", {}) if isinstance(skill, dict) else {}
-            kind = self._task2_skill_kind(
-                metadata.get("skill_kind") or skill.get("skill_kind")
+            metadata = skill.get("metadata", {}) if isinstance(skill.get("metadata"), dict) else skill
+            required_fields = {str(item) for item in metadata.get("required_visual_fields", [])}
+            visual_score = (
+                len(required_fields & visible_fields) / len(required_fields)
+                if required_fields else 0.0
             )
-            pattern = metadata.get("visual_pattern", {})
-            visual_score = self.similarity(signature, pattern)
-            skill_intent = str(metadata.get("question_intent") or metadata.get("intent") or "")
-            intent_score = (
-                1.0
-                if skill_intent == current_intent
-                else self.similarity(question, skill_intent)
-            )
-            option_score = self.similarity(
-                options,
+            text_score = self.similarity(
+                {"question": question, "options": options},
                 {
-                    "intermediate_concept": metadata.get("intermediate_concept"),
-                    "option_mapping_schema": metadata.get("option_mapping_schema"),
-                    "option_semantics": metadata.get("option_semantics"),
+                    "applicability_conditions": metadata.get("applicability_conditions", []),
+                    "procedure": metadata.get("procedure", []),
+                    "failure_boundaries": metadata.get("failure_boundaries", []),
                 },
             )
-            if kind is SkillKind.DECISION_PROGRAM:
-                retrieval_score = (
-                    0.50 * intent_score + 0.30 * option_score + 0.20 * visual_score
-                )
-            else:
-                retrieval_score = (
-                    0.65 * visual_score + 0.20 * intent_score + 0.15 * option_score
-                )
-            validation = (
-                skill.get("validation", {})
-                if isinstance(skill.get("validation"), dict)
-                else {}
-            )
-            heldout = int(
-                validation.get("heldout_samples")
-                or len(validation.get("heldout_ids", []))
-            )
-            coverage = len(self._tokens(pattern) & self._tokens(signature))
-            ranked[kind].append((
-                retrieval_score,
-                heldout,
-                coverage,
-                visual_score,
-                intent_score,
-                option_score,
-                skill,
-            ))
-        for values in ranked.values():
-            values.sort(
-                key=lambda row: (
-                    -row[0], -row[1], -row[2], str(row[6].get("skill_id") or "")
-                )
-            )
-
-        decision_quota = min(3, (top_k + 1) // 2)
-        primitive_quota = min(3, max(0, top_k - decision_quota))
-        chosen = (
-            [
-                (SkillKind.DECISION_PROGRAM, row)
-                for row in ranked[SkillKind.DECISION_PROGRAM][:decision_quota]
-            ]
-            + [
-                (SkillKind.VISUAL_PRIMITIVE, row)
-                for row in ranked[SkillKind.VISUAL_PRIMITIVE][:primitive_quota]
-            ]
-        )
-        output = []
-        for rank, (kind, row) in enumerate(chosen, 1):
-            score, _, _, visual_score, intent_score, option_score, skill = row
-            metadata = skill.get("metadata", {})
+            skill_intent = str(metadata.get("question_intent") or "")
+            exact_intent = skill_intent == current_intent
+            retrieval_score = 0.70 * visual_score + 0.30 * text_score
+            ranked.append((exact_intent, retrieval_score, visual_score, text_score, skill))
+        ranked.sort(key=lambda row: (-int(row[0]), -row[1], str(row[4].get("skill_id") or "")))
+        same_intent = [row for row in ranked if row[0]]
+        other_intents = [row for row in ranked if not row[0]]
+        chosen = same_intent[:top_k]
+        if len(chosen) < top_k:
+            chosen.extend(other_intents[:top_k - len(chosen)])
+        output: List[Dict[str, Any]] = []
+        for rank, (exact_intent, score, visual_score, text_score, skill) in enumerate(chosen, 1):
+            metadata = skill.get("metadata", {}) if isinstance(skill.get("metadata"), dict) else skill
             output.append({
                 "skill_id": skill.get("skill_id"),
                 "schema_match_score": visual_score,
                 "retrieval_score": score,
                 "retrieval_rank": rank,
-                "intent_match_score": intent_score,
-                "option_match_score": option_score,
-                "skill_kind": kind.value,
-                "question_intent": (
-                    metadata.get("question_intent") or metadata.get("intent")
-                ),
-                "primitive_type": (
-                    metadata.get("primitive_type") or metadata.get("skill_view")
-                ),
-                "visual_pattern": metadata.get("visual_pattern", {}),
-                "input_requirements": (
-                    metadata.get("input_requirements")
-                    or metadata.get("applicability_conditions", [])
-                ),
-                "visual_operation": (
-                    metadata.get("visual_operation")
-                    or metadata.get("reasoning_template", [])
-                ),
-                "intermediate_concept": metadata.get("intermediate_concept", ""),
-                "option_conditioned": bool(metadata.get("option_conditioned")),
-                "option_semantics": metadata.get("option_semantics", ""),
-                "hard_negative_boundaries": (
-                    metadata.get("hard_negative_boundaries")
-                    or metadata.get("failure_boundary", [])
-                ),
-                "option_mapping_schema": metadata.get(
-                    "option_mapping_schema",
-                    "map the intermediate concept to current option semantics",
-                ),
+                "intent_match": exact_intent,
+                "text_match_score": text_score,
+                "question_intent": metadata.get("question_intent"),
+                "visual_dimensions": list(metadata.get("visual_dimensions", [])),
+                "required_visual_fields": list(metadata.get("required_visual_fields", [])),
+                "applicability_conditions": list(metadata.get("applicability_conditions", [])),
+                "procedure": list(metadata.get("procedure", [])),
+                "failure_boundaries": list(metadata.get("failure_boundaries", [])),
+                "support_sample_ids": list(metadata.get("support_sample_ids", [])),
             })
         return output
 
@@ -601,39 +472,16 @@ class Task2AdmissionPolicy:
         admitted_audits: List[SkillAdmissionAudit],
         current_signature: Dict[str, Any],
     ) -> List[Dict[str, Any]]:
+        del current_signature
         by_id = {str(card.get("skill_id") or ""): card for card in retrieved}
         output: List[Dict[str, Any]] = []
         for audit in admitted_audits:
             card = by_id.get(audit.skill_id)
             if card is None:
                 continue
-            if audit.admission_mode is AdmissionMode.FORCED:
-                primitive_type = str(card.get("primitive_type") or "")
-                output.append({
-                    "skill_id": audit.skill_id,
-                    "skill_kind": audit.skill_kind.value,
-                    "admission_mode": AdmissionMode.FORCED.value,
-                    "matched_visual_pattern": {
-                        field: current_signature.get(field)
-                        for field in audit.matched_visual_fields
-                        if current_signature.get(field) not in (None, "", "unknown", [])
-                    },
-                    "visual_operation": deepcopy(card.get("visual_operation")),
-                    "intermediate_concept": (
-                        ""
-                        if primitive_type in {"component_identity", "application_mapping"}
-                        else card.get("intermediate_concept", "")
-                    ),
-                    "matched_visual_fields": list(audit.matched_visual_fields),
-                    "missing_required_fields": list(audit.missing_required_fields),
-                    "violated_failure_boundaries": list(
-                        audit.violated_failure_boundaries
-                    ),
-                })
-                continue
-            normal = deepcopy(card)
-            normal["admission_mode"] = AdmissionMode.NORMAL.value
-            output.append(normal)
+            admitted = deepcopy(card)
+            admitted["admission_mode"] = AdmissionMode.NORMAL.value
+            output.append(admitted)
         return output
 
     def parse_skill_gate_audits(
@@ -677,6 +525,7 @@ class Task2AdmissionPolicy:
                     raw.get("required_evidence_present") or "partial"
                 ).lower(),
                 schema_match_score=float(card.get("schema_match_score") or 0.0),
+                retrieval_score=float(card.get("retrieval_score") or 0.0),
                 option_mapping_possible=str(
                     raw.get("option_mapping_possible") or "partial"
                 ).lower(),
@@ -692,7 +541,6 @@ class Task2AdmissionPolicy:
                     for item in raw.get("violated_failure_boundaries", [])
                 ],
                 retrieval_rank=int(card.get("retrieval_rank") or 0),
-                skill_kind=self._task2_skill_kind(card.get("skill_kind")),
             ))
         return audits
 

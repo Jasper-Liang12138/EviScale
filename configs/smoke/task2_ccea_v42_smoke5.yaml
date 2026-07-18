@@ -2,14 +2,14 @@ aha_version: v5.0
 ccea_version: v4.2
 task_adapter: pcb_bench.task2
 representation_schema_version: task2.visual_signature.v42
-skill_builder: task2.v42
+skill_builder: task2.simple_kimi_v1
 artifact_tier: smoke
 artifact_root: /work/home/PCB_AHA/artifacts
-run_id: task2_structured_aha_v5_smoke5_retry2
+run_id: task2_structured_aha_v5_simple_kimi_smoke5
 model: qwen/qwen3-vl-30b-a3b-instruct
 paths:
   manifest: /work/home/PCB_AHA/data/manifests/task2_seed13_170_50_50.jsonl
-  skill_bank: /work/home/PCB_AHA/artifacts/development/task2_skill_v42_imported/skill_bank.json
+  skill_bank: /work/home/PCB_AHA/artifacts/development/task2_simple_kimi_v1/skill_bank.json
   signature_cache: /work/home/PCB_AHA/cache/signatures/task2_seed13.jsonl
   image_root: /work/home/PCB_AHA/data/Task2-Image-Text-QA_and_CQ_evaluation
 run:

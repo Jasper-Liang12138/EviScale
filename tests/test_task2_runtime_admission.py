@@ -60,13 +60,13 @@ class Task2RuntimeAdmissionTests(unittest.TestCase):
         policy.bind_runtime(FakeClient(), AHAConfig())
         result = policy.admit_skills(query, [{
             "skill_id": "decision",
-            "skill_kind": "DECISION_PROGRAM",
-            "metadata": {
-                "skill_kind": "DECISION_PROGRAM",
-                "question_intent": "component_family",
-                "visual_pattern": {"pin_count": "3"},
-                "intermediate_concept": "three-pin package",
-            },
+            "question_intent": "component_family",
+            "visual_dimensions": ["pin_count"],
+            "required_visual_fields": ["pin_count"],
+            "applicability_conditions": ["Pin count is visible."],
+            "procedure": ["Count pins in the current image."],
+            "failure_boundaries": ["Pins are obscured."],
+            "support_sample_ids": ["s1", "s2"],
         }])
         self.assertEqual([row["skill_id"] for row in result["admitted"]], ["decision"])
         self.assertNotIn("rejected", result)

@@ -14,7 +14,7 @@ if str(ROOT) not in sys.path:
 
 from skill_builders.base import BuildContext
 from skill_builders.registry import get_builder
-import skill_builders.task2.v42  # noqa: F401
+import skill_builders.task2.simple_kimi_v1  # noqa: F401
 
 
 def main(argv=None) -> int:

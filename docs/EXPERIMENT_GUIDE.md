@@ -10,7 +10,7 @@ Put dataset codecs, answer semantics, admission rubrics, evidence dimensions, an
 
 ## Skill Builder Experiments
 
-Add `skill_builders/<task>/<name>/` implementing `SkillBankBuilder`. Core code may consume `SkillBankArtifact` but may never import a concrete Builder.
+Add `skill_builders/<task>/<name>/` implementing `SkillBankBuilder`. Core code may consume `SkillBankArtifact` but may never import a concrete Builder. Task2's only formal Builder is `task2.simple_kimi_v1`; runtime retrieval admits 1–3 cards from a top-6 shortlist and abstains when every card is rejected.
 
 ## Run Tiers
 
@@ -31,7 +31,7 @@ Add `skill_builders/<task>/<name>/` implementing `SkillBankBuilder`. Core code m
 
 ### Skill Builder 实验
 
-新的 Skill 构建方法放在 `skill_builders/<task>/<name>/`。核心只能读取标准 `SkillBankArtifact`，禁止导入具体 Builder。
+新的 Skill 构建方法放在 `skill_builders/<task>/<name>/`。核心只能读取标准 `SkillBankArtifact`，禁止导入具体 Builder。Task2 唯一正式 Builder 是 `task2.simple_kimi_v1`；运行时从 top-6 中录用 1–3 张 Skill，全部被拒绝时 Skill 路 abstain。
 
 ### 结果分层
 

@@ -12,10 +12,6 @@ from pcb_aha.contracts import (
 )
 
 
-class SkillKind(str, Enum):
-    DECISION_PROGRAM = "DECISION_PROGRAM"
-    VISUAL_PRIMITIVE = "VISUAL_PRIMITIVE"
-
 
 @dataclass
 class VisualCase:
@@ -53,13 +49,11 @@ class SkillAdmissionAudit:
     question_relevance: str
     required_evidence_present: str
     schema_match_score: float
+    retrieval_score: float = 0.0
     option_mapping_possible: str = "partial"
     gate_reason: str = ""
     visual_pattern_match: str = "partial"
     missing_required_fields: List[str] = field(default_factory=list)
     violated_failure_boundaries: List[str] = field(default_factory=list)
     admission_mode: AdmissionMode = AdmissionMode.NONE
-    forced_score: int = 0
-    forced_reason: str = ""
     retrieval_rank: int = 0
-    skill_kind: SkillKind = SkillKind.DECISION_PROGRAM
