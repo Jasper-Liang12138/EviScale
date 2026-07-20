@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from dataclasses import asdict
 from copy import deepcopy
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
+from pcb_aha.budgeting import ea_gate_output_tokens, estimate_text_tokens
 from pcb_aha.contracts import (
     AdmissionMode,
     AdmittedExperience,
@@ -48,6 +51,8 @@ class Task2AdmissionPolicy:
         self,
         query: InferenceInput,
         skills: Sequence[Mapping[str, Any]],
+        *,
+        audit_feedback: Optional[Mapping[str, Any]] = None,
     ) -> Dict[str, Any]:
         if self._runtime_client is None or self._runtime_config is None or not skills:
             return {"admitted": [], "audits": {}, "diagnostics": {}}
@@ -59,10 +64,18 @@ class Task2AdmissionPolicy:
             top_k=self._runtime_config.skill_retrieval_top_k,
             question=query.question,
             options=options,
+            audit_feedback=audit_feedback,
         )
         if not retrieved:
             return {"admitted": [], "audits": {}, "diagnostics": {}}
-        prompt = skill_gate_prompt(query.question, options, signature, retrieved)
+        dropped_for_budget = []
+        prompt = skill_gate_prompt(query.question, options, signature, retrieved, audit_feedback)
+        while len(retrieved) > 1 and estimate_text_tokens(prompt) > self._runtime_config.input_budgets.ea_gate:
+            dropped_for_budget.append(str(retrieved[-1].get("skill_id") or ""))
+            retrieved = retrieved[:-1]
+            prompt = skill_gate_prompt(
+                query.question, options, signature, retrieved, audit_feedback
+            )
         response = self._runtime_client.generate_json(
             prompt=prompt,
             repair_prompt=prompt + "\nReturn one compact JSON object only.",
@@ -71,8 +84,10 @@ class Task2AdmissionPolicy:
                 "without answering the question. Return only JSON."
             ),
             image_paths=[asset.uri for asset in query.media_assets],
-            max_tokens=self._runtime_config.token_budgets.gate,
+            max_tokens=ea_gate_output_tokens(len(retrieved)),
+            retry_max_tokens=self._runtime_config.token_budgets.gate_retry,
             required_keys={"gate_results"},
+            **self._runtime_config.sampling.for_role("ea_gate").to_kwargs(),
         )
         audits = self.parse_skill_gate_audits(
             self._response_payload(response), retrieved
@@ -104,6 +119,16 @@ class Task2AdmissionPolicy:
                 "admitted_skill_ids": [str(row.get("skill_id") or "") for row in admitted],
                 "skill_abstained": not admitted,
                 "duplicate_skill_id_count": self.duplicate_skill_id_count(skills),
+                "audit_feedback_applied": bool(audit_feedback),
+                "budget_dropped_skill_ids": dropped_for_budget,
+                "gate_input_budget": {
+                    "estimated_tokens": estimate_text_tokens(prompt),
+                    "limit": self._runtime_config.input_budgets.ea_gate,
+                    "protected_over_budget": (
+                        estimate_text_tokens(prompt)
+                        > self._runtime_config.input_budgets.ea_gate
+                    ),
+                },
             },
         }
 
@@ -132,6 +157,7 @@ class Task2AdmissionPolicy:
         query: InferenceInput,
         selected: AdmittedExperience,
         case: Dict[str, Any],
+        audit_feedback: Optional[Mapping[str, Any]] = None,
     ) -> Dict[str, Any]:
         if self._runtime_client is None or self._runtime_config is None:
             return {
@@ -142,7 +168,9 @@ class Task2AdmissionPolicy:
                 "reason": "runtime gate unavailable",
             }
         options = [(option.option_id, option.content) for option in query.options]
-        prompt = raw_transfer_audit_prompt(query.question, options, case)
+        prompt = raw_transfer_audit_prompt(
+            query.question, options, case, audit_feedback
+        )
         response = self._runtime_client.generate_json(
             prompt=prompt,
             repair_prompt=prompt + "\nReturn one compact JSON object only.",
@@ -152,13 +180,15 @@ class Task2AdmissionPolicy:
             ),
             image_paths=[asset.uri for asset in query.media_assets]
             + [asset.uri for asset in selected.experience.problem.media_assets],
-            max_tokens=self._runtime_config.token_budgets.gate,
+            max_tokens=ea_gate_output_tokens(1),
+            retry_max_tokens=self._runtime_config.token_budgets.gate_retry,
             required_keys={
                 "same_question_intent",
                 "same_visual_pattern",
                 "same_option_semantics",
                 "transfer_decision",
             },
+            **self._runtime_config.sampling.for_role("ea_gate").to_kwargs(),
         )
         return self._response_payload(response)
 
@@ -166,13 +196,20 @@ class Task2AdmissionPolicy:
         self,
         query: InferenceInput,
         experiences: Sequence[ExperienceRecord],
+        *,
+        audit_feedback: Optional[Mapping[str, Any]] = None,
     ) -> Dict[str, Any]:
-        retrieved = list(self.admit(query, experiences))[:3]
-        evaluated = []
-        audit_rows = []
-        for retrieval_rank, selected in enumerate(retrieved, 1):
+        retrieved = list(
+            self.admit(query, experiences, audit_feedback=audit_feedback)
+            if audit_feedback
+            else self.admit(query, experiences)
+        )[:3]
+        def evaluate(row):
+            retrieval_rank, selected = row
             case = self._raw_case(selected)
-            audit_payload = self._audit_raw_candidate(query, selected, case)
+            audit_payload = self._audit_raw_candidate(
+                query, selected, case, audit_feedback
+            )
             statuses = (
                 self._match(audit_payload.get("same_question_intent")),
                 self._match(audit_payload.get("same_visual_pattern")),
@@ -202,9 +239,8 @@ class Task2AdmissionPolicy:
                 "selected": False,
                 "reason": str(audit_payload.get("reason") or ""),
             }
-            audit_rows.append(audit_row)
             if not eligible:
-                continue
+                return retrieval_rank, None, audit_row
             filtered = self.filter_visual_case(case, audit_payload)
             metadata = dict(selected.metadata)
             metadata.update({
@@ -225,7 +261,19 @@ class Task2AdmissionPolicy:
                 selected.score,
                 -retrieval_rank,
             )
-            evaluated.append((selection_key, admitted, audit_row))
+            return retrieval_rank, (selection_key, admitted, audit_row), audit_row
+
+        started = time.perf_counter()
+        workers = min(
+            len(retrieved) or 1,
+            max(1, int(getattr(self._runtime_config.concurrency, "ea_workers", 4)) - 1),
+        )
+        with ThreadPoolExecutor(max_workers=workers) as executor:
+            rows = list(executor.map(evaluate, enumerate(retrieved, 1)))
+        rows.sort(key=lambda row: row[0])
+        evaluated = [row[1] for row in rows if row[1] is not None]
+        audit_rows = [row[2] for row in rows]
+        audit_elapsed = time.perf_counter() - started
 
         admitted_rows = []
         selected_sample_id = None
@@ -246,6 +294,13 @@ class Task2AdmissionPolicy:
                 "selection_rule": (
                     "yes_desc,no_asc,partial_desc,retrieval_score_desc"
                 ),
+                "parallel_audit": {
+                    "candidate_count": len(retrieved),
+                    "max_workers": workers,
+                    "barrier_reached": True,
+                    "elapsed_seconds": audit_elapsed,
+                },
+                "audit_feedback_applied": bool(audit_feedback),
             },
         }
 
@@ -417,6 +472,29 @@ class Task2AdmissionPolicy:
             else 0.0
         )
 
+    def _audit_gap_score(
+        self,
+        audit_feedback: Optional[Mapping[str, Any]],
+        *,
+        dimensions: Iterable[str],
+        content: Any,
+    ) -> float:
+        if not audit_feedback:
+            return 0.0
+        requested = {
+            str(value)
+            for value in audit_feedback.get("missing_evidence_dimensions", [])
+            if str(value or "").strip()
+        }
+        available = {str(value) for value in dimensions if str(value or "").strip()}
+        dimension_score = (
+            len(requested & available) / len(requested) if requested else 0.0
+        )
+        clause_score = self.similarity(
+            audit_feedback.get("failed_clauses", []), content
+        )
+        return 0.70 * dimension_score + 0.30 * clause_score
+
     def retrieve_visual_case(
         self,
         current: Any,
@@ -480,6 +558,7 @@ class Task2AdmissionPolicy:
         top_k: int,
         question: str = "",
         options: Any = None,
+        audit_feedback: Optional[Mapping[str, Any]] = None,
     ) -> List[Dict[str, Any]]:
         raw_skills = bank_payload.get("skills", []) if isinstance(bank_payload, dict) else []
         skills = self.deduplicate_skill_cards(raw_skills)
@@ -506,16 +585,30 @@ class Task2AdmissionPolicy:
             )
             skill_intent = str(metadata.get("question_intent") or "")
             exact_intent = skill_intent == current_intent
-            retrieval_score = 0.70 * visual_score + 0.30 * text_score
-            ranked.append((exact_intent, retrieval_score, visual_score, text_score, skill))
-        ranked.sort(key=lambda row: (-int(row[0]), -row[1], str(row[4].get("skill_id") or "")))
+            base_score = 0.70 * visual_score + 0.30 * text_score
+            gap_score = self._audit_gap_score(
+                audit_feedback,
+                dimensions=metadata.get("visual_dimensions", []),
+                content={
+                    "applicability_conditions": metadata.get("applicability_conditions", []),
+                    "procedure": metadata.get("procedure", []),
+                    "failure_boundaries": metadata.get("failure_boundaries", []),
+                },
+            )
+            retrieval_score = (
+                0.75 * base_score + 0.25 * gap_score
+                if audit_feedback
+                else base_score
+            )
+            ranked.append((exact_intent, retrieval_score, visual_score, text_score, gap_score, skill))
+        ranked.sort(key=lambda row: (-int(row[0]), -row[1], str(row[5].get("skill_id") or "")))
         same_intent = [row for row in ranked if row[0]]
         other_intents = [row for row in ranked if not row[0]]
         chosen = same_intent[:top_k]
         if len(chosen) < top_k:
             chosen.extend(other_intents[:top_k - len(chosen)])
         output: List[Dict[str, Any]] = []
-        for rank, (exact_intent, score, visual_score, text_score, skill) in enumerate(chosen, 1):
+        for rank, (exact_intent, score, visual_score, text_score, gap_score, skill) in enumerate(chosen, 1):
             metadata = skill.get("metadata", {}) if isinstance(skill.get("metadata"), dict) else skill
             output.append({
                 "skill_id": skill.get("skill_id"),
@@ -524,6 +617,7 @@ class Task2AdmissionPolicy:
                 "retrieval_rank": rank,
                 "intent_match": exact_intent,
                 "text_match_score": text_score,
+                "audit_gap_score": gap_score,
                 "question_intent": metadata.get("question_intent"),
                 "visual_dimensions": list(metadata.get("visual_dimensions", [])),
                 "required_visual_fields": list(metadata.get("required_visual_fields", [])),
@@ -616,6 +710,8 @@ class Task2AdmissionPolicy:
         self,
         query: InferenceInput,
         experiences: Sequence[ExperienceRecord],
+        *,
+        audit_feedback: Optional[Mapping[str, Any]] = None,
     ) -> Sequence[AdmittedExperience]:
         query_signature = query.metadata.get("visual_signature", {})
         ranked = []
@@ -624,12 +720,23 @@ class Task2AdmissionPolicy:
             visual = self.similarity(query_signature, experience_signature)
             intent = self.similarity(query.question, experience.problem.question)
             option_match = self.similarity(query.options, experience.problem.options)
-            score = 0.65 * visual + 0.25 * intent + 0.10 * option_match
+            base_score = 0.65 * visual + 0.25 * intent + 0.10 * option_match
+            gap_score = self._audit_gap_score(
+                audit_feedback,
+                dimensions=experience_signature.keys(),
+                content={
+                    "question": experience.problem.question,
+                    "options": [option.content for option in experience.problem.options],
+                },
+            )
+            score = 0.75 * base_score + 0.25 * gap_score if audit_feedback else base_score
             criteria = (
                 TransferCriterion("visual_similarity", visual),
                 TransferCriterion("intent_similarity", intent),
                 TransferCriterion("option_similarity", option_match),
             )
+            if audit_feedback:
+                criteria += (TransferCriterion("audit_gap_similarity", gap_score),)
             ranked.append((
                 -score,
                 index,

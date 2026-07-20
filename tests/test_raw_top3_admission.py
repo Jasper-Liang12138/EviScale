@@ -47,12 +47,14 @@ def admitted(sample_id, score):
 
 class AuditClient:
     def __init__(self, rows):
-        self.rows = list(rows)
+        self.rows = dict(rows)
         self.calls = []
 
     def generate_json(self, **kwargs):
         self.calls.append(kwargs)
-        return self.rows[len(self.calls) - 1]
+        payload = json.loads(kwargs["prompt"].splitlines()[1])
+        sample_id = payload["historical_case"]["sample_id"]
+        return self.rows[sample_id]
 
 
 def audit(intent="yes", visual="yes", options="yes", decision="use"):
@@ -68,7 +70,10 @@ def audit(intent="yes", visual="yes", options="yes", decision="use"):
 def policy_with_ranked(rows, audits):
     policy = Task2AdmissionPolicy()
     policy.admit = lambda query, experiences: rows
-    client = AuditClient(audits)
+    client = AuditClient({
+        row.experience.problem.sample_id: audit_row
+        for row, audit_row in zip(rows, audits)
+    })
     policy.bind_runtime(client, AHAConfig())
     return policy, client
 
@@ -171,7 +176,27 @@ class CandidateClient:
 
     def generate_json(self, **kwargs):
         self.calls.append(kwargs)
-        return {"answer": "A", "observations": [], "claims": [], "reason": "current"}
+        payload = json.loads(kwargs["prompt"].splitlines()[0])
+        asset_id = payload["image_sequence"][0]["asset_id"]
+        return {
+            "answer": "A",
+            "evidence": [{
+                "local_id": "E1",
+                "evidence_type": "VISUAL_FACT",
+                "content": "Eight pins are visible.",
+                "dimension": "pin_count",
+                "groundings": [{
+                    "asset_id": asset_id,
+                    "region_description": "component pins",
+                    "bbox_norm": None,
+                }],
+                "transfer_condition": "",
+                "transfer_limit": "",
+                "skill_id": "",
+                "applicability": "",
+                "failure_boundary": "",
+            }],
+        }
 
     def call_stats(self):
         return {}
@@ -190,9 +215,13 @@ def test_current_only_raw_shg_receives_no_historical_media_or_payload():
     )
     hypotheses = pipeline._generate_hypotheses(current_query(), admission)
     assert len(client.calls) == 2
-    raw_call = client.calls[1]
+    raw_call = next(
+        call for call in client.calls
+        if "Separate current and historical assets" in call["system"]
+    )
     assert raw_call["image_paths"] == ("current.png",)
     prompt_payload = json.loads(raw_call["prompt"].splitlines()[0])
     assert prompt_payload["admitted_raw"] == []
     assert hypotheses["raw"].provenance["raw_mode"] == "CURRENT_ONLY"
+    assert hypotheses["raw"].provenance["single_call_shg"] is True
     assert hypotheses["raw"].locked_answer.answer_id == "A"

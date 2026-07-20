@@ -26,10 +26,10 @@ class Task2Adapter:
         answer_mode=AnswerMode.MULTIPLE_CHOICE,
     )
 
-    def __init__(self) -> None:
+    def __init__(self, *, semantic_parser: Any = None) -> None:
         self.dataset_codec = Task2DatasetCodec()
         self.admission_policy = Task2AdmissionPolicy()
-        self.semantics_policy = Task2SemanticsPolicy()
+        self.semantics_policy = Task2SemanticsPolicy(semantic_parser)
         self.evidence_policy = Task2EvidencePolicy()
 
     def to_problem(self, record: Mapping[str, Any]) -> ProblemInstance:
@@ -76,7 +76,7 @@ class Task2Adapter:
 
     @staticmethod
     def hypothesis_required_keys(source: str) -> set[str]:
-        keys = {"answer", "observations", "claims"}
+        keys = {"answer", "evidence_ids", "claims", "reason"}
         if source == "skill":
             keys.add("skill_uses")
         return keys
@@ -85,8 +85,11 @@ class Task2Adapter:
     def hypothesis_schema(source: str) -> Mapping[str, Any]:
         schema = {
             "answer": "A|B|C|D|E",
-            "observations": [{"id": "O1", "text": "...", "dimension": "..."}],
-            "claims": [{"id": "C1", "text": "...", "supports": ["O1"]}],
+            "evidence_ids": ["program-generated-grounded-evidence-id"],
+            "claims": [{
+                "text": "...",
+                "supporting_evidence_ids": ["program-generated-grounded-evidence-id"],
+            }],
             "reason": "...",
         }
         if source == "skill":
