@@ -4,8 +4,17 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import shutil
+import sys
 from pathlib import Path
+
+import yaml
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from pcb_aha.pipeline import AHA_VERSION, CCEA_VERSION
+from pcb_aha.run_state import canonical_success_rows, is_success_row, read_jsonl
 
 
 REQUIRED_FILES = {
@@ -14,32 +23,71 @@ REQUIRED_FILES = {
     "status.json",
     "report.json",
     "trace.jsonl",
+    "attempts.jsonl",
+    "failures.jsonl",
+    "run_segments.jsonl",
 }
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="Validate and optionally promote a PCB-AHA staging run.")
+    parser = argparse.ArgumentParser(
+        description="Validate and optionally promote an AHA Core v6 run."
+    )
     parser.add_argument("--run-dir", type=Path, required=True)
     parser.add_argument("--promote", action="store_true")
-    parser.add_argument("--formal-root", type=Path, default=Path("/work/home/PCB_AHA/artifacts/formal"))
+    parser.add_argument(
+        "--formal-root",
+        type=Path,
+        default=Path("/work/home/PCB_AHA/artifacts/formal"),
+    )
     args = parser.parse_args(argv)
-    missing = sorted(name for name in REQUIRED_FILES if not (args.run_dir / name).is_file())
+
+    missing = sorted(
+        name for name in REQUIRED_FILES if not (args.run_dir / name).is_file()
+    )
     if missing:
         raise SystemExit(f"missing run files: {', '.join(missing)}")
-    status = json.loads((args.run_dir / "status.json").read_text(encoding="utf-8"))
-    report = json.loads((args.run_dir / "report.json").read_text(encoding="utf-8"))
-    provenance = json.loads((args.run_dir / "provenance.json").read_text(encoding="utf-8"))
-    rows = [json.loads(line) for line in (args.run_dir / "trace.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
-    sample_ids = [str(row.get("sample_id") or "") for row in rows]
+
+    config = yaml.safe_load(
+        (args.run_dir / "config.resolved.yaml").read_text(encoding="utf-8")
+    )
+    status = json.loads(
+        (args.run_dir / "status.json").read_text(encoding="utf-8")
+    )
+    report = json.loads(
+        (args.run_dir / "report.json").read_text(encoding="utf-8")
+    )
+    provenance = json.loads(
+        (args.run_dir / "provenance.json").read_text(encoding="utf-8")
+    )
+    trace_rows = read_jsonl(args.run_dir / "trace.jsonl")
+    canonical = canonical_success_rows(trace_rows)
+    success_rows = [row for row in trace_rows if is_success_row(row)]
+    final_failures = read_jsonl(args.run_dir / "failures.jsonl")
+    segments = read_jsonl(args.run_dir / "run_segments.jsonl")
+
     failures = []
+    if not isinstance(config, dict) or (
+        config.get("aha_version") != AHA_VERSION
+        or config.get("ccea_version") != CCEA_VERSION
+    ):
+        failures.append("incompatible_config_version")
     if status.get("status") != "COMPLETE":
         failures.append("run_not_complete")
-    if report.get("total") != len(rows) or report.get("completed") != len(rows):
+    if final_failures or int(report.get("skipped_count") or 0):
+        failures.append("final_sample_failures")
+    if (
+        report.get("total") != len(canonical)
+        or report.get("completed") != len(canonical)
+        or report.get("requested_count") != len(canonical)
+    ):
         failures.append("report_trace_count_mismatch")
-    if len(sample_ids) != len(set(sample_ids)):
-        failures.append("duplicate_sample_ids")
+    if len(success_rows) != len(canonical):
+        failures.append("duplicate_successful_sample_ids")
     if report.get("infrastructure_failure_count", 0):
         failures.append("infrastructure_failures_present")
+    if not segments:
+        failures.append("missing_run_segments")
     if not provenance.get("git_commit") or not provenance.get("git_clean"):
         failures.append("unversioned_or_dirty_source")
     if not all(
@@ -51,8 +99,10 @@ def main(argv=None) -> int:
         )
     ):
         failures.append("missing_skill_bank_provenance")
+
     if failures:
         raise SystemExit("validation failed: " + ", ".join(failures))
+
     if args.promote:
         destination = args.formal_root / args.run_dir.name
         if destination.exists():

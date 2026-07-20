@@ -1,38 +1,32 @@
-# Experiment Guide
+# AHA Core v6.0 Experiment Guide
 
-## Core Experiments
+## Configuration
 
-Change `pcb_aha/stages/`, `prompting.py`, or `pipeline.py` only for task-neutral AHA method experiments. Add generic tests and Task2 characterization tests.
+Every run declares exact versions:
 
-## Task Experiments
+~~~yaml
+aha_version: v6.0
+ccea_version: v5.0-source-grounded-clause-v1
+~~~
 
-Put dataset codecs, answer semantics, admission rubrics, evidence dimensions, and task prompts under `pcb_aha/adapters/<task>/`. Register the adapter in `pcb_aha/adapters/registry.py`.
+Sampling, input budgets, token budgets, concurrency, audit rounds, and failure policy are YAML-configurable. Resolved configuration is immutable after run creation.
 
-## Skill Builder Experiments
+## Development Order
 
-Add `skill_builders/<task>/<name>/` implementing `SkillBankBuilder`. Core code may consume `SkillBankArtifact` but may never import a concrete Builder. Task2's only formal Builder is `task2.simple_kimi_v1`; runtime retrieval admits 1–3 cards from a top-6 shortlist and abstains when every card is rejected.
+1. Run the complete offline suite.
+2. Run the hardcoding scan in test_architecture.py.
+3. Create a unique Smoke5 run id and run from EA.
+4. Inspect status.json, failures.jsonl, and canonical metrics.
+5. Run Eval100 only from a clean tagged commit.
+6. Validate staging artifacts with validate_run.py.
+7. Promote only COMPLETE runs.
 
-## Run Tiers
+## Failure Handling
 
-- `smoke`: 5-20 samples for infrastructure validation.
-- `development`: exploratory results.
-- `staging`: complete candidate formal runs.
-- `formal`: immutable validated runs.
+Default behavior is sample_error_policy: skip with exactly two attempts. Remaining failures produce COMPLETE_WITH_SKIPS, which cannot be promoted.
 
-## 中文
+Resume uses successful canonical trace rows as completed state. It reruns missing or failed samples and regenerates the report from the complete trace.
 
-### 核心方法实验
+## Isolation
 
-只有研究任务无关的 EA、SHG、CCEA 方法时，才修改 `pcb_aha/stages/`、`prompting.py` 或 `pipeline.py`。必须同时增加通用测试和 Task2 行为刻画测试。
-
-### 任务适配实验
-
-数据读取、答案语义、准入 rubric、证据维度和任务 prompt 放在 `pcb_aha/adapters/<task>/`，并在 adapter registry 注册。
-
-### Skill Builder 实验
-
-新的 Skill 构建方法放在 `skill_builders/<task>/<name>/`。核心只能读取标准 `SkillBankArtifact`，禁止导入具体 Builder。Task2 唯一正式 Builder 是 `task2.simple_kimi_v1`；运行时从 top-6 中录用 1–3 张 Skill，全部被拒绝时 Skill 路 abstain。
-
-### 结果分层
-
-`smoke` 用于 5-20 条基础设施验证；`development` 用于探索；`staging` 用于完整候选正式运行；`formal` 保存通过验证的不可变结果。
+Do not modify core defaults for one experiment. Put variants in a new YAML config and immutable run directory. Never place secrets, generated Skill Banks, traces, reports, or caches in Git.

@@ -1,4 +1,4 @@
-"""PCB-AHA: Experience Admission, Hypothesis Generation, and Evidence Adjudication."""
+"""AHA: Experience Admission, Hypothesis Generation, and Evidence Adjudication."""
 
 from .config import AHAConfig, TokenBudgets
 

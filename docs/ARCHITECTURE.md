@@ -1,60 +1,36 @@
-# Structured PCB-AHA 5.0 Architecture
+# AHA Core v6.0 Architecture
 
-```text
+~~~text
 ProblemInstance
-      | project without gold
-      v
-InferenceInput
-      |
-      v
-Experience Admission (EA)
-      |
-      v
-Source-Separated Hypothesis Generation (SHG)
-  Baseline | Raw | Skill
-      |
-      v
-Cross-Candidate Evidence Adjudication (CCEA v4.2)
-      |
-      v
-strict final candidate + audit trace
-```
+  → InferenceInput (gold removed)
+  → Parallel EA
+  → EA Barrier
+  → Parallel single-call Baseline / Raw / Skill SHG
+  → SHG Barrier
+  → Strict-equivalence Evidence Fusion
+  → Independent Clause Verifier calls
+  → Python AND/OR + Query Polarity + Bundle
+  → FULL / PARTIAL / INVALID / NEI
+  → Contrastive / Strict
+  → second full round only when all candidates are INVALID
+~~~
 
-The generic core is organized by responsibility:
+## Core Boundaries
 
-- `contracts.py`: task-neutral typed data.
-- `ports.py`: adapters, stores, clients, and artifact ports.
-- `retrieval.py`: named weighted similarity channels.
-- `stages/`: EA, SHG, and CCEA pure stage logic.
-- `prompting.py`: immutable source-fair role constraints plus adapter context.
-- `pipeline.py`: dependency-injected three-stage orchestration.
-- `runtime.py`: stores, cache namespace, and artifact composition.
-- `adapters/`: dataset, admission, semantics, evidence, and task reporting rules.
+contracts.py owns task-neutral evidence, clause, bundle, decision, and audit types. grounded_evidence.py validates source evidence. evidence_fusion.py executes strict-equivalence merging. stages/evidence_adjudication.py validates Clause Verdicts and executes formal logic. pipeline.py coordinates stage barriers and remains fail-fast.
 
-Task2 owns PCB signatures, five intents, legacy clause parsing, A-E validation, the special E rule, and v4.2 Skill admission. None of these appear in generic stages.
+Task adapters own answer parsing, query polarity, clause parsing, special option semantics, retrieval fields, and task prompts. Task2 alone depends on Stanza and Pillow.
 
-## 中文
+## Runtime Boundary
 
-```text
-ProblemInstance（可含标准答案，仅用于评估）
-      | 投影并删除 gold
-      v
-InferenceInput（正式推理输入）
-      |
-      v
-经验准入 EA
-      |
-      v
-来源隔离假设生成 SHG
-  Baseline | Raw | Skill
-      |
-      v
-跨候选证据裁决 CCEA v4.2
-      |
-      v
-严格最终候选 + 可审计 trace
-```
+~~~text
+Pass 1: run every pending sample
+Pass 2: rerun Pass-1 failures once
+Report: rebuild from canonical successful trace rows
+~~~
 
-通用核心按职责拆分：`contracts.py` 定义数据契约，`ports.py` 定义依赖接口，`stages/` 保存三阶段纯逻辑，`prompting.py` 固定来源公平约束，`pipeline.py` 负责依赖注入编排，`runtime.py` 负责缓存和 artifacts，`adapters/` 保存任务规则。
+A successful retry supersedes an earlier skip. Formal promotion requires COMPLETE, zero final failures, clean provenance, and a report matching canonical trace results.
 
-Task2 的 PCB 视觉签名、五类 intent、旧 clause parser、A-E 合法化、E 特殊规则和 v4.2 Skill 准入全部位于 Task2 adapter，不进入通用 Stage。
+## 中文摘要
+
+通用核心只处理来源隔离、证据契约、匿名融合、Clause 三值判断和程序化逻辑。A–E、E 特殊规则、PCB intent、Stanza 解析和 Task2 Skill 准入全部留在 Task2 adapter。Pipeline 保持异常透明；Runner 负责长实验续跑、跳过、二次重试和完整报告重建。
