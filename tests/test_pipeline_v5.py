@@ -1,9 +1,9 @@
 import unittest
 
 from pcb_aha.adapters.reference_text_qa import ReferenceTextQAAdapter
-from pcb_aha.contracts import AnswerValue
+from pcb_aha.contracts import AnswerValue, AtomicEvidence
 from pcb_aha.pipeline import AHAPipeline
-from pcb_aha.prompting import PromptComposer
+from pcb_aha.prompting import CCEAPromptMask, PromptComposer
 from pcb_aha.contracts import ClauseLogic, OptionClause
 
 
@@ -32,36 +32,45 @@ class FakeClient:
     def generate_json(self, **kwargs):
         self.prompts.append(kwargs["prompt"])
         required = kwargs["required_keys"]
-        if "answer" in required:
+        if required == {"answer", "evidence"}:
+            import json
+
+            payload, _ = json.JSONDecoder().raw_decode(kwargs["prompt"])
+            asset_id = payload["image_sequence"][0]["asset_id"]
             return {
                 "answer": "Blue",
-                "observations": [{"text": "The word blue is stated", "dimension": "text"}],
-                "claims": [],
-            }
-        if required == {"verification"}:
-            return {
-                "verification": [{
-                    "id": "AO1",
-                    "status": "VERIFIED",
-                    "visible_evidence": "The input states blue",
-                }]
-            }
-        if required == {"query_mode", "arguments", "alignments"}:
-            clause_id = f"{self.answer_id}:clause:1"
-            return {
-                "query_mode": "SELECT_TRUE",
-                "arguments": [{
-                    "id": "ARG0",
-                    "observation_ids": ["AO1"],
+                "evidence": [{
+                    "local_id": "E1",
+                    "evidence_type": "VISUAL_FACT",
+                    "content": "The text states blue.",
                     "dimension": "text",
-                    "answer": self.answer_id,
-                    "clause_id": clause_id,
+                    "groundings": [{
+                        "asset_id": asset_id,
+                        "region_description": "question text",
+                        "bbox_norm": None,
+                    }],
+                    "transfer_condition": "",
+                    "transfer_limit": "",
+                    "skill_id": "",
+                    "applicability": "",
+                    "failure_boundary": "",
                 }],
-                "alignments": {
-                    self.answer_id: {
-                        clause_id: {"status": "SUPPORTS", "argument_ids": ["ARG0"]}
-                    }
-                },
+            }
+        if required == {"merge_groups"}:
+            return {"merge_groups": []}
+        if "decisive_evidence_ids" in required:
+            import json
+
+            payload, _ = json.JSONDecoder().raw_decode(kwargs["prompt"])
+            return {
+                "clause_id": payload["clause"]["clause_id"],
+                "truth": "ENTAILED",
+                "decisive_evidence_ids": [
+                    payload["atomic_evidence"][0]["evidence_id"]
+                ],
+                "opposing_evidence_ids": [],
+                "rejected_evidence": [],
+                "nei_reason": None,
             }
         raise AssertionError(required)
 
@@ -70,18 +79,23 @@ class FakeClient:
 
 
 class PipelineTests(unittest.TestCase):
-    def test_alignment_prompt_contains_candidate_scoped_json_schema(self):
+    def test_clause_prompt_contains_flat_anonymous_verdict_schema(self):
         adapter = ReferenceTextQAAdapter()
         query = adapter.to_problem({
             "sample_id": "schema", "question": "Question", "gold_answer": "answer"
         }).to_inference_input()
         clause = OptionClause("candidate:clause:1", "candidate", "answer", ClauseLogic.AND_REQUIRED)
-        _, prompt = PromptComposer(adapter).alignment(
-            query, ["candidate"], {"candidate": [clause]}, []
+        clauses = {"candidate": [clause]}
+        mask = CCEAPromptMask.create(query, {"candidate"}, clauses, opaque=True)
+        _, prompt = PromptComposer(adapter).clause_verifier(
+            [AtomicEvidence("AE1", "answer", "text", ["baseline"])],
+            clause,
+            mask=mask,
         )
-        self.assertIn('"arguments": [', prompt)
-        self.assertIn('"candidate:clause:1": {', prompt)
-        self.assertIn('"status": "SUPPORTS|REFUTES|NEI"', prompt)
+        self.assertIn('"clause": {', prompt)
+        self.assertNotIn("candidate:clause:1", prompt)
+        self.assertIn('"truth": "NEI"', prompt)
+        self.assertIn('"decisive_evidence_ids": []', prompt)
 
     def test_text_qa_runs_end_to_end_without_gold_leakage(self):
         adapter = ReferenceTextQAAdapter()
@@ -103,9 +117,12 @@ class PipelineTests(unittest.TestCase):
 
         report = pipeline.run([problem])
 
-        self.assertEqual(report["aha_version"], "v5.0")
-        self.assertEqual(report["ccea_version"], "v4.2")
+        self.assertEqual(report["aha_version"], "v6.0")
+        self.assertEqual(
+            report["ccea_version"], "v5.0-source-grounded-clause-v1"
+        )
         self.assertEqual(writer.traces[0]["decision"]["final_answer"], answer_id)
+        self.assertTrue(writer.traces[0]["adjudication"]["clause_prompt_mask"]["opaque"])
         self.assertEqual(len(writer.traces), 1)
         self.assertNotIn("gold_answer", "\n".join(client.prompts))
 

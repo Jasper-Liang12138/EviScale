@@ -7,6 +7,7 @@ from pcb_aha.contracts import (
     AnswerValue,
     BundleStatus,
     ClauseLogic,
+    ClauseTruth,
     DecisionStatus,
     ExperienceRecord,
     InferenceInput,
@@ -16,8 +17,8 @@ from pcb_aha.contracts import (
     TransferCriterion,
 )
 from pcb_aha.stages.evidence_adjudication import (
-    align_evidence_to_candidates,
     build_answer_bundles,
+    parse_clause_verdicts,
     select_by_evidence,
 )
 from pcb_aha.stages.experience_admission import run_experience_admission
@@ -41,9 +42,7 @@ class AdmissionTests(unittest.TestCase):
     def test_rejected_skill_material_is_not_exposed(self):
         current = query()
         experience = ExperienceRecord(
-            "experience",
-            current,
-            AnswerValue.for_option(current.options[0]),
+            "experience", current, AnswerValue.for_option(current.options[0])
         )
 
         class Policy:
@@ -99,44 +98,40 @@ class HypothesisTests(unittest.TestCase):
 
 
 class AdjudicationTests(unittest.TestCase):
-    def test_arbitrary_candidate_ids_flow_through_alignment(self):
+    def test_arbitrary_candidate_ids_flow_through_clause_verdicts(self):
         clauses = {
             "candidate-alpha": [
-                OptionClause("alpha-clause", "candidate-alpha", "visible mark", ClauseLogic.AND_REQUIRED)
+                OptionClause(
+                    "alpha-clause",
+                    "candidate-alpha",
+                    "visible mark",
+                    ClauseLogic.AND_REQUIRED,
+                )
             ]
         }
-        aligned = align_evidence_to_candidates(
+        verdicts = parse_clause_verdicts(
             {
-                "query_mode": "SELECT_TRUE",
-                "arguments": [{
-                    "id": "raw-arg",
-                    "answer": "candidate-alpha",
+                "results": [{
                     "clause_id": "alpha-clause",
-                    "observation_ids": ["AO1"],
-                    "dimension": "shape",
-                }],
-                "alignments": {
-                    "candidate-alpha": {
-                        "alpha-clause": {"status": "SUPPORTS", "argument_ids": ["raw-arg"]}
-                    }
-                },
+                    "truth": "ENTAILED",
+                    "evidence_ids": ["AE1"],
+                }]
             },
             clauses=clauses,
-            verified_observation_ids={"AO1"},
+            evidence_ids={"AE1"},
         )
-        bundles = build_answer_bundles(
-            {"candidate-alpha"}, clauses, aligned["alignments"]
-        )
+        bundles = build_answer_bundles({"candidate-alpha"}, clauses, verdicts)
         decision = select_by_evidence(
             bundles, proposed_answers={"candidate-alpha"}
         )
+        self.assertEqual(verdicts["alpha-clause"].truth, ClauseTruth.ENTAILED)
         self.assertEqual(bundles["candidate-alpha"].status, BundleStatus.FULL)
         self.assertEqual(decision.final_answer, "candidate-alpha")
 
     def test_special_rule_is_generic_and_explicit(self):
         bundles = {
-            "ordinary": {"status": "INVALID", "argument_ids": []},
-            "none-of-these": {"status": "FULL", "argument_ids": []},
+            "ordinary": {"status": "INVALID"},
+            "none-of-these": {"status": "FULL"},
         }
         decision = select_by_evidence(
             bundles,
