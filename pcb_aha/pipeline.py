@@ -402,17 +402,7 @@ class AHAPipeline:
                 for source in active_sources
             }
             for source in active_sources:
-                try:
-                    hypotheses[source] = futures[source].result()
-                except Exception as error:
-                    hypotheses[source] = SourceHypothesis(
-                        source,
-                        None,
-                        abstain=True,
-                        diagnostics=[
-                            f"source_grounded_error:{type(error).__name__}:{error}"
-                        ],
-                    )
+                hypotheses[source] = futures[source].result()
         wave_elapsed = time.perf_counter() - wave_started
         if "skill" not in hypotheses:
             hypotheses["skill"] = SourceHypothesis(

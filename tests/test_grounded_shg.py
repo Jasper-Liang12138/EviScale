@@ -2,6 +2,8 @@ import json
 import threading
 import time
 
+import pytest
+
 from pcb_aha.adapters.task2 import Task2Adapter
 from pcb_aha.config import AHAConfig, ConcurrencyConfig
 from pcb_aha.contracts import (
@@ -210,6 +212,41 @@ def test_shg_uses_one_parallel_source_grounded_wave_with_barrier():
     assert list(hypotheses) == ["baseline", "raw", "skill"]
     assert pipeline._last_shg_diagnostics["single_call_wave"]["barrier_reached"]
     assert pipeline._last_shg_diagnostics["ccea_started_after_shg_barrier"]
+
+
+def test_shg_source_failure_propagates_to_evaluation_runner():
+    pipeline = AHAPipeline(
+        adapter=Task2Adapter(),
+        client=Client(),
+        experience_store=EmptyStore(),
+        skill_store=EmptyStore(),
+        artifact_writer=Writer(),
+        config=AHAConfig(concurrency=ConcurrencyConfig(shg_workers=3)),
+    )
+
+    def source_grounded(source, query_value, admission, **kwargs):
+        if source == "raw":
+            raise RuntimeError("raw provider failure")
+        item = GroundedEvidence(
+            f"GE_{source}",
+            "Eight pins are visible.",
+            "pin_count",
+            [GroundingRef("current:image", "component", None)],
+            "package",
+            EvidenceConfidence.HIGH,
+            True,
+        )
+        return SourceHypothesis(
+            source,
+            AnswerValue.for_option(query_value.options[0]),
+            evidence_ids=[item.evidence_id],
+            evidence_bundle=SourceEvidenceBundle(source, [item], digest=source),
+        )
+
+    pipeline._source_grounded_for_source = source_grounded
+
+    with pytest.raises(RuntimeError, match="raw provider failure"):
+        pipeline._generate_hypotheses(query(), AdmissionResult())
 
 
 def test_ea_raw_and_skill_branches_run_concurrently_and_join():
