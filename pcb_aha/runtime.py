@@ -33,11 +33,37 @@ class JsonArtifactWriter:
         self.directory = Path(directory)
         self.directory.mkdir(parents=True, exist_ok=True)
         self.trace_path = self.directory / "trace.jsonl"
+        self.attempts_path = self.directory / "attempts.jsonl"
+        self.failures_path = self.directory / "failures.jsonl"
         self.report_path = self.directory / "report.json"
 
     def write_trace(self, payload: Mapping[str, Any]) -> None:
         with self.trace_path.open("a", encoding="utf-8") as stream:
             stream.write(json.dumps(payload, ensure_ascii=False, default=str) + "\n")
+
+    @staticmethod
+    def _append_jsonl(path: Path, payload: Mapping[str, Any]) -> None:
+        with path.open("a", encoding="utf-8") as stream:
+            stream.write(json.dumps(payload, ensure_ascii=False, default=str) + "\n")
+
+    def write_attempt(self, payload: Mapping[str, Any]) -> None:
+        self._append_jsonl(self.attempts_path, payload)
+
+    def write_skip(self, sample_id: str, reason: str) -> None:
+        payload = {
+            "sample_id": sample_id,
+            "skipped": True,
+            "skip_reason": reason,
+        }
+        self.write_trace(payload)
+        self._append_jsonl(self.failures_path, payload)
+
+    def write_failures(self, payloads: Sequence[Mapping[str, Any]]) -> None:
+        content = "".join(
+            json.dumps(payload, ensure_ascii=False, default=str) + "\n"
+            for payload in payloads
+        )
+        self.failures_path.write_text(content, encoding="utf-8")
 
     def write_report(self, payload: Mapping[str, Any]) -> None:
         self.report_path.write_text(
