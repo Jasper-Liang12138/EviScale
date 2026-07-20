@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, Iterable, List, Set
 
+from pcb_aha.config import SamplingConfig
 from pcb_aha.contracts import (
     AnswerMode,
     AnswerOption,
@@ -109,6 +110,7 @@ def request_baseline(client: Any, sample: Any, *, max_tokens: int) -> SourceHypo
         max_tokens=max_tokens,
         required_keys={"answer", "observations", "claims"},
         repair_prompt=prompts.compact_retry(prompt),
+        **SamplingConfig().for_role("baseline_shg").to_kwargs(),
     )
     return _card("baseline", response.payload, query)
 
@@ -134,6 +136,7 @@ def request_raw(
         max_tokens=max_tokens,
         required_keys={"answer", "observations", "claims"},
         repair_prompt=prompts.compact_retry(prompt),
+        **SamplingConfig().for_role("raw_shg").to_kwargs(),
     )
     card = _card("raw", response.payload, query)
     card.provenance["raw_transfer_used"] = filtered_case.raw_transfer_used
@@ -166,6 +169,7 @@ def request_skill(
         max_tokens=max_tokens,
         required_keys={"answer", "observations", "claims", "skill_uses"},
         repair_prompt=prompts.compact_retry(prompt),
+        **SamplingConfig().for_role("skill_shg").to_kwargs(),
     )
     card = _card("skill", response.payload, query)
     error = _skill_candidate_error(card, admitted_ids, allowed_answer_ids)
@@ -180,6 +184,7 @@ def request_skill(
             max_tokens=max_tokens,
             required_keys={"answer", "observations", "claims", "skill_uses"},
             repair_prompt=prompts.compact_retry(repair_prompt),
+            **SamplingConfig().for_role("skill_shg").to_kwargs(),
         )
         card = _card("skill", repaired.payload, query)
         card.provenance["skill_candidate_repair_used"] = True

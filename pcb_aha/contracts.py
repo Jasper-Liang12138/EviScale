@@ -138,24 +138,19 @@ class AdmissionMode(str, Enum):
     FORCED = "FORCED"
 
 
-class ObservationStatus(str, Enum):
-    VERIFIED = "VERIFIED"
-    REFUTED = "REFUTED"
-    UNKNOWN = "UNKNOWN"
-
-
 class QueryPolarity(str, Enum):
     SELECT_TRUE = "SELECT_TRUE"
     SELECT_FALSE = "SELECT_FALSE"
 
 
-class ClauseStatus(str, Enum):
-    SUPPORTS = "SUPPORTS"
-    REFUTES = "REFUTES"
+class ClauseTruth(str, Enum):
+    ENTAILED = "ENTAILED"
+    CONTRADICTED = "CONTRADICTED"
     NEI = "NEI"
 
 
 class ClauseLogic(str, Enum):
+    ATOMIC = "ATOMIC"
     AND_REQUIRED = "AND_REQUIRED"
     OR_ALTERNATIVE = "OR_ALTERNATIVE"
     OPTIONAL_NON_VISUAL = "OPTIONAL_NON_VISUAL"
@@ -164,7 +159,14 @@ class ClauseLogic(str, Enum):
 class BundleStatus(str, Enum):
     FULL = "FULL"
     PARTIAL = "PARTIAL"
+    NEI = "NEI"
     INVALID = "INVALID"
+
+
+class EvidenceConfidence(str, Enum):
+    HIGH = "HIGH"
+    MEDIUM = "MEDIUM"
+    LOW = "LOW"
 
 
 class DecisionStatus(str, Enum):
@@ -308,12 +310,106 @@ class SkillUse:
         )
 
 
+@dataclass(frozen=True)
+class GroundingRef:
+    asset_id: str
+    region_description: str
+    bbox_norm: Optional[List[float]] = None
+
+    @classmethod
+    def from_dict(cls, payload: Dict[str, Any]) -> "GroundingRef":
+        bbox = payload.get("bbox_norm")
+        return cls(
+            asset_id=str(payload.get("asset_id") or ""),
+            region_description=str(payload.get("region_description") or ""),
+            bbox_norm=[float(item) for item in bbox] if isinstance(bbox, list) else None,
+        )
+
+
+@dataclass(frozen=True)
+class GroundedEvidence:
+    evidence_id: str
+    content: str
+    dimension: str
+    groundings: List[GroundingRef]
+    scope: str
+    confidence: EvidenceConfidence
+    ccea_eligible: bool
+    evidence_type: str = "VISUAL_FACT"
+    metadata: Dict[str, Any] = field(default_factory=dict)
+
+    @classmethod
+    def from_dict(cls, payload: Dict[str, Any]) -> "GroundedEvidence":
+        confidence = str(payload.get("confidence") or EvidenceConfidence.HIGH.value)
+        return cls(
+            evidence_id=str(payload.get("evidence_id") or ""),
+            content=str(payload.get("content") or ""),
+            dimension=str(payload.get("dimension") or ""),
+            groundings=[
+                GroundingRef.from_dict(item)
+                for item in payload.get("groundings", [])
+                if isinstance(item, dict)
+            ],
+            scope=str(payload.get("scope") or ""),
+            confidence=EvidenceConfidence(confidence),
+            ccea_eligible=bool(payload.get("ccea_eligible")),
+            evidence_type=str(payload.get("evidence_type") or "VISUAL_FACT"),
+            metadata=(
+                dict(payload.get("metadata"))
+                if isinstance(payload.get("metadata"), dict)
+                else {}
+            ),
+        )
+
+
+@dataclass
+class SourceEvidenceBundle:
+    source: str
+    evidence: List[GroundedEvidence] = field(default_factory=list)
+    transfer_relations: List[Dict[str, Any]] = field(default_factory=list)
+    skill_applications: List[Dict[str, Any]] = field(default_factory=list)
+    digest: str = ""
+    diagnostics: Dict[str, Any] = field(default_factory=dict)
+
+    @classmethod
+    def from_dict(cls, payload: Dict[str, Any]) -> "SourceEvidenceBundle":
+        return cls(
+            source=str(payload.get("source") or ""),
+            evidence=[
+                GroundedEvidence.from_dict(item)
+                for item in payload.get("evidence", [])
+                if isinstance(item, dict)
+            ],
+            transfer_relations=[
+                dict(item)
+                for item in payload.get("transfer_relations", [])
+                if isinstance(item, dict)
+            ],
+            skill_applications=[
+                dict(item)
+                for item in payload.get("skill_applications", [])
+                if isinstance(item, dict)
+            ],
+            digest=str(payload.get("digest") or ""),
+            diagnostics=(
+                dict(payload.get("diagnostics"))
+                if isinstance(payload.get("diagnostics"), dict)
+                else {}
+            ),
+        )
+
+    def to_dict(self) -> Dict[str, Any]:
+        return _serialize(asdict(self))
+
+
 @dataclass
 class SourceHypothesis:
     source: str
     locked_answer: Optional[AnswerValue]
     observations: List[Any] = field(default_factory=list)
     claims: List[Any] = field(default_factory=list)
+    evidence_ids: List[str] = field(default_factory=list)
+    evidence_bundle: Optional[SourceEvidenceBundle] = None
     reason: str = ""
     provenance: Dict[str, Any] = field(default_factory=dict)
     skill_ids: List[str] = field(default_factory=list)
@@ -340,6 +436,7 @@ class SourceHypothesis:
         if not skill_ids:
             skill_ids = list(dict.fromkeys(use.skill_id for use in skill_uses if use.skill_id))
         locked_answer = payload.get("locked_answer")
+        evidence_bundle = payload.get("evidence_bundle")
         return cls(
             source=source,
             locked_answer=(
@@ -349,26 +446,33 @@ class SourceHypothesis:
             ),
             observations=payload.get("observations") if isinstance(payload.get("observations"), list) else [],
             claims=claims,
+            evidence_ids=[str(item) for item in payload.get("evidence_ids", [])],
+            evidence_bundle=(
+                SourceEvidenceBundle.from_dict(evidence_bundle)
+                if isinstance(evidence_bundle, dict)
+                else None
+            ),
             reason=str(payload.get("reason") or ""),
             provenance=payload.get("provenance") if isinstance(payload.get("provenance"), dict) else {},
             skill_ids=skill_ids,
             skill_uses=skill_uses,
             positive_ruleout_links=[str(item) for item in payload.get("positive_ruleout_links", [])],
             abstain=bool(payload.get("abstain")),
+            diagnostics=[str(item) for item in payload.get("diagnostics", [])],
         )
 
     def to_dict(self) -> Dict[str, Any]:
         return _serialize(asdict(self))
 
 
-@dataclass
-class AtomicObservation:
-    observation_id: str
+@dataclass(frozen=True)
+class AtomicEvidence:
+    evidence_id: str
     text: str
     dimension: str
     proposed_by: List[str]
-    status: ObservationStatus = ObservationStatus.UNKNOWN
-    visible_evidence: str = ""
+    evidence_type: str = "VISUAL_FACT"
+    metadata: Dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -377,6 +481,23 @@ class OptionClause:
     answer: str
     text: str
     logic: ClauseLogic
+    source_start: int = 0
+    source_end: int = 0
+
+
+@dataclass(frozen=True)
+class ClauseVerdict:
+    clause_id: str
+    truth: ClauseTruth
+    decisive_evidence_ids: List[str] = field(default_factory=list)
+    opposing_evidence_ids: List[str] = field(default_factory=list)
+    rejected_evidence: List[Dict[str, str]] = field(default_factory=list)
+    nei_reason: Optional[str] = None
+    diagnostics: List[str] = field(default_factory=list)
+
+    @property
+    def evidence_ids(self) -> List[str]:
+        return self.decisive_evidence_ids
 
 
 @dataclass(frozen=True)
@@ -393,26 +514,47 @@ class ClauseParseDiagnostic:
     rejected_parts: List[str] = field(default_factory=list)
 
 
-@dataclass
-class EvidenceArgument:
-    argument_id: str
-    observation_ids: List[str]
-    dimension: str
-    answer: str
-    clause_id: str
-    short_claim: str = ""
+@dataclass(frozen=True)
+class SemanticSpec:
+    question: QuestionSemantics
+    clauses: Dict[str, List[OptionClause]]
+    diagnostics: List[ClauseParseDiagnostic] = field(default_factory=list)
 
 
 @dataclass
 class AnswerBundle:
     answer: str
     status: BundleStatus
-    supported_clause_ids: List[str] = field(default_factory=list)
-    refuted_clause_ids: List[str] = field(default_factory=list)
+    entailed_clause_ids: List[str] = field(default_factory=list)
+    contradicted_clause_ids: List[str] = field(default_factory=list)
     unknown_clause_ids: List[str] = field(default_factory=list)
-    argument_ids: List[str] = field(default_factory=list)
+    evidence_ids: List[str] = field(default_factory=list)
+    expression_truth: ClauseTruth = ClauseTruth.NEI
     special_rule_valid: bool = False
     metadata: Dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class InvalidAnswerAudit:
+    answer: str
+    option_text: str
+    expression_truth: ClauseTruth
+    reason_code: str
+    failed_clauses: List[Dict[str, Any]] = field(default_factory=list)
+    evidence_ids: List[str] = field(default_factory=list)
+    missing_evidence_dimensions: List[str] = field(default_factory=list)
+
+
+@dataclass
+class AuditRoundRecord:
+    round_index: int
+    excluded_answers: List[str]
+    hypotheses: Dict[str, SourceHypothesis]
+    bundle_statuses: Dict[str, BundleStatus]
+    retry_triggered: bool
+    termination_reason: str
+    admission: Dict[str, Any] = field(default_factory=dict)
+    invalid_audits: List[InvalidAnswerAudit] = field(default_factory=list)
 
 
 @dataclass
@@ -424,6 +566,25 @@ class CCEADecision:
     tied_answers: List[str] = field(default_factory=list)
     diagnostics: Dict[str, Any] = field(default_factory=dict)
 
+    @classmethod
+    def from_dict(cls, payload: Dict[str, Any]) -> "CCEADecision":
+        return cls(
+            status=DecisionStatus(str(payload["status"])),
+            final_answer=(
+                str(payload["final_answer"])
+                if payload.get("final_answer") is not None
+                else None
+            ),
+            evidence_status=DecisionStatus(str(payload["evidence_status"])),
+            forced_choice_used=bool(payload.get("forced_choice_used")),
+            tied_answers=[str(item) for item in payload.get("tied_answers", [])],
+            diagnostics=(
+                dict(payload.get("diagnostics"))
+                if isinstance(payload.get("diagnostics"), dict)
+                else {}
+            ),
+        )
+
 
 @dataclass
 class AHAResult:
@@ -434,6 +595,39 @@ class AHAResult:
     admission: Dict[str, Any] = field(default_factory=dict)
     adjudication: Dict[str, Any] = field(default_factory=dict)
     raw_calls: Dict[str, Any] = field(default_factory=dict)
+
+    @classmethod
+    def from_dict(cls, payload: Dict[str, Any]) -> "AHAResult":
+        hypotheses = payload.get("hypotheses")
+        decision = payload.get("decision")
+        if not isinstance(hypotheses, dict) or not isinstance(decision, dict):
+            raise ValueError("trace row is not a successful AHAResult")
+        gold = payload.get("gold_answer")
+        return cls(
+            sample_id=str(payload.get("sample_id") or ""),
+            gold_answer=AnswerValue.from_dict(gold) if isinstance(gold, dict) else None,
+            hypotheses={
+                str(source): SourceHypothesis.from_payload(str(source), row)
+                for source, row in hypotheses.items()
+                if isinstance(row, dict)
+            },
+            decision=CCEADecision.from_dict(decision),
+            admission=(
+                dict(payload.get("admission"))
+                if isinstance(payload.get("admission"), dict)
+                else {}
+            ),
+            adjudication=(
+                dict(payload.get("adjudication"))
+                if isinstance(payload.get("adjudication"), dict)
+                else {}
+            ),
+            raw_calls=(
+                dict(payload.get("raw_calls"))
+                if isinstance(payload.get("raw_calls"), dict)
+                else {}
+            ),
+        )
 
     def to_dict(self) -> Dict[str, Any]:
         return _serialize(asdict(self))

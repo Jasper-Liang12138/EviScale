@@ -24,7 +24,7 @@ EVIDENCE_RUBRIC = (
 ANSWER_SCHEMA = "A|B|C|D|E"
 
 
-def skill_gate_prompt(question, options, signature, cards):
+def skill_gate_prompt(question, options, signature, cards, audit_feedback=None):
     import json
 
     payload = {
@@ -32,6 +32,7 @@ def skill_gate_prompt(question, options, signature, cards):
         "options": list(options),
         "current_signature": signature,
         "candidate_skills": cards,
+        "audit_feedback": dict(audit_feedback or {}),
     }
     return (
         f"{json.dumps(payload, ensure_ascii=False)}\n"
@@ -49,13 +50,14 @@ def skill_gate_prompt(question, options, signature, cards):
     )
 
 
-def raw_transfer_audit_prompt(question, options, case):
+def raw_transfer_audit_prompt(question, options, case, audit_feedback=None):
     import json
 
     payload = {
         "current_question": question,
         "current_options": list(options),
         "historical_case": case,
+        "audit_feedback": dict(audit_feedback or {}),
     }
     return (
         "Image 1 is CURRENT. Image 2 is HISTORICAL.\n"
