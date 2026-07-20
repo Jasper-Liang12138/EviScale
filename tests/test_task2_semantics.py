@@ -1,99 +1,178 @@
-import unittest
+import re
+from types import SimpleNamespace
 
-from pcb_aha.adapters.task2.semantics import Task2SemanticsPolicy
-from pcb_aha.contracts import BundleStatus, ClauseLogic, ClauseStatus, QueryPolarity
-from pcb_aha.stages.evidence_adjudication import build_answer_bundles
+from pcb_aha.adapters.task2.semantics import StanzaSemanticParser, Task2SemanticsPolicy
+from pcb_aha.contracts import ClauseLogic, QueryPolarity
 
 
-def frozen_parse_program_option_clauses(options, *, proposed_answers, diagnostics):
-    return Task2SemanticsPolicy().parse_program_option_clauses(
-        options, proposed_answers=proposed_answers, diagnostics=diagnostics
+class Node:
+    def __init__(self, label, *children):
+        self.label = label
+        self.children = list(children)
+
+
+def leaf(text):
+    return Node(text)
+
+
+def document(text, tree):
+    tokens = []
+    words = []
+    for match in re.finditer(r"[A-Za-z0-9-]+|[^\w\s]", text):
+        word = SimpleNamespace(
+            text=match.group(),
+            lemma=match.group().lower(),
+            start_char=match.start(),
+            end_char=match.end(),
+            xpos=(
+                "CD"
+                if match.group().lower() in {"one", "two", "three", "four"}
+                or match.group().isdigit()
+                else "NN"
+            ),
+        )
+        words.append(word)
+        tokens.append(SimpleNamespace(
+            text=match.group(),
+            start_char=match.start(),
+            end_char=match.end(),
+            words=[word],
+        ))
+    return SimpleNamespace(
+        sentences=[SimpleNamespace(tokens=tokens, words=words, constituency=tree)]
     )
 
 
-def frozen_build_answer_bundles(proposed, clauses, alignments, *, semantics):
-    bundles = build_answer_bundles(set(proposed) - {"E"}, clauses, alignments, semantics=semantics)
-    if "E" in proposed:
-        bundles["E"] = Task2SemanticsPolicy().evaluate_e_gate(
-            set(proposed), clauses, alignments, query_mode=semantics.polarity
-        )
-    return bundles
+class FakePipeline:
+    def __init__(self, documents):
+        self.documents = documents
+
+    def __call__(self, text):
+        if text in self.documents:
+            return self.documents[text]
+        tree = Node("ROOT", Node("S", *(leaf(token) for token in re.findall(r"[A-Za-z0-9-]+|[^\w\s]", text))))
+        return document(text, tree)
 
 
-class Task2SemanticsTests(unittest.TestCase):
-    def setUp(self):
-        self.policy = Task2SemanticsPolicy()
+def test_np_internal_coordination_stays_atomic():
+    text = "Left and right each one pair of pins"
+    tree = Node(
+        "ROOT",
+        Node(
+            "NP",
+            leaf("Left"),
+            Node("CC", leaf("and")),
+            leaf("right"),
+            leaf("each"),
+            leaf("one"),
+            leaf("pair"),
+            leaf("of"),
+            leaf("pins"),
+        ),
+    )
+    parser = StanzaSemanticParser(pipeline=FakePipeline({text: document(text, tree)}))
 
-    def test_clause_parser_and_diagnostics_match_frozen_behavior(self):
-        options = {
-            "A": "power management, sensor applications",
-            "B": "left and right",
-            "C": "dual inline and eight pins",
-            "D": "SOIC",
-        }
-        old_diagnostics = []
-        new_diagnostics = []
-        old = frozen_parse_program_option_clauses(
-            options,
-            proposed_answers={"A", "B", "C", "D", "E"},
-            diagnostics=old_diagnostics,
-        )
-        new = self.policy.parse_program_option_clauses(
-            options,
-            proposed_answers={"A", "B", "C", "D", "E"},
-            diagnostics=new_diagnostics,
-        )
+    clauses, diagnostic = parser.parse_option("D", text)
 
-        self.assertEqual(new, old)
-        self.assertEqual(new_diagnostics, old_diagnostics)
-        self.assertEqual(new["A"][0].logic, ClauseLogic.OR_ALTERNATIVE)
-        self.assertTrue(new_diagnostics[1].fallback_used)
-
-    def test_e_gate_matches_frozen_select_true_and_false_behavior(self):
-        clauses = self.policy.parse_program_option_clauses(
-            {answer: f"option {answer}" for answer in "ABCD"},
-            proposed_answers=set("ABCDE"),
-        )
-        refuted = {
-            answer: {
-                rows[0].clause_id: {
-                    "status": ClauseStatus.REFUTES.value,
-                    "argument_ids": [],
-                }
-            }
-            for answer, rows in clauses.items()
-        }
-        supported = {
-            answer: {
-                rows[0].clause_id: {
-                    "status": ClauseStatus.SUPPORTS.value,
-                    "argument_ids": [],
-                }
-            }
-            for answer, rows in clauses.items()
-        }
-        for mode, alignments in (
-            (QueryPolarity.SELECT_TRUE, refuted),
-            (QueryPolarity.SELECT_FALSE, supported),
-        ):
-            old = frozen_build_answer_bundles(
-                set("ABCDE"),
-                clauses,
-                alignments,
-                semantics=self.policy.question_semantics(mode, "test"),
-            )
-            new = self.policy.evaluate_e_gate(
-                set("ABCDE"), clauses, alignments, query_mode=mode
-            )
-            self.assertEqual(new, old["E"])
-            self.assertEqual(new.status, BundleStatus.FULL)
-            self.assertTrue(new.special_rule_valid)
-
-    def test_answer_validation_is_owned_by_task2(self):
-        self.assertEqual(self.policy.normalize_answer(" c "), "C")
-        self.assertIsNone(self.policy.normalize_answer("Z"))
-        self.assertEqual(self.policy.legal_answer_ids, frozenset("ABCDE"))
+    assert [row.text for row in clauses] == [text]
+    assert clauses[0].logic is ClauseLogic.ATOMIC
+    assert diagnostic.fallback_used
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_top_level_attributes_split_with_exact_offsets():
+    text = "Three pins, D-shaped package"
+    tree = Node(
+        "ROOT",
+        Node(
+            "FRAG",
+            Node("NP", leaf("Three"), leaf("pins")),
+            leaf(","),
+            Node("NP", leaf("D-shaped"), leaf("package")),
+        ),
+    )
+    parser = StanzaSemanticParser(pipeline=FakePipeline({text: document(text, tree)}))
+
+    clauses, diagnostic = parser.parse_option("B", text)
+
+    assert not diagnostic.fallback_used
+    assert [row.text for row in clauses] == ["Three pins", "D-shaped package"]
+    assert all(row.logic is ClauseLogic.AND_REQUIRED for row in clauses)
+    assert all(row.text == text[row.source_start:row.source_end] for row in clauses)
+
+
+def test_top_level_or_compiles_or_expression():
+    text = "Circular package or D-shaped package"
+    tree = Node(
+        "ROOT",
+        Node(
+            "FRAG",
+            Node("NP", leaf("Circular"), leaf("package")),
+            Node("CC", leaf("or")),
+            Node("NP", leaf("D-shaped"), leaf("package")),
+        ),
+    )
+    parser = StanzaSemanticParser(pipeline=FakePipeline({text: document(text, tree)}))
+
+    clauses, _ = parser.parse_option("B", text)
+
+    assert len(clauses) == 2
+    assert all(row.logic is ClauseLogic.OR_ALTERNATIVE for row in clauses)
+
+
+def test_bare_numeric_comma_sequence_stays_atomic():
+    text = "Numbering order is ELINE-100, 80, 75, 50"
+    tree = Node(
+        "ROOT",
+        Node(
+            "NP",
+            Node("NP", leaf("Numbering"), leaf("order")),
+            leaf("is"),
+            leaf("ELINE-100"),
+            leaf(","),
+            leaf("80"),
+            leaf(","),
+            leaf("75"),
+            leaf(","),
+            leaf("50"),
+        ),
+    )
+    parser = StanzaSemanticParser(pipeline=FakePipeline({text: document(text, tree)}))
+
+    clauses, diagnostic = parser.parse_option("D", text)
+
+    assert [row.text for row in clauses] == [text]
+    assert clauses[0].logic is ClauseLogic.ATOMIC
+    assert diagnostic.fallback_used
+
+
+def test_question_polarity_is_python_owned():
+    parser = StanzaSemanticParser(pipeline=FakePipeline({}))
+    policy = Task2SemanticsPolicy(parser)
+    false_question = SimpleNamespace(
+        question="Which description is incorrect?",
+        options=(
+            SimpleNamespace(option_id="A", content="Three pins"),
+            SimpleNamespace(option_id="B", content="Four pins"),
+        ),
+    )
+    encoded_question = SimpleNamespace(
+        question="Which wiring is incorrect?",
+        options=(
+            SimpleNamespace(option_id="A", content="Left wiring is correct"),
+            SimpleNamespace(option_id="B", content="Right wiring is incorrect"),
+            SimpleNamespace(option_id="C", content="Both are correct"),
+        ),
+    )
+
+    false_spec = policy.compile_semantics(false_question, {"A", "B"})
+    encoded_spec = policy.compile_semantics(encoded_question, {"A", "B"})
+
+    assert false_spec.question.polarity is QueryPolarity.SELECT_FALSE
+    assert encoded_spec.question.polarity is QueryPolarity.SELECT_TRUE
+
+
+def test_answer_validation_is_owned_by_task2():
+    policy = Task2SemanticsPolicy(StanzaSemanticParser(pipeline=FakePipeline({})))
+    assert policy.normalize_answer(" c ") == "C"
+    assert policy.normalize_answer("Z") is None
+    assert policy.legal_answer_ids == frozenset("ABCDE")

@@ -1,42 +1,33 @@
 import inspect
-import unittest
 
-from pcb_aha.adapters.task2.semantics import Task2SemanticsPolicy
 from pcb_aha import pipeline
-from pcb_aha.stages import evidence_adjudication as adjudication
+from pcb_aha.prompting import CCEAPromptMask, PromptComposer
+from pcb_aha.adapters.reference_text_qa import ReferenceTextQAAdapter
+from pcb_aha.contracts import ClauseLogic, OptionClause
 
 
-class FrozenV42ContractTests(unittest.TestCase):
-    def test_task2_uses_program_grounded_clauses(self):
-        clauses = Task2SemanticsPolicy().parse_program_option_clauses(
-            {"C": "Vertical arrangement"}, proposed_answers={"C"}
-        )
-        self.assertEqual(clauses["C"][0].text, "Vertical arrangement")
-        self.assertEqual(clauses["C"][0].logic.value, "AND_REQUIRED")
-
-    def test_alignment_uses_clause_support_status(self):
-        clauses = Task2SemanticsPolicy().parse_program_option_clauses(
-            {"C": "Vertical arrangement"}, proposed_answers={"C"}
-        )
-        aligned = adjudication.align_evidence_to_candidates(
-            {
-                "query_mode": "SELECT_TRUE",
-                "arguments": [{
-                    "id": "A1", "observation_ids": ["AO1"],
-                    "dimension": "pin_layout", "answer": "C", "clause_id": "C_CL1",
-                }],
-                "alignments": {"C": {"C_CL1": {"status": "SUPPORTS", "argument_ids": ["A1"]}}},
-            },
-            clauses=clauses,
-            verified_observation_ids={"AO1"},
-        )
-        self.assertEqual(aligned["alignments"]["C"]["C_CL1"]["status"], "SUPPORTS")
-
-    def test_pipeline_has_no_stanza_runtime_dependency(self):
-        source = inspect.getsource(pipeline)
-        self.assertNotIn("StanzaSemanticParser", source)
-        self.assertNotIn("semantic_parser", source)
+def test_pipeline_uses_adapter_owned_semantics_without_task_hardcoding():
+    source = inspect.getsource(pipeline)
+    assert "StanzaSemanticParser" not in source
+    assert "task2" not in source.lower()
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_clause_prompt_does_not_expose_or_ask_for_query_polarity():
+    adapter = ReferenceTextQAAdapter()
+    query = adapter.to_problem({
+        "sample_id": "x", "question": "Which statement?", "gold_answer": "x"
+    }).to_inference_input()
+    clauses = {
+        "candidate": [
+            OptionClause("candidate:clause:1", "candidate", "x", ClauseLogic.ATOMIC)
+        ]
+    }
+
+    mask = CCEAPromptMask.create(query, {"candidate"}, clauses, opaque=True)
+    _, prompt = PromptComposer(adapter).clause_verifier(
+        [], clauses["candidate"][0], mask=mask
+    )
+
+    assert '"query_mode"' not in prompt
+    assert "query polarity" not in prompt.lower()
+    assert '"logic"' not in prompt
