@@ -97,8 +97,13 @@ class StructuredVLMClient(Protocol):
         system: str,
         image_paths: Iterable[str],
         max_tokens: int,
+        retry_max_tokens: int | None = None,
         required_keys: Set[str],
         repair_prompt: str | None = None,
+        response_schema: Mapping[str, Any] | None = None,
+        temperature: float = 0.0,
+        top_p: float = 1.0,
+        seed: int = 13,
     ) -> Any: ...
 
     def call_stats(self) -> Dict[str, Any]: ...

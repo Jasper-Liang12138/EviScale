@@ -4,13 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pcb-aha"
-version = "5.0.0"
+version = "6.0.0"
 description = "PCB-AHA: Experience Admission, Source-Separated Hypothesis Generation, and Cross-Candidate Evidence Adjudication."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["requests>=2.31", "PyYAML>=6.0"]
 
 [project.optional-dependencies]
+task2 = ["stanza>=1.10", "Pillow>=10.0"]
 dev = ["pytest>=8.0"]
 
 [tool.setuptools.packages.find]

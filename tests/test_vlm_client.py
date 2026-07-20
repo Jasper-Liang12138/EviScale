@@ -1,9 +1,88 @@
 import unittest
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from unittest.mock import Mock, patch
 
-from pcb_aha.vlm_client import JsonResponseError, StructuredVLMClient, parse_strict_json
+from pcb_aha.vlm_client import (
+    JsonResponseError,
+    OpenRouterVLM,
+    ProviderResponseError,
+    StructuredVLMClient,
+    parse_strict_json,
+)
 
 
 class StrictJsonTests(unittest.TestCase):
+    def test_forwards_json_schema_to_transport(self):
+        seen = {}
+
+        def request(**kwargs):
+            seen.update(kwargs)
+            return {"text": "{\"verification\":[]}", "finish_reason": "stop"}
+
+        schema = {"type": "object", "properties": {"verification": {"type": "array"}}}
+        client = StructuredVLMClient(request)
+
+        client.generate_json(
+            prompt="verify",
+            repair_prompt=None,
+            system="x",
+            image_paths=[],
+            max_tokens=10,
+            required_keys={"verification"},
+            response_schema=schema,
+        )
+
+        self.assertEqual(seen["response_schema"], schema)
+
+    def test_openrouter_uses_strict_json_schema_response_format(self):
+        schema = {"type": "object", "properties": {"verification": {"type": "array"}}}
+        response = Mock()
+        response.raise_for_status.return_value = None
+        response.json.return_value = {
+            "choices": [{
+                "message": {"content": "{\"verification\":[]}"},
+                "finish_reason": "stop",
+            }],
+            "usage": {},
+        }
+        with patch.dict("os.environ", {"OPENROUTER_API_KEY": "test"}, clear=False):
+            client = OpenRouterVLM(model="model", image_root=Path("."))
+        with patch("requests.post", return_value=response) as post:
+            client._request(
+                prompt="verify",
+                system="x",
+                image_paths=[],
+                max_tokens=10,
+                response_schema=schema,
+            )
+
+        body = post.call_args.kwargs["json"]
+        self.assertEqual(body["response_format"]["type"], "json_schema")
+        self.assertTrue(body["response_format"]["json_schema"]["strict"])
+        self.assertEqual(body["response_format"]["json_schema"]["schema"], schema)
+        self.assertTrue(body["provider"]["require_parameters"])
+
+    def test_openrouter_reports_http_200_provider_error_envelope(self):
+        response = Mock()
+        response.raise_for_status.return_value = None
+        response.json.return_value = {
+            "error": {"code": 400, "message": "seed is not supported"}
+        }
+        with patch.dict("os.environ", {"OPENROUTER_API_KEY": "test"}, clear=False):
+            client = OpenRouterVLM(model="model", image_root=Path("."))
+        with patch("requests.post", return_value=response):
+            with self.assertRaisesRegex(
+                ProviderResponseError,
+                "OpenRouter 400: seed is not supported",
+            ):
+                client._request(
+                    prompt="verify",
+                    system="x",
+                    image_paths=[],
+                    max_tokens=10,
+                )
+
     def test_retries_transient_network_failure(self):
         responses = iter([ConnectionError("TLS EOF"), {"text":"{\"gate_results\":[]}", "finish_reason":"stop"}])
 
@@ -70,19 +149,58 @@ class StrictJsonTests(unittest.TestCase):
         payload = parse_strict_json('{"arguments":[],"alignments":{}}', required_keys={"arguments", "alignments"})
         self.assertEqual(payload["arguments"], [])
 
-    def test_compact_retry_replaces_extra_text_response(self):
-        responses = iter([
-            {"text":"{\"gate_results\":[]}\n{\"gate_results\":[{}]}", "finish_reason":"stop"},
-            {"text":"{\"gate_results\":[]}", "finish_reason":"stop"},
-        ])
-        client = StructuredVLMClient(lambda **kwargs: next(responses))
-        result = client.generate_json(prompt="gate", repair_prompt="compact gate", system="x", image_paths=[], max_tokens=10, required_keys={"gate_results"})
+    def test_only_truncation_style_failure_uses_expanded_retry_budget(self):
+        seen = []
+
+        def request(**kwargs):
+            seen.append(kwargs["max_tokens"])
+            if len(seen) == 1:
+                return {"text":"{\"gate_results\":", "finish_reason":"length"}
+            return {"text":"{\"gate_results\":[]}", "finish_reason":"stop"}
+
+        client = StructuredVLMClient(request)
+        result = client.generate_json(
+            prompt="gate",
+            repair_prompt="compact gate",
+            system="x",
+            image_paths=[],
+            max_tokens=400,
+            retry_max_tokens=1200,
+            required_keys={"gate_results"},
+        )
         self.assertTrue(result.retried)
+        self.assertEqual(seen, [400, 1200])
+
+    def test_non_truncated_malformed_json_does_not_retry(self):
+        client = StructuredVLMClient(lambda **kwargs: {
+            "text":"{\"gate_results\":[]}\n{\"gate_results\":[{}]}",
+            "finish_reason":"stop",
+        })
+        with self.assertRaises(JsonResponseError):
+            client.generate_json(
+                prompt="gate", repair_prompt="compact gate", system="x",
+                image_paths=[], max_tokens=400, retry_max_tokens=1200,
+                required_keys={"gate_results"},
+            )
+        self.assertEqual(client.call_stats()["http_attempts"], 1)
+
+    def test_stats_are_thread_safe(self):
+        client = StructuredVLMClient(
+            lambda **kwargs: {"text": "{\"ok\":true}", "finish_reason": "stop"},
+            max_inflight=4,
+        )
+        with ThreadPoolExecutor(max_workers=8) as executor:
+            list(executor.map(
+                lambda _: client.generate_json(
+                    prompt="x", system="x", image_paths=[], max_tokens=10,
+                    required_keys={"ok"},
+                ),
+                range(40),
+            ))
         stats = client.call_stats()
-        self.assertEqual(stats["logical_calls"], 1)
-        self.assertEqual(stats["http_attempts"], 2)
-        self.assertEqual(stats["http_successes"], 2)
-        self.assertEqual(stats["compact_retries"], 1)
+        self.assertEqual(stats["logical_calls"], 40)
+        self.assertEqual(stats["http_attempts"], 40)
+        self.assertEqual(stats["http_successes"], 40)
 
     def test_aggregates_provider_usage_across_requests(self):
         responses = iter([
