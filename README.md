@@ -67,6 +67,25 @@ python scripts/aha/run_experiment.py --config <same-config.yaml> --resume
 
 The runner attempts each failed sample twice. The default sample_error_policy=skip continues the batch, retries failures after the first pass, and reports COMPLETE_WITH_SKIPS if any sample still fails.
 
+## Reproduce the 704cc11 Eval100
+
+The portable reproduction path downloads a checksummed minimal data closure from
+the matching GitHub Release:
+
+~~~bash
+pip install -e '.[task2]'
+cp .env.example .env
+python -c "import stanza; stanza.download('en', processors='tokenize,pos,lemma,constituency')"
+bash scripts/repro/reproduce_704cc11.sh
+~~~
+
+The release bundle contains the fixed manifest, the media referenced by the
+170 training and 100 evaluation samples, the exact Skill Bank, and the
+representation cache. It excludes credentials and prior result artifacts.
+
+See `docs/repro/REPRODUCING_704CC11.md` for data-rights checks, bundle creation,
+hash verification, release publication, and reproducibility boundaries.
+
 ## Artifacts
 
 ~~~text

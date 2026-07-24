@@ -1,0 +1,17 @@
+PCB-AHA Task2 Reproduction Data Redistribution Record
+
+On 2026-07-25, the repository and dataset owner explicitly confirmed that the
+Task2 inputs required to reproduce experiment commit
+704cc114bfcb0b642290a0dc97f8dae9b00763f6 may be redistributed with the
+PCB-AHA minimal reproduction bundle.
+
+The authorization covers only the selected 170 training and 100 evaluation
+samples, their referenced media, the fixed experiment manifest, the Skill
+Bank, and the representation cache. It does not cover credentials, private
+experiment traces, unrelated datasets, or unused media.
+
+Repository:
+https://github.com/Jasper-Liang12138/PCB-AHA
+
+Authorization recorded by the repository maintainer in the associated Codex
+task.
