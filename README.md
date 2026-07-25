@@ -70,7 +70,7 @@ The runner attempts each failed sample twice. The default sample_error_policy=sk
 ## Reproduce the 704cc11 Eval100
 
 The portable reproduction path downloads a checksummed minimal data closure from
-the matching GitHub Release:
+the published [aha-core-v6.0.0-repro-704cc11 GitHub Release](https://github.com/Jasper-Liang12138/PCB-AHA/releases/tag/aha-core-v6.0.0-repro-704cc11):
 
 ~~~bash
 pip install -e '.[task2]'
@@ -84,7 +84,7 @@ The release bundle contains the fixed manifest, the media referenced by the
 representation cache. It excludes credentials and prior result artifacts.
 
 See `docs/repro/REPRODUCING_704CC11.md` for data-rights checks, bundle creation,
-hash verification, release publication, and reproducibility boundaries.
+hash verification, release details, and reproducibility boundaries.
 
 ## Artifacts
 
@@ -106,5 +106,6 @@ Legacy v4.2 traces remain readable. Legacy configs are rejected rather than sile
 ~~~text
 AHA Core: v6.0
 CCEA: v5.0-source-grounded-clause-v1
-Release tag: aha-core-v6.0.0
+Reproduction tag: aha-core-v6.0.0-repro-704cc11
+Method commit: 704cc114bfcb0b642290a0dc97f8dae9b00763f6
 ~~~

@@ -16,4 +16,6 @@ tests/                  unit, architecture, and characterization tests
 docs/                   architecture and operations documentation
 ~~~
 
-Exploratory code belongs in an experiment worktree. Generated artifacts go only to /work/home/PCB_AHA/artifacts/<tier>/<run_id>/; caches go to /work/home/PCB_AHA/cache/; datasets remain read-only.
+Exploratory code belongs in an experiment worktree. On the shared experiment server, generated artifacts go to `/work/home/PCB_AHA/artifacts/<tier>/<run_id>/`, caches go to `/work/home/PCB_AHA/cache/`, and datasets remain read-only.
+
+The portable `704cc11` reproduction does not require those absolute server paths. It installs the minimal checked data closure under `repro_data/` and writes reproduced runs under `runs/`; both directories are generated locally and remain outside version control. See [`docs/repro/REPRODUCING_704CC11.md`](repro/REPRODUCING_704CC11.md).

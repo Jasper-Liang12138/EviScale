@@ -30,3 +30,7 @@ Resume uses successful canonical trace rows as completed state. It reruns missin
 ## Isolation
 
 Do not modify core defaults for one experiment. Put variants in a new YAML config and immutable run directory. Never place secrets, generated Skill Banks, traces, reports, or caches in Git.
+
+## Reproduction
+
+For the pinned `704cc11` Eval100, use the published reproduction bundle and the exact commands in [`docs/repro/REPRODUCING_704CC11.md`](repro/REPRODUCING_704CC11.md). The reproduction entry point is `scripts/repro/reproduce_704cc11.sh`; it installs data under `repro_data/` and writes run outputs under `runs/` without requiring the original server directory layout.

@@ -6,6 +6,13 @@
 704cc114bfcb0b642290a0dc97f8dae9b00763f6
 ```
 
+已发布复现版本：
+
+```text
+Tag: aha-core-v6.0.0-repro-704cc11
+Release: https://github.com/Jasper-Liang12138/PCB-AHA/releases/tag/aha-core-v6.0.0-repro-704cc11
+```
+
 参考实验使用：
 
 ```text
@@ -88,7 +95,7 @@ repro_data/task2_704cc11/
 - 原始输入文件 SHA256；
 - 打包环境的关键依赖版本。
 
-## 在实验服务器生成发布包
+## 维护者：重新生成发布包
 
 只有在确认数据许可证允许重新分发后才能执行：
 
@@ -114,18 +121,20 @@ python scripts/repro/bundle.py install \
   --sha256 "$(cut -d' ' -f1 dist/repro/pcb-aha-704cc11-repro.tar.gz.sha256)"
 ```
 
-然后将两个文件上传到 GitHub Release：
+若需要重建或替换发布资产，再将两个文件上传到现有 GitHub Release：
 
 ```text
 Tag: aha-core-v6.0.0-repro-704cc11
 Repository: Jasper-Liang12138/PCB-AHA
 ```
 
-最后把归档 SHA256 写入并提交：
+归档 SHA256 已固定在：
 
 ```text
 configs/repro/task2_704cc11_release.json
 ```
+
+只有发布资产发生经审计的替换时才更新该文件；普通复现者无需执行本节。
 
 下载器同时校验 Git 中固定的 SHA256 和 Release 随附的 SHA256；两者不一致时拒绝安装。
 
