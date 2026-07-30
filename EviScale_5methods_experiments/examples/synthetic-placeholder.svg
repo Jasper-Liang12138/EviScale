@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <rect width="64" height="64" fill="#f4f4f4"/>
+  <rect x="16" y="22" width="32" height="20" rx="3" fill="#888"/>
+  <circle cx="24" cy="32" r="4" fill="#fff"/>
+  <text x="32" y="58" text-anchor="middle" font-size="7">synthetic smoke image</text>
+</svg>

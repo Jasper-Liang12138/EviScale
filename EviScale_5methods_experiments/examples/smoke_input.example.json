@@ -1,0 +1,20 @@
+{
+  "samples": [
+    {
+      "sample_id": "synthetic-4-option",
+      "split": "synthetic",
+      "question": "Which labeled region is highlighted in the synthetic diagram?",
+      "options": ["Region A", "Region B", "Region C", "Region D"],
+      "answer": "B",
+      "image": "synthetic-placeholder.svg"
+    },
+    {
+      "sample_id": "synthetic-5-option",
+      "split": "synthetic",
+      "question": "Which synthetic option matches the indicated component?",
+      "options": ["A", "B", "C", "D", "E"],
+      "answer": "E",
+      "image": "synthetic-placeholder.svg"
+    }
+  ]
+}
