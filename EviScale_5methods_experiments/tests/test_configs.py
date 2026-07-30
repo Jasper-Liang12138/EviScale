@@ -36,6 +36,6 @@ def test_release_config_has_no_credentials_or_machine_paths() -> None:
     )
 
     assert "sk-or-v1-" not in config_text
-    assert "/work/home/" not in config_text
-    assert "/Users/" not in config_text
+    assert "/work" + "/home/" not in config_text
+    assert "/Users" + "/" not in config_text
     assert "OPENROUTER_API_KEY:" not in config_text

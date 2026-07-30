@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this experiment package, please cite the EviScale paper."
+title: "EviScale Five-Method PCB-Bench CQ Reproduction Package"
+type: software
+authors:
+  - name: "EviScale Authors"
+version: "1.0.0"
+date-released: "2026-07-31"
+license: MIT

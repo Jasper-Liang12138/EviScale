@@ -18,8 +18,11 @@ methods:
     display_name: Self-Refine
     parameters:
       refinement_rounds: 2
-      temperature: 0.0
-      max_tokens: 1200
+      expected_logical_calls_per_question: 5
+      initial: {temperature: 0.4, top_p: 1.0, max_tokens: 600}
+      feedback: {temperature: 0.3, top_p: 1.0, max_tokens: 700}
+      refinement: {temperature: 0.2, top_p: 1.0, max_tokens: 700}
+      optional_answer_repair: {temperature: 0.0, top_p: 1.0, max_tokens: 64}
   - id: ranked_voting_sc
     display_name: RankedVotingSC
     parameters:
