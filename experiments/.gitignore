@@ -1,0 +1,12 @@
+**/__pycache__/
+**/.pytest_cache/
+**/*.pyc
+**/*.pyo
+**/*.pid
+**/*.log
+**/runs/
+**/artifacts/
+**/cache/
+**/outputs/
+**/.env
+

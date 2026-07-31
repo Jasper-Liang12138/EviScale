@@ -1,0 +1,31 @@
+aha_version: v5.0
+ccea_version: v4.2-stanza-audit-vlm-guided-fusion-v2
+task_adapter: pcb_bench.task2
+representation_schema_version: task2.visual_signature.v42
+skill_builder: task2.simple_kimi_v1
+artifact_tier: development
+artifact_root: /work/home/PCB_AHA/artifacts
+run_id: task2_shg_minimal_protocol_pilot20_v2
+model: qwen/qwen3-vl-30b-a3b-instruct
+paths:
+  manifest: /work/home/PCB_AHA/data/manifests/task2_seed13_170_50_50.jsonl
+  skill_bank: /work/home/PCB_AHA/artifacts/development/task2_simple_kimi_v1/skill_bank.json
+  signature_cache: /work/home/PCB_AHA/cache/signatures/task2_seed13.jsonl
+  image_root: /work/home/PCB_AHA/data/Task2-Image-Text-QA_and_CQ_evaluation
+run:
+  train_limit: 170
+  eval_limit: 20
+  eval_splits: [val, test]
+admission:
+  skill_retrieval_top_k: 6
+  max_admitted_skills: 3
+  admit_uncertain: true
+adjudication:
+  max_audit_rounds: 2
+  blind_ccea_ids: false
+token_budgets:
+  candidate: 1200
+  gate: 1000
+  evidence_fusion: 1600
+  clause_verifier: 4096
+  contrastive: 1200

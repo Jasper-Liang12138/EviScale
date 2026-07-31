@@ -1,0 +1,36 @@
+experiment: exp2_2a_source_heterogeneity_seed213_713
+base_commit: 704cc114bfcb0b642290a0dc97f8dae9b00763f6
+task_adapter: pcb_bench.task2
+model: qwen/qwen3-vl-30b-a3b-instruct
+
+paths:
+  source_trace: /work/home/PCB_AHA/artifacts/analysis/exp2_2a_seed213_713_inputs/seed213.trace.canonical.jsonl
+  manifest: /work/home/PCB_AHA/data/manifests/task2_seed13_170_50_50.jsonl
+  image_root: /work/home/PCB_AHA/data/Task2-Image-Text-QA_and_CQ_evaluation
+  env_file: /work/home/pcbcite_vlm/secrets/openrouter.env
+  artifact_dir: /work/home/PCB_AHA/artifacts/analysis/exp2_2a_source_heterogeneity_qwen30_seed213_713
+
+frozen_aha_traces:
+  213: /work/home/PCB_AHA/artifacts/analysis/exp2_2a_seed213_713_inputs/seed213.trace.canonical.jsonl
+  313: /work/home/PCB_AHA/artifacts/analysis/exp2_2a_seed213_713_inputs/seed313.trace.canonical.jsonl
+  413: /work/home/PCB_AHA/artifacts/analysis/exp2_2a_seed213_713_inputs/seed413.trace.canonical.jsonl
+  613: /work/home/PCB_AHA/artifacts/analysis/exp2_2a_seed213_713_inputs/seed613.trace.canonical.jsonl
+  713: /work/home/PCB_AHA/artifacts/analysis/exp2_2a_seed213_713_inputs/seed713.trace.canonical.jsonl
+
+run:
+  eval_limit: 100
+  eval_splits: [val, test]
+
+concurrency:
+  live_workers: 4
+  max_inflight: 4
+  image_max_edge: 1536
+
+runtime:
+  max_sample_attempts: 3
+
+abc_multiseed:
+  seed_pool: [213, 313, 413, 613, 713]
+  parallel_method_jobs: 2
+  max_inflight_per_method: 3
+  max_total_inflight: 6

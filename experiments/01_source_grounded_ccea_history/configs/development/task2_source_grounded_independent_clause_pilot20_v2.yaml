@@ -1,0 +1,54 @@
+aha_version: v5.1
+ccea_version: v4.2-source-grounded-independent-clause-v2
+task_adapter: pcb_bench.task2
+representation_schema_version: task2.visual_signature.v42
+skill_builder: task2.simple_kimi_v1
+artifact_tier: development
+artifact_root: /work/home/PCB_AHA/artifacts
+run_id: task2_source_grounded_independent_clause_pilot20_v2
+model: qwen/qwen3-vl-30b-a3b-instruct
+paths:
+  manifest: /work/home/PCB_AHA/data/manifests/task2_seed13_170_50_50.jsonl
+  skill_bank: /work/home/PCB_AHA/artifacts/development/task2_simple_kimi_v1/skill_bank.json
+  signature_cache: /work/home/PCB_AHA/cache/signatures/task2_seed13.jsonl
+  image_root: /work/home/PCB_AHA/data/Task2-Image-Text-QA_and_CQ_evaluation
+run:
+  train_limit: 170
+  eval_limit: 20
+  eval_splits: [val, test]
+admission:
+  skill_retrieval_top_k: 6
+  max_admitted_skills: 3
+  admit_uncertain: true
+adjudication:
+  max_audit_rounds: 2
+  blind_ccea_ids: true
+concurrency:
+  ea_workers: 4
+  shg_workers: 3
+  max_inflight_vlm_calls: 4
+  sample_workers: 1
+input_budgets:
+  ea_gate: 4000
+  baseline_shg: 3000
+  raw_shg: 8000
+  skill_shg: 8000
+  evidence_fusion: 4000
+  clause_verifier: 8000
+  contrastive: 5000
+  strict: 4000
+token_budgets:
+  baseline_shg: 700
+  raw_shg: 1000
+  skill_shg: 1100
+  gate_retry: 1200
+  baseline_shg_retry: 1200
+  raw_shg_retry: 1600
+  skill_shg_retry: 1800
+  evidence_fusion_retry: 1200
+  clause_verifier: 600
+  clause_verifier_retry: 1000
+  contrastive: 500
+  contrastive_retry: 900
+  strict: 300
+  strict_retry: 600

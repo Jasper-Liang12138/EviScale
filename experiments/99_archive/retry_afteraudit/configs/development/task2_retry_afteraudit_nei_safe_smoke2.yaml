@@ -1,0 +1,30 @@
+aha_version: v4.2
+ccea_version: ccea-v4.3-retry-after-audit-nei-safe-v3
+task_adapter: task2
+skill_builder: task2.simple_kimi_v1
+artifact_tier: smoke
+artifact_root: /work/home/PCB_AHA/artifacts
+run_id: retry_afteraudit_nei_safe_smoke2
+model: qwen/qwen3-vl-30b-a3b-instruct
+paths:
+  manifest: /work/home/PCB_AHA/data/manifests/task2_seed13_170_50_50.jsonl
+  skill_bank: /work/home/PCB_AHA/artifacts/development/task2_simple_kimi_v1/skill_bank.json
+  signature_cache: /work/home/PCB_AHA/cache/signatures/task2_seed13.jsonl
+  image_root: /work/home/PCB_AHA/data/Task2-Image-Text-QA_and_CQ_evaluation
+run:
+  train_limit: 170
+  eval_limit: 2
+  eval_splits: [val, test]
+  sample_ids: [en-1, en-2]
+admission:
+  skill_retrieval_top_k: 6
+  max_admitted_skills: 3
+  admit_uncertain: true
+token_budgets:
+  candidate: 1200
+  gate: 1000
+  observation_normalization: 8192
+  scene_extraction: 4096
+  proposition_alignment: 12288
+  evidence_cross_check: 12288
+  contrastive: 4096

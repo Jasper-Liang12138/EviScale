@@ -1,0 +1,196 @@
+version: 1
+base_commit: 704cc114bfcb0b642290a0dc97f8dae9b00763f6
+normalizer_version: task2-option-normalizer-v1
+prompt_version: ccea-independent-clause-704cc11
+tokenizer_revision: tiktoken:cl100k_base
+
+e03:
+  expected_main_models: 5
+
+e07:
+  expected_runs: 5
+
+runs:
+  - run_id: qwen3_vl_30b_704cc11_reference
+    condition: main_full
+    model_id: qwen/qwen3-vl-30b-a3b-instruct
+    candidate_seed: 13-37-71
+    verifier_seed: 13
+    trace_path: /work/home/PCB_AHA/artifacts/staging/task2_aha_core_v6_eval100_704cc11/trace.jsonl
+    manifest_path: /work/home/PCB_AHA/data/manifests/task2_seed13_170_50_50.jsonl
+    artifact_path: /work/home/PCB_AHA/artifacts/staging/task2_aha_core_v6_eval100_704cc11
+    config_path: /work/home/PCB_AHA/artifacts/staging/task2_aha_core_v6_eval100_704cc11/config.resolved.yaml
+    sample_count: 100
+    trace_sha256: 9d2c00f2c7fac80e4ca2ddcc9ded05f10144a57bc39db74a755654f604cafeb0
+    config_sha256: a71d2673d51aff72a97456c976777920a21b04ce605392e2ecaa4605168907e5
+    manifest_sha256: 78d1e1d3435bdc3a58b771c84b9138bda00b2fd8e686f0afc6bf9041d6efe5dc
+    normalizer_version: task2-option-normalizer-v1
+    prompt_version: ccea-independent-clause-704cc11
+    tokenizer_revision: tiktoken:cl100k_base
+    analyses: [development_regression]
+    enabled: true
+
+  - run_id: qwen3_vl_8b_v3_incomplete
+    condition: main_full
+    model_id: qwen/qwen3-vl-8b-instruct
+    candidate_seed: 13-37-71
+    verifier_seed: 13
+    trace_path: /work/home/PCB_AHA/artifacts/staging/task2_aha_core_v6_eval100_qwen3_vl_8b_v3/trace.jsonl
+    manifest_path: /work/home/PCB_AHA/data/manifests/task2_seed13_170_50_50.jsonl
+    artifact_path: /work/home/PCB_AHA/artifacts/staging/task2_aha_core_v6_eval100_qwen3_vl_8b_v3
+    config_path: /work/home/PCB_AHA/artifacts/staging/task2_aha_core_v6_eval100_qwen3_vl_8b_v3/config.resolved.yaml
+    sample_count: 100
+    trace_sha256: f3239702ab2882303a630fa86433a5750b4a664735b716a59e1c97606866bc1a
+    config_sha256: 2e1c532206cf072a1146da1c326a7a04a08d957090b24c9970f1018330dd311b
+    manifest_sha256: 78d1e1d3435bdc3a58b771c84b9138bda00b2fd8e686f0afc6bf9041d6efe5dc
+    normalizer_version: task2-option-normalizer-v1
+    prompt_version: ccea-independent-clause-704cc11
+    tokenizer_revision: tiktoken:cl100k_base
+    analyses: [e03_main, e07]
+    enabled: false
+    disabled_reason: only 91 of 100 samples have canonical success records
+
+  - run_id: qwen3_vl_235b_v2
+    condition: main_full
+    model_id: qwen/qwen3-vl-235b-a22b-instruct
+    candidate_seed: 13-37-71
+    verifier_seed: 13
+    trace_path: /work/home/PCB_AHA/artifacts/staging/task2_aha_core_v6_eval100_qwen3_vl_235b_a22b_v2/trace.jsonl
+    manifest_path: /work/home/PCB_AHA/data/manifests/task2_seed13_170_50_50.jsonl
+    artifact_path: /work/home/PCB_AHA/artifacts/staging/task2_aha_core_v6_eval100_qwen3_vl_235b_a22b_v2
+    config_path: /work/home/PCB_AHA/artifacts/staging/task2_aha_core_v6_eval100_qwen3_vl_235b_a22b_v2/config.resolved.yaml
+    sample_count: 100
+    trace_sha256: 3662487f52259a6719e276a1ccf0c685c9771d5b690e9232178996fe85ba56d2
+    config_sha256: 63b5ac4ef9b66bad34c145df675e51ec04528ffe63047001eddc5205829df19c
+    manifest_sha256: 78d1e1d3435bdc3a58b771c84b9138bda00b2fd8e686f0afc6bf9041d6efe5dc
+    normalizer_version: task2-option-normalizer-v1
+    prompt_version: ccea-independent-clause-704cc11
+    tokenizer_revision: tiktoken:cl100k_base
+    analyses: [e03_main, e07]
+    enabled: true
+
+  - run_id: llama4_maverick_v2
+    condition: main_full
+    model_id: meta-llama/llama-4-maverick
+    candidate_seed: 13-37-71
+    verifier_seed: 13
+    trace_path: /work/home/PCB_AHA/artifacts/staging/task2_aha_core_v6_eval100_llama4_maverick_v2/trace.jsonl
+    manifest_path: /work/home/PCB_AHA/data/manifests/task2_seed13_170_50_50.jsonl
+    artifact_path: /work/home/PCB_AHA/artifacts/staging/task2_aha_core_v6_eval100_llama4_maverick_v2
+    config_path: /work/home/PCB_AHA/artifacts/staging/task2_aha_core_v6_eval100_llama4_maverick_v2/config.resolved.yaml
+    sample_count: 100
+    trace_sha256: 44ad1440ac23dd9e9607cfa39fefcbf65a9d62912fbba7318417b2298f76ede4
+    config_sha256: 326a512280f34ec6435321b8a3e65e860e9041e970f43f7319def621054bda3b
+    manifest_sha256: 78d1e1d3435bdc3a58b771c84b9138bda00b2fd8e686f0afc6bf9041d6efe5dc
+    normalizer_version: task2-option-normalizer-v1
+    prompt_version: ccea-independent-clause-704cc11
+    tokenizer_revision: tiktoken:cl100k_base
+    analyses: [e03_main, e07]
+    enabled: true
+
+  - run_id: gemini_2_5_flash_lite_v5
+    condition: main_full
+    model_id: google/gemini-2.5-flash-lite
+    candidate_seed: 13-37-71
+    verifier_seed: 13
+    trace_path: /work/home/PCB_AHA/artifacts/staging/task2_aha_core_v6_eval100_gemini_2_5_flash_lite_v5/trace.jsonl
+    manifest_path: /work/home/PCB_AHA/data/manifests/task2_seed13_170_50_50.jsonl
+    artifact_path: /work/home/PCB_AHA/artifacts/staging/task2_aha_core_v6_eval100_gemini_2_5_flash_lite_v5
+    config_path: /work/home/PCB_AHA/artifacts/staging/task2_aha_core_v6_eval100_gemini_2_5_flash_lite_v5/config.resolved.yaml
+    sample_count: 100
+    trace_sha256: a3a6886a6903a190cf9226d5cc815e29d6b11f9945a0a81b18cb1b5545837f34
+    config_sha256: f0446f9aec529724d16efa6881b1cd809f340eae78f3d8a4dfec65b120dc09dd
+    manifest_sha256: 78d1e1d3435bdc3a58b771c84b9138bda00b2fd8e686f0afc6bf9041d6efe5dc
+    normalizer_version: task2-option-normalizer-v1
+    prompt_version: ccea-independent-clause-704cc11
+    tokenizer_revision: tiktoken:cl100k_base
+    analyses: [e03_main, e07]
+    enabled: true
+
+  - run_id: gpt5_nano_v8
+    condition: main_full
+    model_id: openai/gpt-5-nano
+    candidate_seed: 13-37-71
+    verifier_seed: 13
+    trace_path: /work/home/PCB_AHA/artifacts/staging/task2_aha_core_v6_eval100_gpt5_nano_v8/trace.jsonl
+    manifest_path: /work/home/PCB_AHA/data/manifests/task2_seed13_170_50_50.jsonl
+    artifact_path: /work/home/PCB_AHA/artifacts/staging/task2_aha_core_v6_eval100_gpt5_nano_v8
+    config_path: /work/home/PCB_AHA/artifacts/staging/task2_aha_core_v6_eval100_gpt5_nano_v8/config.resolved.yaml
+    sample_count: 100
+    trace_sha256: a87193cc7755d4dc5f546d34204ea10206766c96472a014833ac5786b407f913
+    config_sha256: eeec60f68428f0b6e9867201865454d9873ce889db4952e966b7b7cc433d2547
+    manifest_sha256: 78d1e1d3435bdc3a58b771c84b9138bda00b2fd8e686f0afc6bf9041d6efe5dc
+    normalizer_version: task2-option-normalizer-v1
+    prompt_version: ccea-independent-clause-704cc11
+    tokenizer_revision: tiktoken:cl100k_base
+    analyses: [e03_main, e07]
+    enabled: true
+
+dependencies:
+  dual_axis_root: /work/home/PCB_AHA/artifacts/analysis/ccea_dual_axis_704cc11/trace_replay_v2
+  dual_axis_manifest_sha256: b6ed3889f5ab28fdb18a44de6ea857326ff81d58f987c294dc087f16096681fb
+  quantity_control_records: /work/home/PCB_AHA/artifacts/analysis/eviscale_core_e02_e03_e06_e07_v1/e02_quantity_control/quantity_control_records.jsonl
+  quantity_control_calls:
+    - /work/home/PCB_AHA/artifacts/analysis/eviscale_core_e02_e03_e06_e07_v1/e02_quantity_control/verifier_calls.jsonl
+  evidence_sharing:
+    - run_id: shg_seed113_137_171
+      model_id: qwen/qwen3-vl-30b-a3b-instruct
+      candidate_seed: 113-137-171
+      shared_run_id: shg_seed113_137_171_shared
+      shared_verifier_seed: 13
+      trace_path: /work/home/PCB_AHA/artifacts/analysis/ccea_evidence_sharing_shg_seed113_137_171_seed5_704cc11_v1/frozen_source_trace.jsonl
+      trace_sha256: 560d8871005b8d54fc08635a4a0db90fa22a97f0ba2ff5ab41e8c1ca0fdf53fb
+      config_path: /work/home/PCB_AHA/artifacts/staging/task2_aha_core_v6_eval100_shg_seed113_137_171/config.resolved.yaml
+      config_sha256: 10b4e6ad92d00950833bd0112ce66c154abe8c73f71015c7822c70684bd99a30
+      manifest_path: /work/home/PCB_AHA/data/manifests/task2_seed13_170_50_50.jsonl
+      manifest_sha256: 78d1e1d3435bdc3a58b771c84b9138bda00b2fd8e686f0afc6bf9041d6efe5dc
+      image_root: /work/home/PCB_AHA/data/Task2-Image-Text-QA_and_CQ_evaluation
+      tokenizer_revision: tiktoken:cl100k_base
+      verifier:
+        model: qwen/qwen3-vl-30b-a3b-instruct
+        temperature: 0.0
+        top_p: 1.0
+        max_tokens: 1000
+        retry_max_tokens: 4096
+        max_inflight: 4
+      seed_runs:
+        - run_id: private_evidence_seed13
+          e02_run_id: e02_quantity_control_seed13
+          verifier_seed: 13
+          frozen_config_path: /work/home/PCB_AHA/artifacts/analysis/ccea_evidence_sharing_shg_seed113_137_171_seed5_704cc11_v1/seed_13/frozen_input_manifest.json
+          config_sha256: 5acf61d4222890754ad4bdf8dd0348c1e8feaf1ccff9d734ea257af1f1086068
+          model_calls_path: /work/home/PCB_AHA/artifacts/analysis/ccea_evidence_sharing_shg_seed113_137_171_seed5_704cc11_v1/seed_13/model_calls.jsonl
+          local_records_path: /work/home/PCB_AHA/artifacts/analysis/ccea_evidence_sharing_shg_seed113_137_171_seed5_704cc11_v1/seed_13/conditions/private_evidence.jsonl
+          shared_records_path: /work/home/PCB_AHA/artifacts/analysis/ccea_evidence_sharing_shg_seed113_137_171_seed5_704cc11_v1/seed_13/conditions/shared_atomic_evidence.jsonl
+        - run_id: private_evidence_seed37
+          e02_run_id: e02_quantity_control_seed37
+          verifier_seed: 37
+          frozen_config_path: /work/home/PCB_AHA/artifacts/analysis/ccea_evidence_sharing_shg_seed113_137_171_seed5_704cc11_v1/seed_37/frozen_input_manifest.json
+          config_sha256: f77a603a1f14f6ba65e30cf3bd96d83d6b5fc5fb7899bf08dd5f0560b0af5303
+          model_calls_path: /work/home/PCB_AHA/artifacts/analysis/ccea_evidence_sharing_shg_seed113_137_171_seed5_704cc11_v1/seed_37/model_calls.jsonl
+          local_records_path: /work/home/PCB_AHA/artifacts/analysis/ccea_evidence_sharing_shg_seed113_137_171_seed5_704cc11_v1/seed_37/conditions/private_evidence.jsonl
+          shared_records_path: /work/home/PCB_AHA/artifacts/analysis/ccea_evidence_sharing_shg_seed113_137_171_seed5_704cc11_v1/seed_37/conditions/shared_atomic_evidence.jsonl
+        - run_id: private_evidence_seed71
+          e02_run_id: e02_quantity_control_seed71
+          verifier_seed: 71
+          frozen_config_path: /work/home/PCB_AHA/artifacts/analysis/ccea_evidence_sharing_shg_seed113_137_171_seed5_704cc11_v1/seed_71/frozen_input_manifest.json
+          config_sha256: e4663838d1586031836c12ba57a6c27c1f46821d1da10cbc1a4cab0bebd47b08
+          model_calls_path: /work/home/PCB_AHA/artifacts/analysis/ccea_evidence_sharing_shg_seed113_137_171_seed5_704cc11_v1/seed_71/model_calls.jsonl
+          local_records_path: /work/home/PCB_AHA/artifacts/analysis/ccea_evidence_sharing_shg_seed113_137_171_seed5_704cc11_v1/seed_71/conditions/private_evidence.jsonl
+          shared_records_path: /work/home/PCB_AHA/artifacts/analysis/ccea_evidence_sharing_shg_seed113_137_171_seed5_704cc11_v1/seed_71/conditions/shared_atomic_evidence.jsonl
+        - run_id: private_evidence_seed101
+          e02_run_id: e02_quantity_control_seed101
+          verifier_seed: 101
+          frozen_config_path: /work/home/PCB_AHA/artifacts/analysis/ccea_evidence_sharing_shg_seed113_137_171_seed5_704cc11_v1/seed_101/frozen_input_manifest.json
+          config_sha256: ed805c04c291f408035c11c2b507bb1ac594bbabef70fdc5d6ff22b012f7cfbd
+          model_calls_path: /work/home/PCB_AHA/artifacts/analysis/ccea_evidence_sharing_shg_seed113_137_171_seed5_704cc11_v1/seed_101/model_calls.jsonl
+          local_records_path: /work/home/PCB_AHA/artifacts/analysis/ccea_evidence_sharing_shg_seed113_137_171_seed5_704cc11_v1/seed_101/conditions/private_evidence.jsonl
+          shared_records_path: /work/home/PCB_AHA/artifacts/analysis/ccea_evidence_sharing_shg_seed113_137_171_seed5_704cc11_v1/seed_101/conditions/shared_atomic_evidence.jsonl
+        - run_id: private_evidence_seed131
+          e02_run_id: e02_quantity_control_seed131
+          verifier_seed: 131
+          frozen_config_path: /work/home/PCB_AHA/artifacts/analysis/ccea_evidence_sharing_shg_seed113_137_171_seed5_704cc11_v1/seed_131/frozen_input_manifest.json
+          config_sha256: 1df0ec3205d81288cfc5b40bcbcc25b00c5f56c1f220d89b15175ea499054736
+          model_calls_path: /work/home/PCB_AHA/artifacts/analysis/ccea_evidence_sharing_shg_seed113_137_171_seed5_704cc11_v1/seed_131/model_calls.jsonl
+          local_records_path: /work/home/PCB_AHA/artifacts/analysis/ccea_evidence_sharing_shg_seed113_137_171_seed5_704cc11_v1/seed_131/conditions/private_evidence.jsonl
+          shared_records_path: /work/home/PCB_AHA/artifacts/analysis/ccea_evidence_sharing_shg_seed113_137_171_seed5_704cc11_v1/seed_131/conditions/shared_atomic_evidence.jsonl

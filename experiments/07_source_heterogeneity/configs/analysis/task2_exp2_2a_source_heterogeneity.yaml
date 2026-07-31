@@ -1,0 +1,33 @@
+experiment: exp2_2a_source_heterogeneity
+base_commit: 704cc114bfcb0b642290a0dc97f8dae9b00763f6
+task_adapter: pcb_bench.task2
+model: qwen/qwen3-vl-30b-a3b-instruct
+
+paths:
+  source_trace: /work/home/PCB_AHA/artifacts/staging/task2_aha_core_v6_eval100_704cc11/trace.jsonl
+  manifest: /work/home/PCB_AHA/data/manifests/task2_seed13_170_50_50.jsonl
+  image_root: /work/home/PCB_AHA/data/Task2-Image-Text-QA_and_CQ_evaluation
+  env_file: /work/home/pcbcite_vlm/secrets/openrouter.env
+  artifact_dir: /work/home/PCB_AHA/artifacts/analysis/exp2_2a_source_heterogeneity_704cc11
+
+expected_sha256:
+  source_trace: 9d2c00f2c7fac80e4ca2ddcc9ded05f10144a57bc39db74a755654f604cafeb0
+  manifest: 78d1e1d3435bdc3a58b771c84b9138bda00b2fd8e686f0afc6bf9041d6efe5dc
+
+run:
+  eval_limit: 100
+  eval_splits: [val, test]
+
+concurrency:
+  live_workers: 4
+  max_inflight: 4
+  image_max_edge: 1536
+
+runtime:
+  max_sample_attempts: 3
+
+abc_multiseed:
+  seed_pool: [13, 37, 71, 101, 131]
+  parallel_method_jobs: 3
+  max_inflight_per_method: 3
+  max_total_inflight: 9

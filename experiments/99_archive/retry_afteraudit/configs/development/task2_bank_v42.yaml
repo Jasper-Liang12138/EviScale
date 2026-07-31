@@ -1,0 +1,14 @@
+manifest: /work/home/PCB_AHA/data/manifests/task2_seed13_170_50_50.jsonl
+training_signature_cache: /work/home/PCB_AHA/cache/signatures/task2_v42_training.jsonl
+baseline_raw_cache: /work/home/PCB_AHA/cache/task2_v42_baseline_raw.jsonl
+out: /work/home/PCB_AHA/artifacts/staging/task2_skill_v42/skill_bank.json
+trace_out: /work/home/PCB_AHA/artifacts/staging/task2_skill_v42/build_trace.jsonl
+legacy_bank: null
+image_root: /work/home/PCB_AHA/data/Task2-Image-Text-QA_and_CQ_evaluation
+model: qwen/qwen3-vl-30b-a3b-instruct
+train_limit: 170
+candidate_max_tokens: 1200
+gate_max_tokens: 1000
+induction_max_tokens: 1800
+max_primitive_groups: 0
+max_heldout_per_intent: 0
