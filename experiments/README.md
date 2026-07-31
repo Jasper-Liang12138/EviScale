@@ -8,7 +8,7 @@
 
 | 目录 | 论文中支持的主张 | 状态 |
 |---|---|---|
-| `00_core_reproduction` | 固定 `704cc11` EviScale Eval100 复现 | 推荐 |
+| `00_core_reproduction` | 正式交付 `704cc11` EviScale Eval100 复现 | 推荐 |
 | `02_model_matrix` | EviScale 跨模型评估 | 推荐 |
 | `03_direct_baselines` | 直接推理基线 | Direct 推荐；其余历史 |
 | `04_ccea_dual_axis` | Candidate-Source Scaling 与 Arbitration-Evidence Scaling | 推荐 |

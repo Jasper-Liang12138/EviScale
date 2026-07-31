@@ -66,9 +66,9 @@ python scripts/aha/run_experiment.py --config <same-config.yaml> --resume
 
 The runner attempts each failed sample twice. The default `sample_error_policy=skip` continues the batch, retries failures after the first pass, and reports `COMPLETE_WITH_SKIPS` if any sample still fails.
 
-## Reproduce the 704cc11 Eval100
+## Official 704cc11 Delivery and Reproduction
 
-The portable reproduction path downloads a checksummed minimal data closure from the published [aha-core-v6.0.0-repro-704cc11 GitHub Release](https://github.com/Jasper-Liang12138/PCB-AHA/releases/tag/aha-core-v6.0.0-repro-704cc11):
+The official delivery reproduction path downloads a checksummed minimal data closure from the published [704cc11 GitHub Release](https://github.com/Jasper-Liang12138/PCB-AHA/releases/tag/aha-core-v6.0.0-repro-704cc11):
 
 ```bash
 pip install -e '.[task2]'

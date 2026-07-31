@@ -4,7 +4,7 @@
 
 - Public delivery root: `/work/home/PCB_AHA/AHA_core_method/experiments`
 - Documentation migration base: `5bf028eeed56fe438a80acef64923d9e0e72c177`
-- Frozen 76% EviScale reference commit: `704cc114bfcb0b642290a0dc97f8dae9b00763f6`
+- Formal 76% EviScale delivery commit: `704cc114bfcb0b642290a0dc97f8dae9b00763f6`
 
 ## Source Inventory
 

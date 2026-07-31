@@ -1,6 +1,6 @@
-# 复现 EviScale 704cc11 Eval100
+# 正式交付复现 EviScale 704cc11 Eval100
 
-本文档对应固定方法提交：
+本文档对应正式交付的固定方法提交：
 
 ```text
 704cc114bfcb0b642290a0dc97f8dae9b00763f6

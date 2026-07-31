@@ -1,6 +1,6 @@
 # EviScale Reference
 
-Pinned `704cc11` reproduction reference, Task2 Eval100:
+Official `704cc11` delivery reference, Task2 Eval100:
 
 ```text
 Final Accuracy:                         76/100
