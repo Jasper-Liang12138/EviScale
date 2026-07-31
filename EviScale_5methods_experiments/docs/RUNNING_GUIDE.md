@@ -102,6 +102,13 @@ signature cache, model, seed-specific sampling values, and a unique run ID.
 The wrapper deliberately invokes the frozen core rather than the baseline
 adapter.
 
+## Supplementary All-Evidence One-Shot with EA
+
+The separate five-seed Qwen3-VL 235B Thinking supplement is documented in
+[`supplementary/all_evidence_one_shot_ea/README.md`](../supplementary/all_evidence_one_shot_ea/README.md).
+Its configs consume matching EviScale EA source traces and do not add jobs to
+the primary 100-job matrix.
+
 ## Run the Complete Matrix
 
 Generate the canonical 100-job list:

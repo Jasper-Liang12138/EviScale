@@ -50,6 +50,14 @@ python -m pytest tests -q
 These commands validate the software and the 100-job plan without performing
 model inference.
 
+## Supplementary experiment
+
+[All-Evidence One-Shot with Evidence Admission](supplementary/all_evidence_one_shot_ea/README.md)
+is provided as a separately labeled Qwen3-VL 235B Thinking experiment for
+seeds `213`, `313`, `413`, `613`, and `713`. It consumes the matching EviScale
+EA traces and is not part of the primary four-model, five-method, 100-job
+matrix above.
+
 ## Scientific safeguards
 
 `configs/experiments.yaml` is the frozen public protocol. Method behavior is

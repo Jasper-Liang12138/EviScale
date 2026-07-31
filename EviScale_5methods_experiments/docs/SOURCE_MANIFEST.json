@@ -47,5 +47,25 @@
       "source_commit": "5bf028eeed56fe438a80acef64923d9e0e72c177",
       "source_sha256": "147ec9057db61f12aefbcd2fb2ac3d06140236d3a970cd09c8bb25f18a66aa37"
     }
+  ],
+  "supplemental_sources": [
+    {
+      "method_id": "all_evidence_one_shot_ea",
+      "release_path": "supplementary/all_evidence_one_shot_ea/vendor/all_evidence_oneshot.py",
+      "release_sha256": "b3e57bc0a74c672da6f6525e036b638de1ce706bcd0bae85bd1a1364dc28a462",
+      "source_kind": "verified supplementary experiment implementation",
+      "source_path": "pcb_aha/experiments/all_evidence_oneshot.py",
+      "source_commit": "4f5469a37b7c889c9a9964dfc9daef7a37dbe3c4",
+      "source_sha256": "b3e57bc0a74c672da6f6525e036b638de1ce706bcd0bae85bd1a1364dc28a462"
+    },
+    {
+      "method_id": "all_evidence_one_shot_ea",
+      "release_path": "supplementary/all_evidence_one_shot_ea/vendor/run_all_evidence_oneshot.py",
+      "release_sha256": "169ed690578adee382366a63de1ade87a571a1a94634477ce129c5025b5dfd85",
+      "source_kind": "portable copy of verified supplementary runner",
+      "source_path": "scripts/aha/run_all_evidence_oneshot.py",
+      "source_commit": "4f5469a37b7c889c9a9964dfc9daef7a37dbe3c4",
+      "source_sha256": "9457207166e6b3ebcb6d187b47d7329d488236620ef11aae12d77e3ead8a2209"
+    }
   ]
 }

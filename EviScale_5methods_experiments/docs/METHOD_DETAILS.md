@@ -56,3 +56,12 @@ cache, Skill Bank, adapter version, and core configuration. For that reason the
 release does not provide a reduced sample-level substitute. Use
 `scripts/run_eviscale.py`, which delegates to the frozen core runner in the
 repository root.
+
+## Supplementary: All-Evidence One-Shot with EA
+
+This separately labeled experiment consumes the first-round EA admission from
+the matching EviScale source trace. It exposes admitted raw memory, historical
+images, and Skills as optional context, keeps the current image authoritative,
+and makes one strict answer request. It is not a primary-matrix method and must
+not be presented as directly comparable without its supplementary label and
+source-trace dependency.

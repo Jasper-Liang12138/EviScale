@@ -87,6 +87,21 @@ def test_source_manifest_covers_all_methods_and_matches_release_hashes() -> None
         assert re.fullmatch(r"[0-9a-f]{64}", row["source_sha256"])
 
 
+def test_source_manifest_covers_supplement_without_changing_primary_matrix() -> None:
+    manifest = json.loads(
+        (ROOT / "docs" / "SOURCE_MANIFEST.json").read_text(encoding="utf-8")
+    )
+    rows = manifest["supplemental_sources"]
+    assert len(rows) == 2
+    assert {row["method_id"] for row in rows} == {"all_evidence_one_shot_ea"}
+    for row in rows:
+        release_path = ROOT / row["release_path"]
+        assert release_path.is_file()
+        assert row["release_sha256"] == _sha256(release_path)
+        assert re.fullmatch(r"[0-9a-f]{40}", row["source_commit"])
+        assert re.fullmatch(r"[0-9a-f]{64}", row["source_sha256"])
+
+
 def test_release_text_contains_no_secrets_private_paths_or_legacy_public_name() -> None:
     text = _release_text()
     forbidden = {

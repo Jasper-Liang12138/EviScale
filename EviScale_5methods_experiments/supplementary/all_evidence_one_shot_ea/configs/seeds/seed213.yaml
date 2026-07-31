@@ -1,0 +1,18 @@
+campaign_owner: keke
+campaign_id: keke-task2-qwen235-thinking-v1
+run_id: all-evidence-one-shot-qwen235thinking-seed213
+model: qwen/qwen3-vl-235b-a22b-thinking
+provider: novita
+allow_fallbacks: false
+base_seed: 213
+experiment_version: all-evidence-one-shot-v1
+task_adapter: pcb_bench.task2
+representation_schema_version: task2.visual_signature.v42
+artifact_root: outputs/all_evidence_one_shot_ea
+paths: {manifest: REPLACE_WITH_DATASET_MANIFEST, signature_cache: REPLACE_WITH_SIGNATURE_CACHE, image_root: REPLACE_WITH_IMAGE_ROOT, source_trace: REPLACE_WITH_EVISCALE_TRACE_SEED213, source_contract: REPLACE_WITH_EVISCALE_CONTRACT_SEED213}
+run: {eval_limit: 100, eval_splits: [val, test]}
+sampling: {temperature: 0.0, top_p: 1.0, seed: 213}
+input_budget: 12000
+token_budgets: {answer: 100, answer_retry: 300}
+image_max_edge: 1536
+request_overrides: {model: qwen/qwen3-vl-235b-a22b-thinking:floor, temperature: 0.0, top_p: 1.0, max_tokens: 100, reasoning: {max_tokens: 256, exclude: true}, provider: {only: [novita], allow_fallbacks: false}}

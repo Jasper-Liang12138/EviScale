@@ -36,6 +36,17 @@ usage, stage, sampling parameters, and sanitized failure metadata. A returned
 model that does not match the requested base model is rejected. Credentials
 must be supplied only through environment variables.
 
+## Supplementary source integrity
+
+Every All-Evidence One-Shot with EA job must use an EviScale source trace and
+contract that match its requested model, seed, locked dataset sample IDs, and
+recorded trace SHA-256. Its provider is Novita-only and provider fallback is
+forbidden. The supplementary wrapper uses a prompt-blind transport shaper to
+enforce the `:floor` route and 256-token reasoning budget without reading or
+changing prompts, images, parsers, or method logic. A source-trace, contract,
+routing, or hash change creates a new experimental condition and cannot be
+resumed into an existing output.
+
 ## Completion rule
 
 A seed-level job is complete only when it has exactly one terminal record for
