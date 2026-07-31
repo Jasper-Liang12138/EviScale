@@ -21,6 +21,109 @@
   },
   "experiments": [
     {
+      "id": "five_method_comparison",
+      "claim": "EviScale is compared with Graph of Thoughts, Self-Refine, RankedVotingSC, and Debate-or-Vote under a frozen four-model, five-seed protocol.",
+      "status": "formal",
+      "include_in_supplement": true,
+      "code_dir": "experiments/01_five_method_comparison",
+      "guides": [
+        "experiments/01_five_method_comparison/README.md",
+        "experiments/01_five_method_comparison/docs/RUNNING_GUIDE.md",
+        "experiments/01_five_method_comparison/docs/METHOD_DETAILS.md",
+        "experiments/01_five_method_comparison/docs/REPRODUCIBILITY.md"
+      ],
+      "configs": [
+        "experiments/01_five_method_comparison/configs/experiments.yaml",
+        "experiments/01_five_method_comparison/configs/models.yaml",
+        "experiments/01_five_method_comparison/configs/paths.example.yaml"
+      ],
+      "commands": [
+        "experiments/01_five_method_comparison/scripts/run_experiment.py",
+        "experiments/01_five_method_comparison/scripts/run_eviscale.py",
+        "experiments/01_five_method_comparison/scripts/aggregate_results.py",
+        "experiments/01_five_method_comparison/scripts/plan_experiments.py"
+      ],
+      "command": "PYTHONPATH=. python experiments/01_five_method_comparison/scripts/run_experiment.py --root experiments/01_five_method_comparison --dataset <manifest> --image-root <image-root> --method <method> --model <model> --seed <seed>",
+      "input_manifest": "External locked 100-sample PCB-Bench CQ manifest and image root; EviScale additionally requires the matching Skill Bank, representation cache, and core configuration.",
+      "model": "Four OpenRouter-compatible VLMs declared in experiments/01_five_method_comparison/configs/models.yaml.",
+      "expected_output": [
+        "job manifest",
+        "terminal predictions",
+        "model-call trace",
+        "usage report",
+        "matched-seed aggregate"
+      ],
+      "reported_metrics": [
+        "per-model per-method accuracy",
+        "matched-seed mean and standard deviation",
+        "valid, skipped, and parse-failure counts",
+        "token usage and reported cost"
+      ]
+    },
+    {
+      "id": "evidence_duplication_fusion",
+      "claim": "Equivalence fusion reduces duplicate-driven forced choice while keeping the frozen candidate and evidence content fixed.",
+      "status": "ablation",
+      "include_in_supplement": true,
+      "code_dir": "experiments/02_evidence_duplication_fusion",
+      "guides": [
+        "experiments/02_evidence_duplication_fusion/README.md"
+      ],
+      "configs": [
+        "experiments/02_evidence_duplication_fusion/configs/experiment.yaml"
+      ],
+      "commands": [
+        "experiments/02_evidence_duplication_fusion/scripts/run_evidence_duplication_fusion.py"
+      ],
+      "command": "PYTHONPATH=. python experiments/02_evidence_duplication_fusion/scripts/run_evidence_duplication_fusion.py --manifest <manifest> --trace-in <frozen-trace> --signature-cache <cache> --image-root <image-root> --out-dir <output-dir>",
+      "input_manifest": "External successful EviScale source trace, matching Task2 manifest, representation cache, image root, and model credentials.",
+      "model": "Qwen3-VL-30B-A3B with deterministic Fusion and Clause Verification parameters declared by the experiment configuration.",
+      "expected_output": [
+        "six condition directories",
+        "condition-level records and canonical traces",
+        "condition reports",
+        "aggregate report with source-trace checksum"
+      ],
+      "reported_metrics": [
+        "forced-choice rate",
+        "accuracy",
+        "candidate coverage",
+        "selection regret",
+        "fusion fallback and infrastructure failure counts"
+      ]
+    },
+    {
+      "id": "source_admission_gate",
+      "claim": "Raw transfer and Skill applicability gates improve their corresponding route-level candidate quality by filtering inapplicable retrieved material.",
+      "status": "ablation",
+      "include_in_supplement": true,
+      "code_dir": "experiments/03_source_admission_gate",
+      "guides": [
+        "experiments/03_source_admission_gate/README.md"
+      ],
+      "configs": [
+        "experiments/03_source_admission_gate/configs/experiment.yaml"
+      ],
+      "commands": [
+        "experiments/03_source_admission_gate/scripts/run_source_admission_gate.py"
+      ],
+      "command": "PYTHONPATH=. python experiments/03_source_admission_gate/scripts/run_source_admission_gate.py --manifest <manifest> --skill-bank <skill-bank> --signature-cache <cache> --image-root <image-root> --out-dir <output-dir>",
+      "input_manifest": "External Task2 manifest, image root, representation cache, matching Skill Bank, and model credentials.",
+      "model": "Qwen3-VL-30B-A3B with deterministic admission and five matched source seeds declared by the experiment configuration.",
+      "expected_output": [
+        "four route and gate conditions for each seed",
+        "route hypotheses and admission diagnostics",
+        "seed-level reports",
+        "aggregate report with manifest checksum"
+      ],
+      "reported_metrics": [
+        "Raw candidate accuracy with and without gate",
+        "Skill candidate accuracy with and without gate",
+        "route coverage and active accuracy",
+        "infrastructure failure counts"
+      ]
+    },
+    {
       "id": "eviscale_eval100",
       "claim": "EviScale can be evaluated end to end with source admission, isolated source rollouts, candidate-closed arbitration, and audit retry.",
       "status": "formal",

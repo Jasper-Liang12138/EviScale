@@ -125,8 +125,11 @@ bootstrap arrays. These outputs are ignored by Git by design.
 
 ## Delivery Scope
 
-The public supplement includes exactly four experiment modules:
+The public supplement includes seven paper experiment modules:
 
+- `01_five_method_comparison`
+- `02_evidence_duplication_fusion`
+- `03_source_admission_gate`
 - `04_ccea_dual_axis`
 - `05_evidence_sharing`
 - `07_source_heterogeneity`

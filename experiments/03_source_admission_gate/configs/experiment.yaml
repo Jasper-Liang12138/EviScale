@@ -1,0 +1,14 @@
+schema_version: 1
+experiment: source_admission_gate_ablation
+model: qwen/qwen3-vl-30b-a3b-instruct
+seeds: [213, 313, 413, 613, 713]
+conditions:
+  - raw_gate_on
+  - raw_gate_off
+  - skill_gate_on
+  - skill_gate_off
+skill_retrieval_top_k: 6
+max_admitted_skills: 3
+sampling:
+  ea_gate: {temperature: 0.0, top_p: 1.0, seed: 13}
+  source_shg: {temperature: 0.8, top_p: 0.95}

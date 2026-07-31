@@ -1,0 +1,10 @@
+schema_version: 1
+experiment: evidence_duplication_and_fusion
+model: qwen/qwen3-vl-30b-a3b-instruct
+duplication_factors: [1, 2, 4]
+conditions: [fusion, no_fusion]
+sampling:
+  evidence_fusion: {temperature: 0.0, top_p: 1.0, seed: 13}
+  clause_verifier: {temperature: 0.0, top_p: 1.0, seed: 13}
+  contrastive: {temperature: 0.1, top_p: 1.0, seed: 13}
+  strict: {temperature: 0.1, top_p: 1.0, seed: 13}

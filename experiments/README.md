@@ -14,6 +14,9 @@ reports remain external to the repository.
 | Artifact ID | Experiment type | Paper claim | Materials |
 |---|---|---|---|
 | `eviscale_eval100` | Formal | End-to-end EviScale evaluation | Core runner + `08_eviscale_core` guide |
+| `five_method_comparison` | Formal | Main-table comparison across five inference methods | `01_five_method_comparison` |
+| `evidence_duplication_fusion` | Ablation | Equivalence fusion suppresses duplicate-driven arbitration uncertainty | `02_evidence_duplication_fusion` |
+| `source_admission_gate` | Ablation | Raw and Skill admission gates filter inapplicable external evidence | `03_source_admission_gate` |
 | `ccea_dual_axis` | Ablation | Candidate and evidence source scaling | `04_ccea_dual_axis` |
 | `evidence_sharing` | Ablation | Value of shared atomic evidence | `05_evidence_sharing` |
 | `source_heterogeneity` | Ablation | Complementarity of isolated sources | `07_source_heterogeneity` |
@@ -30,6 +33,9 @@ describes the external inputs. Use a new output directory outside this
 repository for every run.
 
 ```bash
+python experiments/01_five_method_comparison/scripts/plan_experiments.py --root experiments/01_five_method_comparison
+python experiments/02_evidence_duplication_fusion/scripts/run_evidence_duplication_fusion.py --help
+python experiments/03_source_admission_gate/scripts/run_source_admission_gate.py --help
 python experiments/04_ccea_dual_axis/scripts/analysis/run_ccea_dual_axis.py --help
 python experiments/05_evidence_sharing/scripts/analysis/run_ccea_evidence_sharing.py --help
 python experiments/07_source_heterogeneity/scripts/analysis/exp2_2a_source_heterogeneity.py --help

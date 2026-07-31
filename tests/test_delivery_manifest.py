@@ -10,6 +10,9 @@ MANIFEST_PATH = ROOT / "experiments" / "manifest.json"
 
 EXPECTED_EXPERIMENTS = {
     "eviscale_eval100",
+    "five_method_comparison",
+    "evidence_duplication_fusion",
+    "source_admission_gate",
     "ccea_dual_axis",
     "evidence_sharing",
     "eviscale_core_mechanisms",

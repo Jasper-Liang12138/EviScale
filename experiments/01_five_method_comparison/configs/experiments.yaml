@@ -1,0 +1,48 @@
+schema_version: 1
+dataset: PCB-Bench CQ
+eval_limit: 100
+locked_sample_ids_sha256: 2c87cd18a47ec49ad80b757a49174e0acb6c554c06196f133a27e85760aaffd0
+seeds: [213, 313, 413, 613, 713]
+methods:
+  - id: graph_of_thoughts
+    display_name: Graph of Thoughts
+    parameters:
+      candidate_branches: 3
+      keep_best: 2
+      aggregate_responses: 1
+      expected_logical_calls_per_question: 7
+      generation: {max_tokens: 1200, temperature: 0.0}
+      scoring: {max_tokens: 1000, temperature: 0.0}
+      aggregation: {max_tokens: 1200, temperature: 0.0}
+  - id: self_refine
+    display_name: Self-Refine
+    parameters:
+      refinement_rounds: 2
+      expected_logical_calls_per_question: 5
+      initial: {temperature: 0.4, top_p: 1.0, max_tokens: 600}
+      feedback: {temperature: 0.3, top_p: 1.0, max_tokens: 700}
+      refinement: {temperature: 0.2, top_p: 1.0, max_tokens: 700}
+      optional_answer_repair: {temperature: 0.0, top_p: 1.0, max_tokens: 64}
+  - id: ranked_voting_sc
+    display_name: RankedVotingSC
+    parameters:
+      rollouts: 8
+      temperature: 0.7
+      top_p: 0.9
+      max_tokens: 256
+      primary: mrrv
+  - id: debate_or_vote
+    display_name: Debate-or-Vote
+    parameters:
+      agents: 5
+      debate_rounds: 5
+      primary: debate
+      temperature: 1.0
+      top_p: 0.9
+      max_tokens: 384
+  - id: eviscale
+    display_name: EviScale
+    parameters:
+      implementation: full
+      candidate_sources: [baseline, raw, skill]
+      evidence_adjudication: source_grounded

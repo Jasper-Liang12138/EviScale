@@ -1,0 +1,4 @@
+# Copy this file outside the repository and replace the relative examples.
+dataset_manifest: data/pcb_bench_cq_eval100.jsonl
+image_root: data/Task2-Image-Text-QA_and_CQ_evaluation
+output_root: outputs
