@@ -36,3 +36,13 @@ def test_delivery_manifest_registers_every_retained_paper_experiment() -> None:
         assert (ROOT / item["code_dir"]).is_dir()
         for path in item["guides"] + item["configs"] + item["commands"]:
             assert (ROOT / path).exists()
+
+
+def test_experiment_readme_contains_inline_provenance() -> None:
+    readme = (ROOT / "experiments" / "README.md").read_text(encoding="utf-8")
+
+    assert "## Provenance" in readme
+    assert "## External Inputs" in readme
+    assert "## Generated Outputs" in readme
+    assert "PROVENANCE.md" not in readme
+    assert not (ROOT / "experiments" / "PROVENANCE.md").exists()
