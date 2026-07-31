@@ -1,6 +1,6 @@
 import unittest
 
-from pcb_aha.contracts import (
+from eviscale.contracts import (
     AnswerOption, AnswerValue, BundleStatus, SourceHypothesis, DecisionStatus, FailureBoundaryStatus,
     GateDecision, QueryPolarity, TransferMatch,
 )

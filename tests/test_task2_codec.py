@@ -3,8 +3,8 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from pcb_aha.adapters.task2 import Task2DatasetCodec, filter_samples, load_manifest
-from pcb_aha.contracts import (
+from eviscale.adapters.task2 import Task2DatasetCodec, filter_samples, load_manifest
+from eviscale.contracts import (
     AnswerMode,
     AnswerOption,
     AnswerValue,

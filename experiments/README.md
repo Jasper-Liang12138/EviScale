@@ -1,6 +1,6 @@
 # EviScale Experiment Suite
 
-本目录保存论文与复现使用的实验 runner、reporter、配置、说明和专项测试。核心算法由仓库根目录的 `pcb_aha/` 提供；本目录不包含 artifact、trace、密钥、缓存或生成的 Skill Bank。
+本目录保存论文与复现使用的实验 runner、reporter、配置、说明和专项测试。核心算法由仓库根目录的 `eviscale/` 提供；本目录不包含 artifact、trace、密钥、缓存或生成的 Skill Bank。
 
 新命令使用 `experiments/`。`experiment/` 是兼容旧命令的符号链接，不应作为新的公开路径。
 

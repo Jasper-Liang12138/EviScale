@@ -16,15 +16,15 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from pcb_aha.adapters.registry import create_adapter  # noqa: E402
-from pcb_aha.contracts import (  # noqa: E402
+from eviscale.adapters.registry import create_adapter  # noqa: E402
+from eviscale.contracts import (  # noqa: E402
     AtomicEvidence,
     ClauseLogic,
     OptionClause,
     QueryPolarity,
     QuestionSemantics,
 )
-from pcb_aha.prompting import CCEAPromptMask, PromptComposer  # noqa: E402
+from eviscale.prompting import CCEAPromptMask, PromptComposer  # noqa: E402
 
 from eviscale_core_experiments import (  # noqa: E402
     SOURCES,

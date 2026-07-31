@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from pcb_aha.adapters.task2 import Task2Adapter
-from pcb_aha.contracts import (
+from eviscale.adapters.task2 import Task2Adapter
+from eviscale.contracts import (
     AnswerMode,
     AnswerOption,
     InferenceInput,

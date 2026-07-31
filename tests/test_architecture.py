@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 
-from pcb_aha.contracts import AnswerOption, AnswerValue, SkillBankArtifact, SourceHypothesis
+from eviscale.contracts import AnswerOption, AnswerValue, SkillBankArtifact, SourceHypothesis
 from skill_builders.base import BuildContext
 from skill_builders.registry import get_builder, register_builder
 
@@ -26,7 +26,7 @@ class ArchitectureTests(unittest.TestCase):
     def test_core_never_imports_task_specific_builder(self):
         core_source = "\n".join(
             path.read_text(encoding="utf-8")
-            for path in sorted((ROOT / "pcb_aha").rglob("*.py"))
+            for path in sorted((ROOT / "eviscale").rglob("*.py"))
         )
 
         self.assertNotIn("skill_builders.task2", core_source)
@@ -45,7 +45,7 @@ class ArchitectureTests(unittest.TestCase):
         self.assertEqual(get_builder("test.fake").build(BuildContext(ROOT, {"ok": True})), {"ok": True})
 
     def test_new_source_contains_no_legacy_framework_name(self):
-        source_roots = [ROOT / "pcb_aha", ROOT / "skill_builders", ROOT / "scripts"]
+        source_roots = [ROOT / "eviscale", ROOT / "skill_builders", ROOT / "scripts"]
         offenders = []
         for source_root in source_roots:
             for path in source_root.rglob("*.py"):
@@ -57,14 +57,14 @@ class ArchitectureTests(unittest.TestCase):
 
     def test_generic_core_contains_no_task2_reasoning_rules(self):
         generic_paths = [
-            ROOT / "pcb_aha" / "contracts.py",
-            ROOT / "pcb_aha" / "ports.py",
-            ROOT / "pcb_aha" / "retrieval.py",
-            ROOT / "pcb_aha" / "prompting.py",
-            ROOT / "pcb_aha" / "pipeline.py",
-            ROOT / "pcb_aha" / "runtime.py",
-            ROOT / "pcb_aha" / "reporting.py",
-            *(ROOT / "pcb_aha" / "stages").glob("*.py"),
+            ROOT / "eviscale" / "contracts.py",
+            ROOT / "eviscale" / "ports.py",
+            ROOT / "eviscale" / "retrieval.py",
+            ROOT / "eviscale" / "prompting.py",
+            ROOT / "eviscale" / "pipeline.py",
+            ROOT / "eviscale" / "runtime.py",
+            ROOT / "eviscale" / "reporting.py",
+            *(ROOT / "eviscale" / "stages").glob("*.py"),
         ]
         forbidden = (
             "task2", "package_shape", "pin_count", "question_intent",

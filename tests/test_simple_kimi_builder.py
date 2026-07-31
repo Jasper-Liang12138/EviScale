@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from pcb_aha.adapters.task2.codec import problem_from_record
-from pcb_aha.contracts import SkillBankArtifact
+from eviscale.adapters.task2.codec import problem_from_record
+from eviscale.contracts import SkillBankArtifact
 from skill_builders.base import BuildContext
 from skill_builders.registry import builder_ids, get_builder
 import skill_builders.task2.simple_kimi_v1  # noqa: F401

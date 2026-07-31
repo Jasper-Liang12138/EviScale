@@ -3,17 +3,17 @@ import json
 
 import pytest
 
-from pcb_aha.contracts import AnswerValue, SourceHypothesis
-from pcb_aha.adapters.reference_text_qa import ReferenceTextQAAdapter
-from pcb_aha.config import AHAConfig
-from pcb_aha.pipeline import AHAPipeline
-from pcb_aha.evidence_fusion import (
+from eviscale.contracts import AnswerValue, SourceHypothesis
+from eviscale.adapters.reference_text_qa import ReferenceTextQAAdapter
+from eviscale.config import AHAConfig
+from eviscale.pipeline import AHAPipeline
+from eviscale.evidence_fusion import (
     apply_evidence_fusion,
     collect_evidence_proposals,
     evidence_fusion_schema,
 )
-from pcb_aha.prompting import PromptComposer, SYSTEM_CCEA_FUSION
-from pcb_aha.prompting import CCEAPromptMask
+from eviscale.prompting import PromptComposer, SYSTEM_CCEA_FUSION
+from eviscale.prompting import CCEAPromptMask
 
 
 class MinimalAdapter:

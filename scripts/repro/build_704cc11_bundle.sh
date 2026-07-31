@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-CONFIG="$ROOT/configs/formal/task2_aha_core_v6_eval100.yaml"
+CONFIG="$ROOT/configs/formal/task2_eval100.yaml"
 OUTPUT="$ROOT/dist/repro/pcb-aha-704cc11-repro.tar.gz"
 DATASET_LICENSE="${1:-}"
 PYTHON_BIN="${PYTHON_BIN:-python3}"

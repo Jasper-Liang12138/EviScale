@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
-from pcb_aha.contracts import (
+from eviscale.contracts import (
     AdmittedExperience,
     AnswerMode,
     AnswerValue,

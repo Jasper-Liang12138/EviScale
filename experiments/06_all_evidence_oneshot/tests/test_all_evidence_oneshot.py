@@ -7,12 +7,12 @@ import pytest
 import yaml
 
 EXPERIMENT_MODULE_ROOT = (
-    Path(__file__).resolve().parents[1] / "pcb_aha" / "experiments"
+    Path(__file__).resolve().parents[1] / "eviscale" / "experiments"
 )
 if str(EXPERIMENT_MODULE_ROOT) not in sys.path:
     sys.path.insert(0, str(EXPERIMENT_MODULE_ROOT))
 
-from pcb_aha.contracts import (
+from eviscale.contracts import (
     AnswerMode,
     AnswerOption,
     InferenceInput,

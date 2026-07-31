@@ -9,10 +9,10 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence
 
-from pcb_aha.adapters.task2 import filter_samples, load_manifest
-from pcb_aha.contracts import ProblemInstance, SkillBankArtifact
-from pcb_aha.adapters.task2.admission import Task2AdmissionPolicy
-from pcb_aha.vlm_client import OpenRouterVLM
+from eviscale.adapters.task2 import filter_samples, load_manifest
+from eviscale.contracts import ProblemInstance, SkillBankArtifact
+from eviscale.adapters.task2.admission import Task2AdmissionPolicy
+from eviscale.vlm_client import OpenRouterVLM
 
 
 BUILDER_ID = "task2.simple_kimi_v1"

@@ -1,7 +1,7 @@
 # Repository Layout / 仓库目录说明
 
 ```text
-pcb_aha/
+eviscale/
   adapters/             task-specific semantics and source admission
   stages/               source rollouts and formal arbitration logic
   budgeting.py          input/output budget helpers

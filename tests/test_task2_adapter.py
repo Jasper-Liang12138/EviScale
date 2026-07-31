@@ -3,14 +3,14 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from pcb_aha.adapters.task2 import Task2Adapter, filter_samples, load_manifest
-from pcb_aha.contracts import (
+from eviscale.adapters.task2 import Task2Adapter, filter_samples, load_manifest
+from eviscale.contracts import (
     AnswerMode,
     AnswerValue,
     Modality,
     ProblemInstance,
 )
-from pcb_aha.ports import validate_task_adapter
+from eviscale.ports import validate_task_adapter
 
 
 class Task2AdapterTests(unittest.TestCase):

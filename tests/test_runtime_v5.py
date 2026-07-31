@@ -2,16 +2,16 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from pcb_aha.adapters.registry import create_adapter
-from pcb_aha.runtime import (
+from eviscale.adapters.registry import create_adapter
+from eviscale.runtime import (
     JsonArtifactWriter,
     MemoryExperienceStore,
     SkillBankStore,
     apply_representation_cache,
     load_representation_cache,
 )
-from pcb_aha.adapters.reference_text_qa import ReferenceTextQAAdapter
-from pcb_aha.vlm_client import OpenRouterVLM
+from eviscale.adapters.reference_text_qa import ReferenceTextQAAdapter
+from eviscale.vlm_client import OpenRouterVLM
 
 
 class RuntimeTests(unittest.TestCase):

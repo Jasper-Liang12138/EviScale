@@ -4,9 +4,9 @@ import time
 
 import pytest
 
-from pcb_aha.adapters.task2 import Task2Adapter
-from pcb_aha.config import AHAConfig, ConcurrencyConfig
-from pcb_aha.contracts import (
+from eviscale.adapters.task2 import Task2Adapter
+from eviscale.config import AHAConfig, ConcurrencyConfig
+from eviscale.contracts import (
     AdmissionResult,
     AnswerMode,
     AnswerOption,
@@ -21,10 +21,10 @@ from pcb_aha.contracts import (
     SourceHypothesis,
     TaskCapabilities,
 )
-from pcb_aha.grounded_evidence import parse_source_evidence
-from pcb_aha.pipeline import AHAPipeline
-from pcb_aha.prompting import PromptComposer
-from pcb_aha.stages.experience_admission import run_experience_admission
+from eviscale.grounded_evidence import parse_source_evidence
+from eviscale.pipeline import AHAPipeline
+from eviscale.prompting import PromptComposer
+from eviscale.stages.experience_admission import run_experience_admission
 
 
 def query():

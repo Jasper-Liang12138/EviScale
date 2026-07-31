@@ -16,30 +16,30 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from pcb_aha.adapters.registry import create_adapter
-from pcb_aha.config import (
+from eviscale.adapters.registry import create_adapter
+from eviscale.config import (
     AHAConfig,
     ConcurrencyConfig,
     InputBudgets,
     SamplingConfig,
     TokenBudgets,
 )
-from pcb_aha.contracts import AHAResult, ExperienceRecord
-from pcb_aha.evaluation_runner import execute_two_pass
-from pcb_aha.pipeline import AHA_VERSION, CCEA_VERSION, AHAPipeline
-from pcb_aha.run_state import (
+from eviscale.contracts import AHAResult, ExperienceRecord
+from eviscale.evaluation_runner import execute_two_pass
+from eviscale.pipeline import AHA_VERSION, CCEA_VERSION, AHAPipeline
+from eviscale.run_state import (
     canonical_success_rows,
     final_failure_rows,
     read_jsonl,
 )
-from pcb_aha.runtime import (
+from eviscale.runtime import (
     JsonArtifactWriter,
     MemoryExperienceStore,
     SkillBankStore,
     apply_representation_cache,
     load_representation_cache,
 )
-from pcb_aha.vlm_client import OpenRouterVLM
+from eviscale.vlm_client import OpenRouterVLM
 
 
 def _path(value: str) -> Path:
@@ -103,7 +103,7 @@ def _attempt_counts(rows: list[dict[str, Any]]) -> dict[str, int]:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="Run EviScale v6.0.")
+    parser = argparse.ArgumentParser(description="Run EviScale.")
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument(
         "--resume",
@@ -155,7 +155,7 @@ def main(argv=None) -> int:
         parser.error("runtime.sample_error_policy must be skip or fail")
     max_attempts = int(runtime_config.get("max_sample_attempts", 2))
     if max_attempts != 2:
-        parser.error("AHA Core v6.0 requires runtime.max_sample_attempts=2")
+        parser.error("This delivery requires runtime.max_sample_attempts=2")
 
     manifest = _path(paths["manifest"])
     skill_bank = _path(paths["skill_bank"])

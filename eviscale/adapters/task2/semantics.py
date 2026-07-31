@@ -4,7 +4,7 @@ import os
 import re
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Set, Tuple
 
-from pcb_aha.contracts import (
+from eviscale.contracts import (
     AnswerBundle,
     BundleStatus,
     CandidateExpression,

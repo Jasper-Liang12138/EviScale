@@ -17,12 +17,12 @@ DELIVERY_ROOT = Path(__file__).resolve().parents[2]
 ROOT = Path(
     os.environ.get("AHA_CORE_ROOT", Path(__file__).resolve().parents[4])
 ).resolve()
-EXPERIMENT_MODULE_ROOT = DELIVERY_ROOT / "pcb_aha" / "experiments"
+EXPERIMENT_MODULE_ROOT = DELIVERY_ROOT / "eviscale" / "experiments"
 for path in (ROOT, EXPERIMENT_MODULE_ROOT):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from pcb_aha.adapters.registry import create_adapter
+from eviscale.adapters.registry import create_adapter
 from all_evidence_oneshot import (
     paired_reference_comparison,
     prepare_one_shot_request,
@@ -30,8 +30,8 @@ from all_evidence_oneshot import (
     select_first_round_admission,
     summarize_results,
 )
-from pcb_aha.runtime import apply_representation_cache, load_representation_cache
-from pcb_aha.vlm_client import OpenRouterVLM
+from eviscale.runtime import apply_representation_cache, load_representation_cache
+from eviscale.vlm_client import OpenRouterVLM
 
 
 def _path(value: str) -> Path:

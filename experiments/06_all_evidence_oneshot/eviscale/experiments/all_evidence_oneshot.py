@@ -4,8 +4,8 @@ import json
 from dataclasses import dataclass
 from typing import Any, Mapping, Sequence
 
-from pcb_aha.budgeting import estimate_text_tokens
-from pcb_aha.contracts import InferenceInput
+from eviscale.budgeting import estimate_text_tokens
+from eviscale.contracts import InferenceInput
 
 
 SYSTEM_ALL_EVIDENCE_ONE_SHOT = (

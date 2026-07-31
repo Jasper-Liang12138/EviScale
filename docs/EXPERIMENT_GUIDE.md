@@ -1,4 +1,4 @@
-# EviScale v6.0 Experiment Guide
+# EviScale Experiment Guide
 
 ## Configuration
 

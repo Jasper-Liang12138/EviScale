@@ -5,7 +5,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
-from pcb_aha.contracts import ExperienceRecord, InferenceInput, ProblemInstance
+from eviscale.contracts import ExperienceRecord, InferenceInput, ProblemInstance
 
 
 class MemoryExperienceStore:

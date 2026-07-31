@@ -17,20 +17,20 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from pcb_aha.adapters.registry import create_adapter
-from pcb_aha.contracts import (
+from eviscale.adapters.registry import create_adapter
+from eviscale.contracts import (
     ClauseLogic,
     OptionClause,
     QueryPolarity,
     QuestionSemantics,
 )
-from pcb_aha.prompting import CCEAPromptMask, PromptComposer, compact_retry
-from pcb_aha.stages.evidence_adjudication import (
+from eviscale.prompting import CCEAPromptMask, PromptComposer, compact_retry
+from eviscale.stages.evidence_adjudication import (
     build_answer_bundles,
     clause_verdict_schema,
     parse_clause_verdict,
 )
-from pcb_aha.vlm_client import OpenRouterVLM
+from eviscale.vlm_client import OpenRouterVLM
 
 from ccea_evidence_sharing import (
     MODEL_CONFIG,

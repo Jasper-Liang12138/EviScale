@@ -6,8 +6,8 @@ import re
 from dataclasses import asdict
 from typing import Any, Dict, Mapping, Sequence
 
-from pcb_aha.budgeting import estimate_text_tokens
-from pcb_aha.contracts import (
+from eviscale.budgeting import estimate_text_tokens
+from eviscale.contracts import (
     EvidenceConfidence,
     GroundedEvidence,
     GroundingRef,

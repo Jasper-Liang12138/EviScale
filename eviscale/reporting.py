@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections import Counter
 from typing import Any, Dict, Mapping, Sequence
 
-from pcb_aha.contracts import AHAResult, BundleStatus, DecisionStatus
+from eviscale.contracts import AHAResult, BundleStatus, DecisionStatus
 
 
 def _rate(correct: int, total: int) -> float:

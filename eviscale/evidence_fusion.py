@@ -5,7 +5,7 @@ import re
 from dataclasses import dataclass
 from typing import Any, Dict, Mapping, Sequence
 
-from pcb_aha.contracts import AtomicEvidence, SourceHypothesis
+from eviscale.contracts import AtomicEvidence, SourceHypothesis
 
 
 def _digest(value: str) -> str:

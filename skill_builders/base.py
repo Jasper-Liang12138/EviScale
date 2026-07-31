@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, Protocol
 
-from pcb_aha.contracts import SkillBankArtifact
+from eviscale.contracts import SkillBankArtifact
 
 
 @dataclass(frozen=True)

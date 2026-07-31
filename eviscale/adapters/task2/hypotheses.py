@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from typing import Any, Dict, Iterable, List, Set
 
-from pcb_aha.config import SamplingConfig
-from pcb_aha.contracts import (
+from eviscale.config import SamplingConfig
+from eviscale.contracts import (
     AnswerMode,
     AnswerOption,
     InferenceInput,

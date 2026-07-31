@@ -26,22 +26,22 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from pcb_aha.adapters.registry import create_adapter  # noqa: E402
-from pcb_aha.budgeting import estimate_text_tokens  # noqa: E402
-from pcb_aha.config import AHAConfig  # noqa: E402
-from pcb_aha.contracts import AtomicEvidence  # noqa: E402
-from pcb_aha.prompting import (  # noqa: E402
+from eviscale.adapters.registry import create_adapter  # noqa: E402
+from eviscale.budgeting import estimate_text_tokens  # noqa: E402
+from eviscale.config import AHAConfig  # noqa: E402
+from eviscale.contracts import AtomicEvidence  # noqa: E402
+from eviscale.prompting import (  # noqa: E402
     CCEAPromptMask,
     PromptComposer,
     compact_retry,
 )
-from pcb_aha.stages.evidence_adjudication import (  # noqa: E402
+from eviscale.stages.evidence_adjudication import (  # noqa: E402
     build_answer_bundles,
     clause_verdict_schema,
     parse_clause_verdict,
     select_by_evidence,
 )
-from pcb_aha.vlm_client import OpenRouterVLM  # noqa: E402
+from eviscale.vlm_client import OpenRouterVLM  # noqa: E402
 
 from run_ccea_dual_axis import (  # noqa: E402
     SOURCES,

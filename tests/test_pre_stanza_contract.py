@@ -1,9 +1,9 @@
 import inspect
 
-from pcb_aha import pipeline
-from pcb_aha.prompting import CCEAPromptMask, PromptComposer
-from pcb_aha.adapters.reference_text_qa import ReferenceTextQAAdapter
-from pcb_aha.contracts import ClauseLogic, OptionClause
+from eviscale import pipeline
+from eviscale.prompting import CCEAPromptMask, PromptComposer
+from eviscale.adapters.reference_text_qa import ReferenceTextQAAdapter
+from eviscale.contracts import ClauseLogic, OptionClause
 
 
 def test_pipeline_uses_adapter_owned_semantics_without_task_hardcoding():

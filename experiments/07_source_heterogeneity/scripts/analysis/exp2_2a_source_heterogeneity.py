@@ -21,12 +21,12 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from pcb_aha.adapters.registry import create_adapter
-from pcb_aha.budgeting import estimate_text_tokens
-from pcb_aha.contracts import InferenceInput, ProblemInstance
-from pcb_aha.grounded_evidence import parse_source_evidence, source_grounded_schema
-from pcb_aha.prompting import PromptComposer, compact_retry
-from pcb_aha.vlm_client import OpenRouterVLM
+from eviscale.adapters.registry import create_adapter
+from eviscale.budgeting import estimate_text_tokens
+from eviscale.contracts import InferenceInput, ProblemInstance
+from eviscale.grounded_evidence import parse_source_evidence, source_grounded_schema
+from eviscale.prompting import PromptComposer, compact_retry
+from eviscale.vlm_client import OpenRouterVLM
 
 
 METHOD_SLOTS = {

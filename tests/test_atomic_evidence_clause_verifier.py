@@ -1,6 +1,6 @@
 import json
 
-from pcb_aha.contracts import (
+from eviscale.contracts import (
     AnswerMode,
     AnswerOption,
     AtomicEvidence,
@@ -12,8 +12,8 @@ from pcb_aha.contracts import (
     QuestionSemantics,
     TaskCapabilities,
 )
-from pcb_aha.prompting import CCEAPromptMask, PromptComposer
-from pcb_aha.stages.evidence_adjudication import (
+from eviscale.prompting import CCEAPromptMask, PromptComposer
+from eviscale.stages.evidence_adjudication import (
     build_answer_bundles,
     clause_verdict_schema,
     parse_clause_verdict,

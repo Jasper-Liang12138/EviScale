@@ -7,9 +7,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, Mapping, Sequence
 
-from pcb_aha.adapters.task2 import filter_samples, load_manifest
-from pcb_aha.config import AHAConfig
-from pcb_aha.contracts import (
+from eviscale.adapters.task2 import filter_samples, load_manifest
+from eviscale.config import AHAConfig
+from eviscale.contracts import (
     AHAResult,
     FilteredVisualCase,
     ProblemInstance,
@@ -17,27 +17,27 @@ from pcb_aha.contracts import (
     SkillAdmissionAudit,
     iter_hypotheses,
 )
-from pcb_aha.experience_admission import (
+from eviscale.experience_admission import (
     filter_visual_case,
     parse_skill_gate_audits,
     prepare_admitted_skill_cards,
     retrieve_skill_cards,
     retrieve_visual_case,
 )
-from pcb_aha.hypothesis_generation import (
+from eviscale.hypothesis_generation import (
     request_baseline_hypotheses,
     request_raw_hypotheses,
     request_skill_hypotheses,
 )
-from pcb_aha.pipeline import (
+from eviscale.pipeline import (
     _load_signatures,
     _run_adjudication,
     attach_llm_call_stats,
     attach_report_metadata,
 )
-from pcb_aha.reporting import append_result_trace, summarize_results
-from pcb_aha.semantics import StanzaSemanticParser
-from pcb_aha.vlm_client import OpenRouterVLM
+from eviscale.reporting import append_result_trace, summarize_results
+from eviscale.semantics import StanzaSemanticParser
+from eviscale.vlm_client import OpenRouterVLM
 
 
 class FrozenAdmissionMismatch(ValueError):

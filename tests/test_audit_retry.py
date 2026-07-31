@@ -1,9 +1,9 @@
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from pcb_aha.adapters.task2 import Task2Adapter
-from pcb_aha.config import AHAConfig
-from pcb_aha.contracts import (
+from eviscale.adapters.task2 import Task2Adapter
+from eviscale.config import AHAConfig
+from eviscale.contracts import (
     AdmissionResult,
     AnswerValue,
     AnswerBundle,
@@ -15,7 +15,7 @@ from pcb_aha.contracts import (
     SourceEvidenceBundle,
     SourceHypothesis,
 )
-from pcb_aha.pipeline import AHAPipeline
+from eviscale.pipeline import AHAPipeline
 
 
 class FakeSemanticParser:
@@ -120,7 +120,7 @@ def test_grounded_all_invalid_triggers_exactly_one_full_retry():
     pipeline._adjudicate = adjudicate
     pipeline._generate_hypotheses = generate
     with patch(
-        "pcb_aha.pipeline.run_experience_admission",
+        "eviscale.pipeline.run_experience_admission",
         return_value=AdmissionResult(),
     ):
         result = pipeline.run_problem(

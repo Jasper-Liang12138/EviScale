@@ -2,7 +2,7 @@ import hashlib
 import inspect
 import unittest
 
-import pcb_aha.contracts as contracts
+import eviscale.contracts as contracts
 
 
 class AnswerValueTests(unittest.TestCase):
@@ -174,7 +174,7 @@ class ExperienceContractTests(unittest.TestCase):
 
 class PortContractTests(unittest.TestCase):
     def test_ports_are_task_neutral_runtime_protocols(self):
-        from pcb_aha import ports
+        from eviscale import ports
 
         protocol_names = (
             "DatasetCodec",
@@ -192,7 +192,7 @@ class PortContractTests(unittest.TestCase):
         self.assertNotIn("task2", inspect.getsource(ports).lower())
 
     def test_task_adapter_composes_all_task_policies_and_dataset_codec(self):
-        from pcb_aha import ports
+        from eviscale import ports
 
         task_capabilities = contracts.TaskCapabilities(
             modalities=(contracts.Modality.TEXT,),
@@ -253,14 +253,14 @@ class PortContractTests(unittest.TestCase):
         self.assertIs(adapter.evidence_policy, evidence_instance)
 
     def test_validate_task_adapter_accepts_conforming_nested_components(self):
-        from pcb_aha import ports
+        from eviscale import ports
 
         adapter, _ = self._make_adapter()
 
         self.assertIsNone(ports.validate_task_adapter(adapter))
 
     def test_validate_task_adapter_rejects_each_malformed_nested_component(self):
-        from pcb_aha import ports
+        from eviscale import ports
 
         component_protocols = {
             "dataset_codec": ports.DatasetCodec,

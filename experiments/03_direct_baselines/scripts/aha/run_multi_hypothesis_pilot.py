@@ -16,7 +16,7 @@ from experiments.task2_multi_hypothesis_shg.frozen_replay import (
     FrozenReplayPaths,
     run_frozen_shg_ccea,
 )
-from pcb_aha.config import AHAConfig, TokenBudgets
+from eviscale.config import AHAConfig, TokenBudgets
 
 
 def _path(value: str) -> Path:

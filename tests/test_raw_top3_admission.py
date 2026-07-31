@@ -1,14 +1,14 @@
 import json
 
-from pcb_aha.adapters.task2.admission import Task2AdmissionPolicy
-from pcb_aha.config import AHAConfig
-from pcb_aha.contracts import (
+from eviscale.adapters.task2.admission import Task2AdmissionPolicy
+from eviscale.config import AHAConfig
+from eviscale.contracts import (
     AdmittedExperience, AdmissionResult, AnswerMode, AnswerOption, AnswerValue,
     ExperienceRecord, InferenceInput, MediaAsset, Modality, TaskCapabilities,
     TransferCriterion,
 )
-from pcb_aha.pipeline import AHAPipeline
-from pcb_aha.stages.experience_admission import run_experience_admission
+from eviscale.pipeline import AHAPipeline
+from eviscale.stages.experience_admission import run_experience_admission
 
 
 def current_query():
@@ -205,7 +205,7 @@ class CandidateClient:
 def test_current_only_raw_shg_receives_no_historical_media_or_payload():
     client = CandidateClient()
     pipeline = AHAPipeline(
-        adapter=__import__("pcb_aha.adapters.task2", fromlist=["Task2Adapter"]).Task2Adapter(),
+        adapter=__import__("eviscale.adapters.task2", fromlist=["Task2Adapter"]).Task2Adapter(),
         client=client,
         experience_store=EmptyStore(), skill_store=EmptyStore(), artifact_writer=Writer(),
     )

@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Dict, List, Optional
 
-from pcb_aha.contracts import (
+from eviscale.contracts import (
     AdmissionMode,
     FailureBoundaryStatus,
     GateDecision,

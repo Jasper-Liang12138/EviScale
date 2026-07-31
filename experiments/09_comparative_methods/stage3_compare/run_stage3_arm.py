@@ -52,11 +52,11 @@ def _client_stats(client: Any) -> Dict[str, Any]:
 class CCEARunner:
     def __init__(self, model: str, manifest: Path, image_root: Path, aha_root: Path):
         sys.path.insert(0, str(aha_root))
-        from pcb_aha.adapters.task2 import load_manifest
-        from pcb_aha.config import AHAConfig
-        from pcb_aha.vlm_client import OpenRouterVLM
-        self._SourceHypothesis = __import__("pcb_aha.contracts", fromlist=["SourceHypothesis"]).SourceHypothesis
-        self._run = __import__("pcb_aha.pipeline", fromlist=["_run_adjudication"])._run_adjudication
+        from eviscale.adapters.task2 import load_manifest
+        from eviscale.config import AHAConfig
+        from eviscale.vlm_client import OpenRouterVLM
+        self._SourceHypothesis = __import__("eviscale.contracts", fromlist=["SourceHypothesis"]).SourceHypothesis
+        self._run = __import__("eviscale.pipeline", fromlist=["_run_adjudication"])._run_adjudication
         self.samples = {s.sample_id: s for s in load_manifest(manifest)}
         self.client = OpenRouterVLM(model=model, image_root=image_root)
         self.config = AHAConfig(model=model)

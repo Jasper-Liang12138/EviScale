@@ -1,6 +1,6 @@
 import unittest
 
-from pcb_aha.contracts import (
+from eviscale.contracts import (
     AdmittedExperience,
     AnswerMode,
     AnswerOption,
@@ -16,13 +16,13 @@ from pcb_aha.contracts import (
     TaskCapabilities,
     TransferCriterion,
 )
-from pcb_aha.stages.evidence_adjudication import (
+from eviscale.stages.evidence_adjudication import (
     build_answer_bundles,
     parse_clause_verdicts,
     select_by_evidence,
 )
-from pcb_aha.stages.experience_admission import run_experience_admission
-from pcb_aha.stages.hypothesis_generation import run_source_separated_generation
+from eviscale.stages.experience_admission import run_experience_admission
+from eviscale.stages.hypothesis_generation import run_source_separated_generation
 
 
 def query() -> InferenceInput:

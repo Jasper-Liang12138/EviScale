@@ -1,9 +1,9 @@
 import pytest
 
-from pcb_aha.adapters.task2 import legacy_prompts
-from pcb_aha.adapters.task2.adapter import Task2Adapter
-from pcb_aha.adapters.task2.hypotheses import enforce_skill_candidate
-from pcb_aha.contracts import (
+from eviscale.adapters.task2 import legacy_prompts
+from eviscale.adapters.task2.adapter import Task2Adapter
+from eviscale.adapters.task2.hypotheses import enforce_skill_candidate
+from eviscale.contracts import (
     AnswerMode, AnswerOption, AnswerValue, InferenceInput, Modality,
     SourceHypothesis, TaskCapabilities,
 )

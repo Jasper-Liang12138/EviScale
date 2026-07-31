@@ -1,4 +1,4 @@
-from pcb_aha.contracts import (
+from eviscale.contracts import (
     AnswerBundle,
     AnswerMode,
     AnswerOption,
@@ -17,7 +17,7 @@ from pcb_aha.contracts import (
     SourceHypothesis,
     TaskCapabilities,
 )
-from pcb_aha.stages.evidence_adjudication import (
+from eviscale.stages.evidence_adjudication import (
     build_answer_bundles,
     build_invalid_answer_audits,
     parse_clause_verdicts,

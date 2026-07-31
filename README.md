@@ -49,13 +49,13 @@ pip install -r requirements-task2.txt
 Smoke5:
 
 ```bash
-python scripts/aha/run_experiment.py --config configs/smoke/task2_aha_core_v6_smoke5.yaml
+python scripts/aha/run_experiment.py --config configs/smoke/task2_smoke5.yaml
 ```
 
 Formal Eval100:
 
 ```bash
-python scripts/aha/run_experiment.py --config configs/formal/task2_aha_core_v6_eval100.yaml
+python scripts/aha/run_experiment.py --config configs/formal/task2_eval100.yaml
 ```
 
 Resume:
@@ -99,8 +99,8 @@ Legacy v4.2 traces remain readable. Legacy configurations are rejected rather th
 ## Implementation Compatibility
 
 ```text
-EviScale implementation: v6.0
-Internal adjudication identifier: v5.0-source-grounded-clause-v1
+EviScale implementation
+Internal adjudication compatibility key
 Reproduction tag: aha-core-v6.0.0-repro-704cc11
 Method commit: 704cc114bfcb0b642290a0dc97f8dae9b00763f6
 ```

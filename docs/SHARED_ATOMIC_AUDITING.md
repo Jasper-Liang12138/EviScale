@@ -37,5 +37,5 @@ excludes an answer.
 
 `CCEA` is a legacy internal identifier spanning the implementation of this
 stage and Candidate-Closed Arbitration. It remains in APIs, configurations,
-traces, and pre-v6 artifacts for compatibility; it is not a public pipeline
+traces, and historical artifacts for compatibility; it is not a public pipeline
 stage. See [Public Terminology](TERMINOLOGY.md) for the canonical vocabulary.

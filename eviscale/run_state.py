@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
-from pcb_aha.contracts import AHAResult
+from eviscale.contracts import AHAResult
 
 
 def read_jsonl(path: str | Path) -> list[dict[str, Any]]:

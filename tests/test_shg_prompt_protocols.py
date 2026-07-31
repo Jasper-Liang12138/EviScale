@@ -1,7 +1,7 @@
 import json
 
-from pcb_aha.adapters.reference_text_qa import ReferenceTextQAAdapter
-from pcb_aha.prompting import PromptComposer
+from eviscale.adapters.reference_text_qa import ReferenceTextQAAdapter
+from eviscale.prompting import PromptComposer
 
 
 def _query():

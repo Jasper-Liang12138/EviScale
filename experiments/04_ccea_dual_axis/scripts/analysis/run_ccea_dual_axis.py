@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from pcb_aha.contracts import (  # noqa: E402
+from eviscale.contracts import (  # noqa: E402
     AnswerBundle,
     BundleStatus,
     CCEADecision,
@@ -34,7 +34,7 @@ from pcb_aha.contracts import (  # noqa: E402
     QueryPolarity,
     QuestionSemantics,
 )
-from pcb_aha.stages.evidence_adjudication import (  # noqa: E402
+from eviscale.stages.evidence_adjudication import (  # noqa: E402
     _expression_truth,
     build_answer_bundles,
     select_by_evidence,

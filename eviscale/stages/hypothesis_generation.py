@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any, Callable, Dict, Mapping, MutableMapping
 
-from pcb_aha.contracts import AnswerValue, InferenceInput, SourceHypothesis
+from eviscale.contracts import AnswerValue, InferenceInput, SourceHypothesis
 
 
 AnswerParser = Callable[[Mapping[str, Any], InferenceInput], AnswerValue]

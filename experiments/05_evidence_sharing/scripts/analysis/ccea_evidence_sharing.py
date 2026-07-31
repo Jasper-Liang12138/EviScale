@@ -9,7 +9,7 @@ from copy import deepcopy
 from typing import Any, Mapping, Sequence
 
 try:
-    from pcb_aha.contracts import AtomicEvidence
+    from eviscale.contracts import AtomicEvidence
 except ImportError:
     class AtomicEvidence:
         def __init__(

@@ -18,8 +18,8 @@ Release: https://github.com/Jasper-Liang12138/PCB-AHA/releases/tag/aha-core-v6.0
 参考实验使用：
 
 ```text
-EviScale implementation: v6.0
-Internal adjudication identifier: v5.0-source-grounded-clause-v1
+EviScale implementation
+Internal adjudication compatibility key
 Model: qwen/qwen3-vl-30b-a3b-instruct
 Eval: Task2 seed13, 170 train + 50 val + 50 test
 ```

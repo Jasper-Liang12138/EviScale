@@ -5,13 +5,13 @@ import json
 from dataclasses import asdict, dataclass
 from typing import Any, Mapping, Sequence
 
-from pcb_aha.budgeting import dedupe_text_rows, estimate_text_tokens
-from pcb_aha.contracts import (
+from eviscale.budgeting import dedupe_text_rows, estimate_text_tokens
+from eviscale.contracts import (
     AtomicEvidence,
     InferenceInput,
     OptionClause,
 )
-from pcb_aha.evidence_fusion import EvidenceProposal
+from eviscale.evidence_fusion import EvidenceProposal
 
 
 SYSTEM_ADMISSION = (

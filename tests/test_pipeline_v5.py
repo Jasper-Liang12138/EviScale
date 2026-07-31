@@ -1,10 +1,10 @@
 import unittest
 
-from pcb_aha.adapters.reference_text_qa import ReferenceTextQAAdapter
-from pcb_aha.contracts import AnswerValue, AtomicEvidence
-from pcb_aha.pipeline import AHAPipeline
-from pcb_aha.prompting import CCEAPromptMask, PromptComposer
-from pcb_aha.contracts import ClauseLogic, OptionClause
+from eviscale.adapters.reference_text_qa import ReferenceTextQAAdapter
+from eviscale.contracts import AnswerValue, AtomicEvidence
+from eviscale.pipeline import AHAPipeline
+from eviscale.prompting import CCEAPromptMask, PromptComposer
+from eviscale.contracts import ClauseLogic, OptionClause
 
 
 class EmptyStore:

@@ -1,7 +1,7 @@
 """Task2 domain context and schema fragments.
 
 Core source-fairness and candidate-lock instructions belong to
-``pcb_aha.prompting`` rather than this task adapter.
+``eviscale.prompting`` rather than this task adapter.
 """
 
 DOMAIN_NAME = "PCB-Bench Task2 component and routing visual reasoning"

@@ -1,15 +1,15 @@
 import json
 
-from pcb_aha.adapters.task2 import Task2Adapter
-from pcb_aha.contracts import (
+from eviscale.adapters.task2 import Task2Adapter
+from eviscale.contracts import (
     AnswerValue,
     ClauseLogic,
     ClauseParseDiagnostic,
     OptionClause,
     SourceHypothesis,
 )
-from pcb_aha.pipeline import AHAPipeline
-from pcb_aha.prompting import CCEAPromptMask, PromptComposer
+from eviscale.pipeline import AHAPipeline
+from eviscale.prompting import CCEAPromptMask, PromptComposer
 
 
 class FixedSemanticParser:

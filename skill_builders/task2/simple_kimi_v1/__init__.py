@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from pcb_aha.contracts import SkillBankArtifact
+from eviscale.contracts import SkillBankArtifact
 from skill_builders.base import BuildContext
 from skill_builders.registry import register_builder
 

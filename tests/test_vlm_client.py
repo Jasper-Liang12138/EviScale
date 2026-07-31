@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from pcb_aha.vlm_client import (
+from eviscale.vlm_client import (
     JsonResponseError,
     OpenRouterVLM,
     ProviderResponseError,

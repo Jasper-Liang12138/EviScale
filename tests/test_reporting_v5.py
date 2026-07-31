@@ -1,6 +1,6 @@
 import unittest
 
-from pcb_aha.contracts import (
+from eviscale.contracts import (
     AHAResult,
     AnswerOption,
     AnswerValue,
@@ -8,7 +8,7 @@ from pcb_aha.contracts import (
     DecisionStatus,
     SourceHypothesis,
 )
-from pcb_aha.reporting import summarize_results
+from eviscale.reporting import summarize_results
 
 
 class ReportingTests(unittest.TestCase):

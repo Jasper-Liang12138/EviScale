@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 import pytest
 
-from pcb_aha.evaluation_runner import execute_two_pass
+from eviscale.evaluation_runner import execute_two_pass
 
 
 @dataclass

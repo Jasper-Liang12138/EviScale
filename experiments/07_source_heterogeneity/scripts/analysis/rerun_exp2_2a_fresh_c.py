@@ -15,15 +15,15 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from pcb_aha.adapters.registry import create_adapter
-from pcb_aha.config import (
+from eviscale.adapters.registry import create_adapter
+from eviscale.config import (
     AHAConfig,
     ConcurrencyConfig,
     InputBudgets,
     SamplingConfig,
     TokenBudgets,
 )
-from pcb_aha.contracts import (
+from eviscale.contracts import (
     AdmissionResult,
     AdmittedExperience,
     AnswerValue,
@@ -31,8 +31,8 @@ from pcb_aha.contracts import (
     ProblemInstance,
     TransferCriterion,
 )
-from pcb_aha.pipeline import AHAPipeline
-from pcb_aha.runtime import (
+from eviscale.pipeline import AHAPipeline
+from eviscale.runtime import (
     JsonArtifactWriter,
     MemoryExperienceStore,
     SkillBankStore,

@@ -1,8 +1,8 @@
 import re
 from types import SimpleNamespace
 
-from pcb_aha.adapters.task2.semantics import StanzaSemanticParser, Task2SemanticsPolicy
-from pcb_aha.contracts import ClauseLogic, QueryPolarity
+from eviscale.adapters.task2.semantics import StanzaSemanticParser, Task2SemanticsPolicy
+from eviscale.contracts import ClauseLogic, QueryPolarity
 
 
 class Node:

@@ -3,7 +3,7 @@ requires = ["setuptools>=69", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "pcb-aha"
+name = "eviscale"
 version = "6.0.0"
 description = "EviScale: Evidence-Source Test-Time Scaling with source-gated exploration, shared atomic evidence auditing, and candidate-closed arbitration."
 readme = "README.md"
@@ -15,4 +15,4 @@ task2 = ["stanza>=1.10", "Pillow>=10.0"]
 dev = ["pytest>=8.0"]
 
 [tool.setuptools.packages.find]
-include = ["pcb_aha*", "skill_builders*"]
+include = ["eviscale*", "skill_builders*"]

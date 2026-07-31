@@ -86,7 +86,7 @@
       "source_commit": "704cc114bfcb0b642290a0dc97f8dae9b00763f6",
       "required_files": [
         "scripts/aha/run_all_evidence_oneshot.py",
-        "pcb_aha/experiments/all_evidence_oneshot.py",
+        "eviscale/experiments/all_evidence_oneshot.py",
         "configs/development/task2_all_evidence_oneshot_eval100_v1.yaml",
         "tests/test_all_evidence_oneshot.py"
       ]

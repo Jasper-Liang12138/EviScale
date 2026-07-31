@@ -1,9 +1,9 @@
 import unittest
 
-from pcb_aha.adapters.task2.admission import Task2AdmissionPolicy
-from pcb_aha.adapters.task2 import Task2Adapter
-from pcb_aha.config import AHAConfig
-from pcb_aha.contracts import (
+from eviscale.adapters.task2.admission import Task2AdmissionPolicy
+from eviscale.adapters.task2 import Task2Adapter
+from eviscale.config import AHAConfig
+from eviscale.contracts import (
     AnswerValue,
     AnswerMode,
     AnswerOption,

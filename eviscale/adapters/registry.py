@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Callable, Dict
 
-from pcb_aha.ports import TaskAdapter
+from eviscale.ports import TaskAdapter
 
 
 AdapterFactory = Callable[[], TaskAdapter]
@@ -18,8 +18,8 @@ def register_adapter(identity: str, factory: AdapterFactory) -> None:
 
 def create_adapter(identity: str) -> TaskAdapter:
     if not _REGISTRY:
-        from pcb_aha.adapters.reference_text_qa import ReferenceTextQAAdapter
-        from pcb_aha.adapters.task2 import Task2Adapter
+        from eviscale.adapters.reference_text_qa import ReferenceTextQAAdapter
+        from eviscale.adapters.task2 import Task2Adapter
 
         register_adapter(ReferenceTextQAAdapter.identity, ReferenceTextQAAdapter)
         register_adapter(Task2Adapter.identity, Task2Adapter)

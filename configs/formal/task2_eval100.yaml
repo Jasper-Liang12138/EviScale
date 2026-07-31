@@ -5,7 +5,7 @@ representation_schema_version: task2.visual_signature.v42
 skill_builder: task2.simple_kimi_v1
 artifact_tier: staging
 artifact_root: /work/home/PCB_AHA/artifacts
-run_id: task2_aha_core_v6_eval100
+run_id: task2_eval100
 model: qwen/qwen3-vl-30b-a3b-instruct
 paths:
   manifest: /work/home/PCB_AHA/data/manifests/task2_seed13_170_50_50.jsonl

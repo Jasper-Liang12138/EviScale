@@ -13,8 +13,8 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from pcb_aha.pipeline import AHA_VERSION, CCEA_VERSION
-from pcb_aha.run_state import canonical_success_rows, is_success_row, read_jsonl
+from eviscale.pipeline import AHA_VERSION, CCEA_VERSION
+from eviscale.run_state import canonical_success_rows, is_success_row, read_jsonl
 
 
 REQUIRED_FILES = {

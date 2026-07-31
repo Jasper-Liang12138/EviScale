@@ -5,12 +5,12 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
 from typing import Any, Dict, Mapping, Sequence
 
-from pcb_aha.config import AHAConfig
-from pcb_aha.budgeting import (
+from eviscale.config import AHAConfig
+from eviscale.budgeting import (
     evidence_fusion_output_tokens,
     estimate_text_tokens,
 )
-from pcb_aha.contracts import (
+from eviscale.contracts import (
     AHAResult,
     AuditRoundRecord,
     AnswerBundle,
@@ -28,7 +28,7 @@ from pcb_aha.contracts import (
     SourceHypothesis,
     SemanticSpec,
 )
-from pcb_aha.ports import (
+from eviscale.ports import (
     ArtifactWriter,
     ExperienceStore,
     SkillStore,
@@ -36,19 +36,19 @@ from pcb_aha.ports import (
     TaskAdapter,
     validate_task_adapter,
 )
-from pcb_aha.evidence_fusion import (
+from eviscale.evidence_fusion import (
     EvidenceFusionResult,
     apply_evidence_fusion,
     collect_evidence_proposals,
     evidence_fusion_schema,
 )
-from pcb_aha.grounded_evidence import (
+from eviscale.grounded_evidence import (
     parse_source_evidence,
     source_grounded_schema,
 )
-from pcb_aha.prompting import CCEAPromptMask, PromptComposer, compact_retry
-from pcb_aha.reporting import summarize_results
-from pcb_aha.stages.evidence_adjudication import (
+from eviscale.prompting import CCEAPromptMask, PromptComposer, compact_retry
+from eviscale.reporting import summarize_results
+from eviscale.stages.evidence_adjudication import (
     build_invalid_answer_audits,
     build_answer_bundles,
     clause_verdict_schema,
@@ -57,8 +57,8 @@ from pcb_aha.stages.evidence_adjudication import (
     run_forced_choice,
     select_by_evidence,
 )
-from pcb_aha.stages.experience_admission import run_experience_admission
-from pcb_aha.stages.hypothesis_generation import generate_source_hypothesis
+from eviscale.stages.experience_admission import run_experience_admission
+from eviscale.stages.hypothesis_generation import generate_source_hypothesis
 
 
 AHA_VERSION = "v6.0"

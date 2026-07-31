@@ -1,4 +1,4 @@
-# EviScale v6.0 Reference
+# EviScale Reference
 
 Pinned `704cc11` reproduction reference, Task2 Eval100:
 
@@ -14,7 +14,7 @@ Configuration: `qwen/qwen3-vl-30b-a3b-instruct`, Simple Kimi Bank, all Source-Is
 
 These values come from `/work/home/PCB_AHA/artifacts/staging/task2_aha_core_v6_eval100_704cc11/report.json`. The earlier 75/78 table was a migration-acceptance threshold/result and is not the pinned `704cc11` reproduction result. Source accuracies above use the full 100-sample denominator; active-only counts are shown separately to make abstentions visible.
 
-Formal v6 acceptance criteria:
+Formal acceptance criteria:
 
 - 100 canonical results and zero final skipped samples.
 - Final Accuracy at least 75%.

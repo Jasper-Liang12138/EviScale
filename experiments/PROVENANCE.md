@@ -23,7 +23,7 @@
 | `09_comparative_methods/stage3_compare` | Stage 3 comparison workspace | session snapshot | Paper-facing comparison |
 | `99_archive` | replaced diagnostic workspaces | historical snapshots | Historical only |
 
-Machine-readable provenance is in `SOURCE_WORKTREES.tsv`; `manifest.json` lists key delivery files. Historical directories are retained for traceability and are not EviScale v6 reference results.
+Machine-readable provenance is in `SOURCE_WORKTREES.tsv`; `manifest.json` lists key delivery files. Historical directories are retained for traceability and are not EviScale reference results.
 
 ## Boundaries
 

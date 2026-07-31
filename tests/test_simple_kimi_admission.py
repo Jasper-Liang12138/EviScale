@@ -2,10 +2,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from pcb_aha.adapters.task2.admission import Task2AdmissionPolicy
-from pcb_aha.adapters.task2.contracts import SkillAdmissionAudit
-from pcb_aha.config import AHAConfig
-from pcb_aha.contracts import (
+from eviscale.adapters.task2.admission import Task2AdmissionPolicy
+from eviscale.adapters.task2.contracts import SkillAdmissionAudit
+from eviscale.config import AHAConfig
+from eviscale.contracts import (
     AdmissionMode, AnswerMode, AnswerOption, FailureBoundaryStatus,
     GateDecision, InferenceInput, Modality, TaskCapabilities,
 )

@@ -1,5 +1,5 @@
-from pcb_aha.adapters.task2.adapter import Task2Adapter
-from pcb_aha.contracts import (
+from eviscale.adapters.task2.adapter import Task2Adapter
+from eviscale.contracts import (
     AHAResult, AnswerOption, AnswerValue, CCEADecision, DecisionStatus,
     SourceHypothesis,
 )

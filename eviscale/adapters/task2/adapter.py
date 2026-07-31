@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any, Mapping
 
-from pcb_aha.contracts import (
+from eviscale.contracts import (
     AnswerMode,
     AnswerValue,
     InferenceInput,

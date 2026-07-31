@@ -10,8 +10,8 @@ from copy import deepcopy
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
-from pcb_aha.budgeting import ea_gate_output_tokens, estimate_text_tokens
-from pcb_aha.contracts import (
+from eviscale.budgeting import ea_gate_output_tokens, estimate_text_tokens
+from eviscale.contracts import (
     AdmissionMode,
     AdmittedExperience,
     ExperienceRecord,

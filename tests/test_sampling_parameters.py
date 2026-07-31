@@ -1,7 +1,7 @@
 from dataclasses import fields
 
-from pcb_aha.config import SamplingConfig, TokenBudgets
-from pcb_aha.vlm_client import StructuredVLMClient
+from eviscale.config import SamplingConfig, TokenBudgets
+from eviscale.vlm_client import StructuredVLMClient
 
 
 def test_sampling_profiles_are_fixed_per_role():

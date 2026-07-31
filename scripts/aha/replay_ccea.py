@@ -13,19 +13,19 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from pcb_aha.adapters.registry import create_adapter
-from pcb_aha.config import AHAConfig, SAMPLING_PARAMETERS
-from pcb_aha.contracts import AnswerValue, ExperienceRecord, SourceHypothesis
-from pcb_aha.pipeline import AHA_VERSION, CCEA_VERSION, AHAPipeline
-from pcb_aha.reporting import summarize_results
-from pcb_aha.runtime import (
+from eviscale.adapters.registry import create_adapter
+from eviscale.config import AHAConfig, SAMPLING_PARAMETERS
+from eviscale.contracts import AnswerValue, ExperienceRecord, SourceHypothesis
+from eviscale.pipeline import AHA_VERSION, CCEA_VERSION, AHAPipeline
+from eviscale.reporting import summarize_results
+from eviscale.runtime import (
     JsonArtifactWriter,
     MemoryExperienceStore,
     SkillBankStore,
     apply_representation_cache,
     load_representation_cache,
 )
-from pcb_aha.vlm_client import OpenRouterVLM
+from eviscale.vlm_client import OpenRouterVLM
 
 
 def _rows(path: Path) -> Iterable[Dict[str, Any]]:

@@ -1,4 +1,4 @@
-"""AHA: Experience Admission, Hypothesis Generation, and Evidence Adjudication."""
+"""EviScale source-grounded reasoning framework."""
 
 from .config import AHAConfig, TokenBudgets
 

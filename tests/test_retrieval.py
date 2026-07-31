@@ -3,7 +3,7 @@ import unittest
 
 class WeightedRetrieverConfigurationTests(unittest.TestCase):
     def test_disabled_channels_are_omitted_and_enabled_weights_are_normalized(self):
-        from pcb_aha.retrieval import RetrievalChannel, WeightedRetriever
+        from eviscale.retrieval import RetrievalChannel, WeightedRetriever
 
         retriever = WeightedRetriever(
             channels=(
@@ -26,7 +26,7 @@ class WeightedRetrieverConfigurationTests(unittest.TestCase):
         self.assertEqual(result.channel_scores, {"semantic": 1.0, "visual": 1.0})
 
     def test_enabled_zero_weight_channel_is_excluded_without_running_scorer(self):
-        from pcb_aha.retrieval import RetrievalChannel, WeightedRetriever
+        from eviscale.retrieval import RetrievalChannel, WeightedRetriever
 
         def fail_if_called(query, item):
             raise AssertionError("zero-weight scorer was called")
@@ -43,7 +43,7 @@ class WeightedRetrieverConfigurationTests(unittest.TestCase):
         self.assertEqual(result.channel_scores, {"semantic": 0.5})
 
     def test_finite_huge_weights_are_normalized_without_overflow(self):
-        from pcb_aha.retrieval import RetrievalChannel, WeightedRetriever
+        from eviscale.retrieval import RetrievalChannel, WeightedRetriever
 
         retriever = WeightedRetriever(
             channels=(
@@ -59,7 +59,7 @@ class WeightedRetrieverConfigurationTests(unittest.TestCase):
         self.assertEqual(retriever.retrieve("query", ["item"])[0].score, 0.5)
 
     def test_non_finite_aggregate_score_is_rejected(self):
-        from pcb_aha.retrieval import RetrievalChannel, WeightedRetriever
+        from eviscale.retrieval import RetrievalChannel, WeightedRetriever
 
         retriever = WeightedRetriever(
             channels=(
@@ -74,7 +74,7 @@ class WeightedRetrieverConfigurationTests(unittest.TestCase):
 
 class WeightedRetrieverRankingTests(unittest.TestCase):
     def test_retrieve_combines_scores_and_keeps_input_order_for_ties(self):
-        from pcb_aha.retrieval import RetrievalChannel, WeightedRetriever
+        from eviscale.retrieval import RetrievalChannel, WeightedRetriever
 
         semantic = {"first": 0.8, "second": 0.8, "third": 0.4}
         visual = {"first": 0.2, "second": 0.2, "third": 1.0}

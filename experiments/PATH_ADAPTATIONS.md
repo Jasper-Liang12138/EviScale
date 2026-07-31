@@ -13,7 +13,7 @@ The public experiment root is `experiments/`. The former `experiment/` path is a
 ## `06_all_evidence_oneshot`
 
 - EviScale common modules are loaded from the repository root.
-- Experiment-specific modules are loaded from `06_all_evidence_oneshot/pcb_aha/experiments/`.
+- Experiment-specific modules are loaded from `06_all_evidence_oneshot/eviscale/experiments/`.
 - The original runner is retained in `06_all_evidence_oneshot/source_snapshots/`.
 
 ## `07_source_heterogeneity`

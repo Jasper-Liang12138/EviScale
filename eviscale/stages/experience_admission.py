@@ -5,8 +5,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Mapping, Sequence
 
-from pcb_aha.contracts import AdmissionResult, ExperienceRecord, InferenceInput
-from pcb_aha.ports import AdmissionPolicy
+from eviscale.contracts import AdmissionResult, ExperienceRecord, InferenceInput
+from eviscale.ports import AdmissionPolicy
 
 
 def run_experience_admission(
