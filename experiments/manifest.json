@@ -21,31 +21,31 @@
   },
   "experiments": [
     {
-      "id": "five_method_comparison",
-      "claim": "EviScale is compared with Graph of Thoughts, Self-Refine, RankedVotingSC, and Debate-or-Vote under a frozen four-model, five-seed protocol.",
+      "id": "main_method_comparison",
+      "claim": "EviScale is compared with Direct, Graph of Thoughts, Self-Refine, Self-Consistency, RankedVotingSC, Debate-or-Vote, and Multi-Agent Debate under a frozen four-model, five-seed protocol.",
       "status": "formal",
       "include_in_supplement": true,
-      "code_dir": "experiments/01_five_method_comparison",
+      "code_dir": "experiments/01_main_method_comparison",
       "guides": [
-        "experiments/01_five_method_comparison/README.md",
-        "experiments/01_five_method_comparison/docs/RUNNING_GUIDE.md",
-        "experiments/01_five_method_comparison/docs/METHOD_DETAILS.md",
-        "experiments/01_five_method_comparison/docs/REPRODUCIBILITY.md"
+        "experiments/01_main_method_comparison/README.md",
+        "experiments/01_main_method_comparison/docs/RUNNING_GUIDE.md",
+        "experiments/01_main_method_comparison/docs/METHOD_DETAILS.md",
+        "experiments/01_main_method_comparison/docs/REPRODUCIBILITY.md"
       ],
       "configs": [
-        "experiments/01_five_method_comparison/configs/experiments.yaml",
-        "experiments/01_five_method_comparison/configs/models.yaml",
-        "experiments/01_five_method_comparison/configs/paths.example.yaml"
+        "experiments/01_main_method_comparison/configs/experiments.yaml",
+        "experiments/01_main_method_comparison/configs/models.yaml",
+        "experiments/01_main_method_comparison/configs/paths.example.yaml"
       ],
       "commands": [
-        "experiments/01_five_method_comparison/scripts/run_experiment.py",
-        "experiments/01_five_method_comparison/scripts/run_eviscale.py",
-        "experiments/01_five_method_comparison/scripts/aggregate_results.py",
-        "experiments/01_five_method_comparison/scripts/plan_experiments.py"
+        "experiments/01_main_method_comparison/scripts/run_experiment.py",
+        "experiments/01_main_method_comparison/scripts/run_eviscale.py",
+        "experiments/01_main_method_comparison/scripts/aggregate_results.py",
+        "experiments/01_main_method_comparison/scripts/plan_experiments.py"
       ],
-      "command": "PYTHONPATH=. python experiments/01_five_method_comparison/scripts/run_experiment.py --root experiments/01_five_method_comparison --dataset <manifest> --image-root <image-root> --method <method> --model <model> --seed <seed>",
+      "command": "PYTHONPATH=. python experiments/01_main_method_comparison/scripts/run_experiment.py --root experiments/01_main_method_comparison --dataset <manifest> --image-root <image-root> --method <method> --model <model> --seed <seed>",
       "input_manifest": "External locked 100-sample PCB-Bench CQ manifest and image root; EviScale additionally requires the matching Skill Bank, representation cache, and core configuration.",
-      "model": "Four OpenRouter-compatible VLMs declared in experiments/01_five_method_comparison/configs/models.yaml.",
+      "model": "Four OpenRouter-compatible VLMs declared in experiments/01_main_method_comparison/configs/models.yaml.",
       "expected_output": [
         "job manifest",
         "terminal predictions",
@@ -222,6 +222,38 @@
         "private-evidence accuracy",
         "shared-atomic-evidence accuracy",
         "paired condition differences"
+      ]
+    },
+    {
+      "id": "mixed_all_evidence_comparison",
+      "claim": "A single Mixed/All-Evidence call is compared with the source-separated EviScale pipeline under the same four-model, five-seed source runs.",
+      "status": "baseline",
+      "include_in_supplement": true,
+      "code_dir": "experiments/06_mixed_all_evidence_comparison",
+      "guides": [
+        "experiments/06_mixed_all_evidence_comparison/README.md"
+      ],
+      "configs": [
+        "experiments/06_mixed_all_evidence_comparison/configs/matrix.yaml",
+        "experiments/06_mixed_all_evidence_comparison/configs/development/task2_mixed_all_evidence_eval100.example.yaml"
+      ],
+      "commands": [
+        "experiments/06_mixed_all_evidence_comparison/scripts/aha/run_mixed_all_evidence.py"
+      ],
+      "command": "PYTHONPATH=. python experiments/06_mixed_all_evidence_comparison/scripts/aha/run_mixed_all_evidence.py --config <job-config.yaml>",
+      "input_manifest": "External locked Task2 manifest, images, signature cache, and the matching EviScale source trace plus source contract for each model and seed.",
+      "model": "Four OpenRouter-compatible VLMs and five matched seeds declared in experiments/06_mixed_all_evidence_comparison/configs/matrix.yaml.",
+      "expected_output": [
+        "resolved job configuration",
+        "provenance and source validation",
+        "one-shot predictions and failures",
+        "paired report against the matching EviScale source run"
+      ],
+      "reported_metrics": [
+        "Mixed/All-Evidence accuracy and coverage",
+        "paired gains and regressions against EviScale",
+        "skipped count",
+        "token usage and reported cost"
       ]
     },
     {

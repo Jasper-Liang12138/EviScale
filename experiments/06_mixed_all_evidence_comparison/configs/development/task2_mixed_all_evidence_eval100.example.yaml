@@ -1,0 +1,28 @@
+experiment_version: mixed-all-evidence-v1
+task_adapter: pcb_bench.task2
+representation_schema_version: task2.visual_signature.v42
+artifact_root: outputs/mixed_all_evidence
+run_id: mixed-all-evidence-qwen30-seed213
+model: qwen/qwen3-vl-30b-a3b-instruct
+provider: openrouter
+allow_fallbacks: false
+base_seed: 213
+paths:
+  manifest: external/task2_eval100.jsonl
+  signature_cache: external/task2_signatures.jsonl
+  image_root: external/task2_images
+  source_trace: external/eviscale/qwen30/seed213/trace.jsonl
+  source_contract: external/eviscale/qwen30/seed213/source_contract.json
+run:
+  eval_limit: 100
+  eval_splits: [val, test]
+sampling:
+  temperature: 0.0
+  top_p: 1.0
+  seed: 213
+input_budget: 12000
+token_budgets:
+  answer: 100
+  answer_retry: 300
+image_max_edge: 1536
+reference_metrics: {}

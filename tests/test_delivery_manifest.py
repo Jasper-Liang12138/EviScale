@@ -10,11 +10,12 @@ MANIFEST_PATH = ROOT / "experiments" / "manifest.json"
 
 EXPECTED_EXPERIMENTS = {
     "eviscale_eval100",
-    "five_method_comparison",
+    "main_method_comparison",
     "evidence_duplication_fusion",
     "source_admission_gate",
     "ccea_dual_axis",
     "evidence_sharing",
+    "mixed_all_evidence_comparison",
     "eviscale_core_mechanisms",
     "source_heterogeneity",
 }
@@ -29,7 +30,7 @@ def test_delivery_manifest_registers_every_retained_paper_experiment() -> None:
 
     for item in experiments:
         assert item["include_in_supplement"] is True
-        assert item["status"] in {"formal", "ablation"}
+        assert item["status"] in {"formal", "ablation", "baseline"}
         assert item["claim"]
         assert item["input_manifest"]
         assert item["model"]

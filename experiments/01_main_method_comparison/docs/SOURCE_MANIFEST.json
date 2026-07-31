@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "description": "Verified source provenance for the frozen release adapters.",
+  "sources": [
+    {
+      "method_id": "direct",
+      "release_path": "eviscale_repro/methods/direct/__init__.py",
+      "release_sha256": "5f8c7193d54f461ea0595a82e9fe7b13642e83e29953742b6e98ee9ee5322353",
+      "source_kind": "author-provided frozen experiment implementation",
+      "source_path": "code_github/direct.py",
+      "source_commit": "not-versioned",
+      "source_sha256": "f032a0e185cf88b9a402b272a9d36c6b46fb29115db2dfccd74cab77fe769058"
+    },
+    {
+      "method_id": "graph_of_thoughts",
+      "release_path": "eviscale_repro/methods/graph_of_thoughts/__init__.py",
+      "release_sha256": "1f20215053362917bba77b527fa0bd2aaf888aeb351fe93f8fd0e5e5fee1832c",
+      "source_kind": "verified experiment adaptation checked against upstream",
+      "source_path": "graph_of_thoughts/task2_experiment.py",
+      "source_commit": "3d9d9dbd8937d47a4441f681b8b40e3c5b054f16",
+      "source_sha256": "85c7ebaadd6558ecb7facc052f7c8677f928d6e318ecff0ccc385ead987ae316"
+    },
+    {
+      "method_id": "self_refine",
+      "release_path": "eviscale_repro/methods/self_refine/__init__.py",
+      "release_sha256": "8902f76364c45cb6be1c5f1a02cb54c58b5562fad47d4b3edbf312374520ac32",
+      "source_kind": "verified final experiment implementation",
+      "source_path": "self_refine/task2_methods.py",
+      "source_commit": "not-versioned",
+      "source_sha256": "43d614c5f19408609e2e46e4d570c46dac14cb35faf95edfb7fb22f014eabebc"
+    },
+    {
+      "method_id": "self_consistency",
+      "release_path": "eviscale_repro/methods/self_consistency/__init__.py",
+      "release_sha256": "2cad7af555bcf4af7338f342be41c7b73aae0833a34ee2bce54627a4abc85887",
+      "source_kind": "author-provided frozen experiment implementation",
+      "source_path": "code_github/self_consistency.py",
+      "source_commit": "not-versioned",
+      "source_sha256": "6a9d966b42ae901ba62e2e706aef0f53b3adaa0492d65431a13862e04a6c48f5"
+    },
+    {
+      "method_id": "ranked_voting_sc",
+      "release_path": "eviscale_repro/methods/ranked_voting_sc/__init__.py",
+      "release_sha256": "33cb80f2450d73b0eae6b2d8157daf66a9e0667c50c8ff24693a5311d19a407b",
+      "source_kind": "verified experiment adapter checked against official implementation",
+      "source_path": "ranked_voting_sc/task2_adapter.py",
+      "source_commit": "f5bb1c1afcee31d2156ca68d441d47ee52c70f18",
+      "source_sha256": "119d0f0b7139065588330879ea2cb13ba084e7be68acfc114a4303371412af7a"
+    },
+    {
+      "method_id": "debate_or_vote",
+      "release_path": "eviscale_repro/methods/debate_or_vote/__init__.py",
+      "release_sha256": "5f8d0741a9f34e41f22383160c8c3f750f2aa392d6e57cab0855361696f4fe3f",
+      "source_kind": "verified experiment adapter checked against official implementation",
+      "source_path": "debate_or_vote/task2_adapter.py",
+      "source_commit": "82c929ea773d534cfb3fb0ddc4b7d14d245ab549",
+      "source_sha256": "373cccd7e3a82620c07fbf5a0e0f47400673b86003933176439a592ad7630997"
+    },
+    {
+      "method_id": "multi_agent_debate",
+      "release_path": "eviscale_repro/methods/multi_agent_debate/__init__.py",
+      "release_sha256": "3ce9295b4b80841917281d7655057dc0d93146f75690368e0199fb473989e71f",
+      "source_kind": "author-provided frozen experiment implementation",
+      "source_path": "code_github/multi_agent_debate.py",
+      "source_commit": "not-versioned",
+      "source_sha256": "27f62b0729f19324149822f7713ec7798e7e1688e5902780f8919fb4957e2670"
+    },
+    {
+      "method_id": "eviscale",
+      "release_path": "eviscale_repro/methods/eviscale/__init__.py",
+      "release_sha256": "243dce94564af1a7a19b2ca7ad2fb81bcc29fa3567b801957c75a03a0549dd25",
+      "source_kind": "bridge to frozen repository core",
+      "source_path": "eviscale/pipeline.py",
+      "source_commit": "dc41f7120f9b9686290376ce0951d22836b6c301",
+      "source_sha256": "5f48094c88f14d68ae942dac59e0f20c7a6ad62de65a00e780249c8f37138021"
+    }
+  ]
+}
