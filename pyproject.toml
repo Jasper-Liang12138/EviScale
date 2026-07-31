@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "eviscale"
 version = "6.0.0"
-description = "EviScale: Evidence-Source Test-Time Scaling with source-gated exploration, shared atomic evidence auditing, and candidate-closed arbitration."
+description = "EviScale: experience admission, source-separated hypothesis generation, and evidence adjudication."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["requests>=2.31", "PyYAML>=6.0"]

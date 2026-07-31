@@ -7,6 +7,4 @@ secrets/
 runs/
 artifacts/
 cache/
-repro_data/
-dist/
 *.partial.json

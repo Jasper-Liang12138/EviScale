@@ -103,7 +103,7 @@ def _attempt_counts(rows: list[dict[str, Any]]) -> dict[str, int]:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="Run EviScale.")
+    parser = argparse.ArgumentParser(description="Run AHA Core v6.0.")
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument(
         "--resume",
@@ -155,7 +155,7 @@ def main(argv=None) -> int:
         parser.error("runtime.sample_error_policy must be skip or fail")
     max_attempts = int(runtime_config.get("max_sample_attempts", 2))
     if max_attempts != 2:
-        parser.error("This delivery requires runtime.max_sample_attempts=2")
+        parser.error("AHA Core v6.0 requires runtime.max_sample_attempts=2")
 
     manifest = _path(paths["manifest"])
     skill_bank = _path(paths["skill_bank"])

@@ -1,6 +1,6 @@
 # EviScale Agent Guide
 
-Treat this repository as the clean EviScale implementation, not as a scratch experiment directory. Public terminology is defined in `docs/TERMINOLOGY.md`; internal API and configuration identifiers remain unchanged for compatibility.
+Treat this repository as the clean EviScale implementation, not as a scratch experiment directory. Public terminology follows the root README and architecture documentation; internal API and configuration identifiers remain unchanged for compatibility.
 
 ## Invariants
 
