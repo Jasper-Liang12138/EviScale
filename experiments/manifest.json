@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "package": "EviScale paper experiment package",
+  "scope": {
+    "included_materials": [
+      "code",
+      "configs",
+      "tests",
+      "reproduction_guides"
+    ],
+    "external_materials": [
+      "datasets",
+      "images",
+      "source_traces",
+      "model_responses",
+      "credentials",
+      "caches",
+      "generated_reports",
+      "figures"
+    ]
+  },
+  "experiments": [
+    {
+      "id": "eviscale_eval100",
+      "claim": "EviScale can be evaluated end to end with source admission, isolated source rollouts, candidate-closed arbitration, and audit retry.",
+      "status": "formal",
+      "include_in_supplement": true,
+      "code_dir": "eviscale",
+      "guides": [
+        "README.md",
+        "docs/EXPERIMENT_GUIDE.md",
+        "experiments/08_eviscale_core/docs/EVISCALE_E02_E03_E06_E07_RUNBOOK_ZH.md"
+      ],
+      "configs": [
+        "configs/formal/task2_eval100.yaml"
+      ],
+      "commands": [
+        "scripts/aha/run_experiment.py",
+        "scripts/aha/validate_run.py"
+      ],
+      "command": "PYTHONPATH=. python scripts/aha/run_experiment.py --config configs/formal/task2_eval100.yaml",
+      "input_manifest": "External Task2 manifest, image root, Skill Bank, signature cache, and model credential file specified by the selected configuration.",
+      "model": "OpenRouter-compatible VLM specified by the selected configuration.",
+      "expected_output": [
+        "resolved configuration",
+        "canonical trace",
+        "status and failure records",
+        "aggregate report"
+      ],
+      "reported_metrics": [
+        "strict accuracy",
+        "candidate oracle",
+        "Baseline, Raw, and Skill accuracy and coverage",
+        "evidence-resolved and forced-choice counts",
+        "audit triggers and recoveries"
+      ]
+    },
+    {
+      "id": "ccea_dual_axis",
+      "claim": "Candidate availability and shared evidence availability make separable contributions to candidate-closed evidence adjudication.",
+      "status": "ablation",
+      "include_in_supplement": true,
+      "code_dir": "experiments/04_ccea_dual_axis",
+      "guides": [
+        "experiments/04_ccea_dual_axis/README.md",
+        "experiments/04_ccea_dual_axis/docs/FORMULAS_ZH.md",
+        "experiments/04_ccea_dual_axis/figure/QA_NOTES.md"
+      ],
+      "configs": [],
+      "commands": [
+        "experiments/04_ccea_dual_axis/scripts/analysis/run_ccea_dual_axis.py",
+        "experiments/04_ccea_dual_axis/scripts/analysis/run_ccea_dual_axis_formal.py",
+        "experiments/04_ccea_dual_axis/scripts/analysis/report_ccea_dual_axis.py"
+      ],
+      "command": "PYTHONPATH=. python experiments/04_ccea_dual_axis/scripts/analysis/run_ccea_dual_axis.py --trace <trace.jsonl> --out-dir <output-dir>",
+      "input_manifest": "External completed source trace; formal re-adjudication additionally requires an external task manifest and image root.",
+      "model": "No model for trace replay; formal re-adjudication uses the Clause Verifier selected by --model.",
+      "expected_output": [
+        "subset manifest",
+        "per-subset replay records",
+        "candidate and evidence axis summaries",
+        "plot-ready CSV files"
+      ],
+      "reported_metrics": [
+        "candidate coverage",
+        "final accuracy",
+        "selection regret",
+        "candidate-axis and evidence-axis macro averages"
+      ]
+    },
+    {
+      "id": "evidence_sharing",
+      "claim": "Shared atomic evidence can be isolated from answer-only and source-private evidence conditions under a common candidate set.",
+      "status": "ablation",
+      "include_in_supplement": true,
+      "code_dir": "experiments/05_evidence_sharing",
+      "guides": [
+        "experiments/05_evidence_sharing/docs/CCEA_EVIDENCE_SHARING_ABLATION.md"
+      ],
+      "configs": [
+        "experiments/05_evidence_sharing/configs/formal/task2_aha_core_v6_eval100_shg_seed113_137_171.yaml"
+      ],
+      "commands": [
+        "experiments/05_evidence_sharing/scripts/analysis/run_ccea_evidence_sharing.py",
+        "experiments/05_evidence_sharing/scripts/analysis/run_ccea_evidence_sharing_seeds.py",
+        "experiments/05_evidence_sharing/scripts/analysis/report_ccea_evidence_sharing.py",
+        "experiments/05_evidence_sharing/scripts/analysis/report_ccea_evidence_sharing_seeds.py"
+      ],
+      "command": "PYTHONPATH=. python experiments/05_evidence_sharing/scripts/analysis/run_ccea_evidence_sharing.py --manifest <manifest.jsonl> --trace-in <source-trace.jsonl> --image-root <image-root> --out-dir <output-dir> --env-file <model-env-file> --seed <seed>",
+      "input_manifest": "External Task2 manifest, image root, one completed source trace, and a model credential file.",
+      "model": "Clause Verifier model and sampling parameters declared by the selected configuration.",
+      "expected_output": [
+        "frozen input manifest",
+        "condition-level records",
+        "seed-level comparison report"
+      ],
+      "reported_metrics": [
+        "answer-only accuracy",
+        "private-evidence accuracy",
+        "shared-atomic-evidence accuracy",
+        "paired condition differences"
+      ]
+    },
+    {
+      "id": "source_heterogeneity",
+      "claim": "Source-isolated Baseline, Raw, and Skill rollouts provide a candidate set whose complementarity can be compared with homogeneous direct-reasoning controls.",
+      "status": "ablation",
+      "include_in_supplement": true,
+      "code_dir": "experiments/07_source_heterogeneity",
+      "guides": [
+        "experiments/07_source_heterogeneity/docs/experiments/EXP2_2A_SOURCE_HETEROGENEITY.md"
+      ],
+      "configs": [
+        "experiments/07_source_heterogeneity/configs/analysis/task2_exp2_2a_source_heterogeneity.yaml",
+        "experiments/07_source_heterogeneity/configs/analysis/task2_exp2_2a_seed213_713.yaml",
+        "experiments/07_source_heterogeneity/configs/formal/task2_aha_core_v6_eval100.yaml"
+      ],
+      "commands": [
+        "experiments/07_source_heterogeneity/scripts/analysis/exp2_2a_source_heterogeneity.py",
+        "experiments/07_source_heterogeneity/scripts/analysis/report_exp2_2a_source_heterogeneity.py",
+        "experiments/07_source_heterogeneity/scripts/analysis/report_exp2_2a_mechanism.py"
+      ],
+      "command": "PYTHONPATH=. python experiments/07_source_heterogeneity/scripts/analysis/exp2_2a_source_heterogeneity.py freeze --config experiments/07_source_heterogeneity/configs/analysis/task2_exp2_2a_source_heterogeneity.yaml && PYTHONPATH=. python experiments/07_source_heterogeneity/scripts/analysis/exp2_2a_source_heterogeneity.py run --config experiments/07_source_heterogeneity/configs/analysis/task2_exp2_2a_source_heterogeneity.yaml && PYTHONPATH=. python experiments/07_source_heterogeneity/scripts/analysis/exp2_2a_source_heterogeneity.py report --config experiments/07_source_heterogeneity/configs/analysis/task2_exp2_2a_source_heterogeneity.yaml",
+      "input_manifest": "External Task2 manifest, image root, source traces or configured rollout inputs, and model credentials supplied through the selected configuration.",
+      "model": "Source rollout model and seed pool declared by the selected configuration.",
+      "expected_output": [
+        "gold-hidden frozen candidate inputs",
+        "candidate-level comparison records",
+        "heterogeneity report"
+      ],
+      "reported_metrics": [
+        "candidate disagreement rate",
+        "candidate complementarity rate",
+        "candidate oracle",
+        "source coverage and active rate"
+      ]
+    },
+    {
+      "id": "eviscale_core_mechanisms",
+      "claim": "Core mechanism analyses quantify local versus shared evidence, evidence usage, source-voting behavior, and paired uncertainty.",
+      "status": "ablation",
+      "include_in_supplement": true,
+      "code_dir": "experiments/08_eviscale_core",
+      "guides": [
+        "experiments/08_eviscale_core/docs/EVISCALE_E02_E03_E06_E07_RUNBOOK_ZH.md"
+      ],
+      "configs": [
+        "experiments/08_eviscale_core/configs/analysis/formal_run_registry.yaml"
+      ],
+      "commands": [
+        "experiments/08_eviscale_core/scripts/analysis/run_eviscale_offline.py",
+        "experiments/08_eviscale_core/scripts/analysis/run_eviscale_e02.py"
+      ],
+      "command": "PYTHONPATH=. python experiments/08_eviscale_core/scripts/analysis/run_eviscale_offline.py --registry experiments/08_eviscale_core/configs/analysis/formal_run_registry.yaml --out-dir <output-dir> --task all",
+      "input_manifest": "External registry-resolved traces, task manifest, configurations, and artifact directories with a canonical sample set.",
+      "model": "Offline analyses do not call a model; E02 uses the Clause Verifier declared by the external registry.",
+      "expected_output": [
+        "validated canonical record manifest",
+        "offline mechanism summaries",
+        "optional E02 verifier records",
+        "mechanism report"
+      ],
+      "reported_metrics": [
+        "local versus shared evidence comparison",
+        "evidence item and token usage",
+        "majority and no-vote behavior",
+        "paired confidence intervals"
+      ]
+    }
+  ]
+}

@@ -84,5 +84,9 @@ Legacy v4.2 traces remain readable. Legacy configs are rejected rather than sile
 
 ## Delivery
 
-The runnable source in this repository is the formal EviScale delivery represented by commit `704cc11`.
-The `experiments/` directory contains historical experiments and is not imported by the core package.
+The runnable source in this repository is the formal EviScale delivery. The
+`experiments/` directory is the paper reproducibility package and is not
+imported by the core package. See [`experiments/README.md`](experiments/README.md)
+for the frozen claim-to-material map and
+[`experiments/PROVENANCE.md`](experiments/PROVENANCE.md) for input and output
+provenance rules.
