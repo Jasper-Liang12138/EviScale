@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import csv
 from pathlib import Path
 
@@ -35,8 +36,6 @@ mpl.rcParams.update(
 )
 
 BASE_DIR = Path(__file__).resolve().parent
-DATA_PATH = BASE_DIR / "dual_axis_scaling_data.csv"
-OUTPUT_STEM = BASE_DIR / "ccea_dual_axis_scaling"
 
 COLORS = {
     "coverage": "#174A7E",
@@ -47,21 +46,22 @@ COLORS = {
 }
 
 
-def load_data() -> dict[str, dict[str, np.ndarray]]:
-    grouped: dict[str, list[dict[str, str]]] = {}
-    with DATA_PATH.open(newline="", encoding="utf-8") as handle:
-        for row in csv.DictReader(handle):
-            grouped.setdefault(row["axis"], []).append(row)
+def _load_axis(path: Path, scale_key: str) -> dict[str, np.ndarray]:
+    with path.open(newline="", encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+    return {
+        "scale": np.array([int(row[scale_key]) for row in rows]),
+        "coverage": np.array([float(row["coverage"]) * 100 for row in rows]),
+        "accuracy": np.array([float(row["accuracy"]) * 100 for row in rows]),
+        "regret": np.array([float(row["selection_regret"]) * 100 for row in rows]),
+    }
 
-    parsed: dict[str, dict[str, np.ndarray]] = {}
-    for axis_name, rows in grouped.items():
-        parsed[axis_name] = {
-            "scale": np.array([int(row["scale"]) for row in rows]),
-            "coverage": np.array([float(row["coverage"]) for row in rows]),
-            "accuracy": np.array([float(row["accuracy"]) for row in rows]),
-            "regret": np.array([float(row["selection_regret"]) for row in rows]),
-        }
-    return parsed
+
+def load_data(candidate_path: Path, evidence_path: Path) -> dict[str, dict[str, np.ndarray]]:
+    return {
+        "Candidate axis": _load_axis(candidate_path, "k_c"),
+        "Evidence axis": _load_axis(evidence_path, "k_E"),
+    }
 
 
 def annotate_values(
@@ -91,6 +91,8 @@ def plot_panel(
     title: str,
     xlabel: str,
     panel_label: str,
+    ylim: tuple[float, float],
+    yticks: np.ndarray,
 ) -> None:
     x = panel_data["scale"]
     coverage = panel_data["coverage"]
@@ -137,8 +139,8 @@ def plot_panel(
     ax.set_xlabel(xlabel, labelpad=5)
     ax.set_xticks([1, 2, 3])
     ax.set_xlim(0.78, 3.22)
-    ax.set_ylim(68.5, 82.0)
-    ax.set_yticks([70, 72, 74, 76, 78, 80, 82])
+    ax.set_ylim(*ylim)
+    ax.set_yticks(yticks)
     ax.grid(axis="y", color=COLORS["grid"], linewidth=0.6, alpha=0.75)
     ax.tick_params(axis="both", length=3, width=0.7, color="#555555")
     ax.spines["left"].set_color("#555555")
@@ -157,7 +159,24 @@ def plot_panel(
 
 
 def main() -> None:
-    data = load_data()
+    parser = argparse.ArgumentParser(description="Render dual-axis scaling results.")
+    parser.add_argument("--candidate-csv", type=Path, required=True)
+    parser.add_argument("--evidence-csv", type=Path, required=True)
+    parser.add_argument("--output-stem", type=Path, required=True)
+    args = parser.parse_args()
+
+    data = load_data(args.candidate_csv, args.evidence_csv)
+    values = np.concatenate([
+        data["Candidate axis"][metric]
+        for metric in ("coverage", "accuracy")
+    ] + [
+        data["Evidence axis"][metric]
+        for metric in ("coverage", "accuracy")
+    ])
+    lower = max(0.0, float(np.floor(values.min() - 2.0)))
+    upper = min(100.0, float(np.ceil(values.max() + 2.0)))
+    ylim = (lower, upper)
+    yticks = np.linspace(lower, upper, 6)
     width_mm = 183
     fig, axes = plt.subplots(1, 2, figsize=(width_mm / 25.4, 3.15), sharey=True)
 
@@ -167,6 +186,8 @@ def main() -> None:
         r"Candidate scaling (fixed $k_E=1$)",
         r"Number of candidate sources, $k_C$",
         "a",
+        ylim,
+        yticks,
     )
     plot_panel(
         axes[1],
@@ -174,15 +195,18 @@ def main() -> None:
         r"Evidence scaling (fixed $k_C=3$)",
         r"Number of evidence sources, $k_E$",
         "b",
+        ylim,
+        yticks,
     )
 
     axes[0].set_ylabel("Performance (%)", labelpad=6)
     axes[1].tick_params(labelleft=False)
 
     axes[0].text(
-        2.03,
-        75.1,
+        0.86,
+        0.50,
         "Selection\nregret",
+        transform=axes[0].transAxes,
         color="#8E4E49",
         fontsize=6.5,
         ha="center",
@@ -190,9 +214,10 @@ def main() -> None:
         linespacing=1.05,
     )
     axes[1].text(
-        2.02,
-        76.4,
+        0.86,
+        0.50,
         "Regret\nnarrows",
+        transform=axes[1].transAxes,
         color="#8E4E49",
         fontsize=6.5,
         ha="center",
@@ -201,9 +226,10 @@ def main() -> None:
     )
 
     axes[0].annotate(
-        "+9.0 pp coverage",
-        xy=(3, 80.0),
-        xytext=(1.55, 81.15),
+        f"{data['Candidate axis']['coverage'][-1] - data['Candidate axis']['coverage'][0]:+.1f} pp coverage",
+        xy=(data["Candidate axis"]["scale"][-1], data["Candidate axis"]["coverage"][-1]),
+        xytext=(0.34, 0.90),
+        textcoords="axes fraction",
         fontsize=6.5,
         color=COLORS["coverage"],
         arrowprops={"arrowstyle": "->", "lw": 0.8, "color": COLORS["coverage"]},
@@ -211,9 +237,10 @@ def main() -> None:
         va="center",
     )
     axes[1].annotate(
-        "-3.7 pp regret",
-        xy=(3, 78.0),
-        xytext=(1.42, 78.25),
+        f"{data['Evidence axis']['regret'][-1] - data['Evidence axis']['regret'][0]:+.1f} pp regret",
+        xy=(data["Evidence axis"]["scale"][-1], data["Evidence axis"]["accuracy"][-1]),
+        xytext=(0.32, 0.90),
+        textcoords="axes fraction",
         fontsize=6.5,
         color="#8E4E49",
         arrowprops={"arrowstyle": "->", "lw": 0.8, "color": "#8E4E49"},
@@ -258,11 +285,12 @@ def main() -> None:
 
     fig.subplots_adjust(left=0.09, right=0.985, bottom=0.19, top=0.82, wspace=0.16)
     save_options = {"facecolor": "white", "bbox_inches": "tight", "pad_inches": 0.03}
-    fig.savefig(OUTPUT_STEM.with_suffix(".svg"), **save_options)
-    fig.savefig(OUTPUT_STEM.with_suffix(".pdf"), **save_options)
-    fig.savefig(OUTPUT_STEM.with_suffix(".png"), dpi=600, **save_options)
+    args.output_stem.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(args.output_stem.with_suffix(".svg"), **save_options)
+    fig.savefig(args.output_stem.with_suffix(".pdf"), **save_options)
+    fig.savefig(args.output_stem.with_suffix(".png"), dpi=600, **save_options)
     fig.savefig(
-        OUTPUT_STEM.with_suffix(".tiff"),
+        args.output_stem.with_suffix(".tiff"),
         dpi=600,
         pil_kwargs={"compression": "tiff_lzw"},
         **save_options,

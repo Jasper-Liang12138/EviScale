@@ -9,4 +9,11 @@
 **/cache/
 **/outputs/
 **/.env
-
+**/*.csv
+**/*.json
+**/*.jsonl
+**/*.npz
+**/*.png
+**/*.pdf
+**/*.svg
+**/*.tiff

@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import yaml
+import pytest
 
 from scripts.analysis.rerun_exp2_2a_fresh_c import (
     _load_problem_sets,
@@ -44,6 +45,13 @@ def test_final_round_context_uses_previous_invalid_audits() -> None:
 def test_reconstructs_frozen_admission_for_all_eval_samples() -> None:
     analysis = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
     core = yaml.safe_load(CORE_CONFIG.read_text(encoding="utf-8"))
+    required_paths = [
+        Path(analysis["paths"]["source_trace"]),
+        Path(core["paths"]["manifest"]),
+    ]
+    unavailable = [str(path) for path in required_paths if not path.is_file()]
+    if unavailable:
+        pytest.skip("requires external Task2 inputs: " + ", ".join(unavailable))
     evaluation, problems_by_id = _load_problem_sets(analysis, core)
     source_rows = _rows(Path(analysis["paths"]["source_trace"]))
 
