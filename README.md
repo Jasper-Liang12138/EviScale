@@ -87,4 +87,51 @@ Legacy v4.2 traces remain readable. Legacy configs are rejected rather than sile
 The runnable source in this repository is the formal EviScale delivery. The
 `experiments/` directory is the paper reproducibility package and is not
 imported by the core package. See [`experiments/README.md`](experiments/README.md)
-for the frozen claim-to-material map and provenance rules.
+for the frozen claim-to-material map.
+
+## Provenance
+
+[`experiments/manifest.json`](experiments/manifest.json) is the authoritative
+mapping from each paper claim to its runnable material. Each entry declares its
+formal or ablation status, code directory, guide, configuration, executable
+script, required external input manifest or source trace, model role, expected
+outputs, and reported metric names.
+
+Use the repository commit associated with the paper release. Preserve that
+commit identifier with the resolved configuration, input checksums, model
+identifier, and output directory in the external run artifact. Do not replace
+a paper artifact in place.
+
+## External Inputs
+
+The following inputs are supplied by the reproducer and are never committed:
+
+| Input class | Used by |
+|---|---|
+| Task manifest and image root | Formal Eval100 and verifier-based ablations |
+| Source trace with locked hypotheses and evidence | Trace replay and evidence-sharing analyses |
+| Skill Bank and signature cache | Source Admission and Skill rollout |
+| Model credential file | Any run that calls a VLM |
+
+Use the selected YAML configuration or command-line arguments to provide these
+paths. Do not commit environment-specific paths or credentials.
+
+## Generated Outputs
+
+Write outputs to a new directory outside the repository. Depending on the
+entry, this can include resolved configuration, status, trace, attempts,
+failures, reports, generated tables, figures, verifier-call caches, and
+bootstrap arrays. These outputs are ignored by Git by design.
+
+## Delivery Scope
+
+The public supplement includes exactly four experiment modules:
+
+- `04_ccea_dual_axis`
+- `05_evidence_sharing`
+- `07_source_heterogeneity`
+- `08_eviscale_core`
+
+Other experimental history, datasets, result records, and generated artifacts
+are excluded. [`docs/EXPERIMENT_GUIDE.md`](docs/EXPERIMENT_GUIDE.md) describes
+the core runtime and end-to-end evaluation procedure.

@@ -38,11 +38,15 @@ def test_delivery_manifest_registers_every_retained_paper_experiment() -> None:
             assert (ROOT / path).exists()
 
 
-def test_experiment_readme_contains_inline_provenance() -> None:
-    readme = (ROOT / "experiments" / "README.md").read_text(encoding="utf-8")
+def test_root_readme_contains_delivery_provenance() -> None:
+    root_readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    experiment_readme = (ROOT / "experiments" / "README.md").read_text(
+        encoding="utf-8"
+    )
 
-    assert "## Provenance" in readme
-    assert "## External Inputs" in readme
-    assert "## Generated Outputs" in readme
-    assert "PROVENANCE.md" not in readme
+    assert "## Provenance" in root_readme
+    assert "## External Inputs" in root_readme
+    assert "## Generated Outputs" in root_readme
+    assert "## Provenance" not in experiment_readme
+    assert "PROVENANCE.md" not in root_readme
     assert not (ROOT / "experiments" / "PROVENANCE.md").exists()
