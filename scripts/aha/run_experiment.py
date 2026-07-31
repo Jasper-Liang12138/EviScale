@@ -103,7 +103,7 @@ def _attempt_counts(rows: list[dict[str, Any]]) -> dict[str, int]:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="Run AHA Core v6.0.")
+    parser = argparse.ArgumentParser(description="Run EviScale v6.0.")
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument(
         "--resume",

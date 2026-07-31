@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "pcb-aha"
 version = "6.0.0"
-description = "PCB-AHA: Experience Admission, Source-Separated Hypothesis Generation, and Cross-Candidate Evidence Adjudication."
+description = "EviScale: Evidence-Source Test-Time Scaling with source-gated exploration, shared atomic evidence auditing, and candidate-closed arbitration."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["requests>=2.31", "PyYAML>=6.0"]

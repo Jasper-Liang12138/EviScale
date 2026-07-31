@@ -1,10 +1,12 @@
-# 复现 AHA Core 704cc11 Eval100
+# 复现 EviScale 704cc11 Eval100
 
-本文档对应方法提交：
+本文档对应固定方法提交：
 
 ```text
 704cc114bfcb0b642290a0dc97f8dae9b00763f6
 ```
+
+本文档采用 EviScale 公开术语。后续仅术语更新的提交不改变该固定提交的算法、配置或发布包校验和。
 
 已发布复现版本：
 
@@ -16,8 +18,8 @@ Release: https://github.com/Jasper-Liang12138/PCB-AHA/releases/tag/aha-core-v6.0
 参考实验使用：
 
 ```text
-AHA Core: v6.0
-CCEA: v5.0-source-grounded-clause-v1
+EviScale implementation: v6.0
+Internal adjudication identifier: v5.0-source-grounded-clause-v1
 Model: qwen/qwen3-vl-30b-a3b-instruct
 Eval: Task2 seed13, 170 train + 50 val + 50 test
 ```
@@ -52,7 +54,11 @@ bash scripts/repro/reproduce_704cc11.sh
 脚本会自动下载并校验 GitHub Release 中的最小复现包，然后执行完整：
 
 ```text
-EA → Source-Grounded SHG → CCEA → Audit Loop → Eval100
+Source-Gated Exploration
+-> Shared Atomic Evidence Construction and Auditing
+-> Candidate-Closed Arbitration
+-> Audit-Constrained Regeneration when needed
+-> Eval100
 ```
 
 已有中断结果时：

@@ -31,7 +31,7 @@ REQUIRED_FILES = {
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(
-        description="Validate and optionally promote an AHA Core v6 run."
+        description="Validate and optionally promote an EviScale v6 run."
     )
     parser.add_argument("--run-dir", type=Path, required=True)
     parser.add_argument("--promote", action="store_true")
