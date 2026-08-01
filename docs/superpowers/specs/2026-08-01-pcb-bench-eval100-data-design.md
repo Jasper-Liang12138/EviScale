@@ -39,7 +39,7 @@ repackage, or relicense upstream questions or images.
 data/
   README.md
   pcb_bench_source.json
-  eval100_source_ids.txt
+  eval100_selection.tsv
   checksums.json
 scripts/data/
   prepare_pcb_bench.py
@@ -48,11 +48,13 @@ tests/data/
 ```
 
 `pcb_bench_source.json` records the official repository, pinned commit, source
-file paths, and citation metadata. `eval100_source_ids.txt` contains exactly 100
-namespaced identifiers in frozen output order. Each identifier combines the
-source file key and the upstream `Id`, so numeric IDs reused across files remain
-unambiguous. `checksums.json` records the expected source-file hashes, locked-ID
-digest, output sample-ID digest, and normalized manifest digest.
+file paths, and citation metadata. `eval100_selection.tsv` contains exactly 100
+rows with the canonical EviScale sample ID, `val` or `test` split, and a
+namespaced upstream identifier in frozen output order. Each source identifier
+combines the source file key and the upstream `Id`, so numeric IDs reused across
+files remain unambiguous. `checksums.json` records the expected source-file
+hashes, selection-file digest, output sample-ID digest, and normalized manifest
+digest.
 
 No upstream JSONL record, image, model output, credential, cache, or generated
 manifest is committed.
@@ -83,7 +85,7 @@ resize, or transform images.
 2. Verify their SHA-256 values before parsing records.
 3. Parse each non-empty line as one JSON object.
 4. Build a source-record index keyed by `<source-key>:<upstream-Id>`.
-5. Read exactly 100 unique identifiers from `eval100_source_ids.txt`.
+5. Read exactly 100 unique sample and source mappings from `eval100_selection.tsv`.
 6. Select records in the frozen identifier-file order.
 7. Parse the complete question stem and labeled answer options.
 8. Validate that every gold answer names one parsed option.
