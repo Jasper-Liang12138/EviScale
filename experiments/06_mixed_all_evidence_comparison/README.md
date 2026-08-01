@@ -28,6 +28,13 @@ of replacing the EviScale pipeline with a single Mixed/All-Evidence call.
 
 The frozen matrix is in `configs/matrix.yaml`. Each job needs a matching source
 trace and source contract produced by the same model, seed, and sample set.
+Qwen3-VL-235B Thinking is not part of this experiment.
+
+Validate the public matrix before preparing job configurations:
+
+```bash
+PYTHONPATH=. python experiments/06_mixed_all_evidence_comparison/scripts/validate_matrix.py
+```
 
 ## Run one job
 
@@ -43,6 +50,29 @@ PYTHONPATH=. python experiments/06_mixed_all_evidence_comparison/scripts/aha/run
 Use `--resume` only with the identical configuration and source artifacts.
 The runner validates source-trace SHA-256, model, seed, sample IDs, availability
 partition, and source-contract SHA-256 before any paid request.
+
+## Run the complete matrix
+
+Prepare one configuration per matrix cell in an external directory. Files must
+use the following stable names:
+
+```text
+<model-key>-seed<seed>.yaml
+```
+
+For example, `qwen3_vl_30b_a3b-seed213.yaml` and
+`gemini_2_5_flash_lite-seed713.yaml`. The directory must contain exactly the 20
+files declared by `configs/matrix.yaml`; each file is checked against its model,
+provider, base seed, and sampling seed before any job starts.
+
+```bash
+PYTHONPATH=. python experiments/06_mixed_all_evidence_comparison/scripts/run_matrix.py \
+  --config-dir /path/to/mixed-all-evidence-job-configs
+```
+
+Add `--resume` to resume every job with its unchanged configuration and source
+artifacts. Jobs run in deterministic model-then-seed order and stop if a job
+runner returns an error.
 
 ## Frozen generation settings
 

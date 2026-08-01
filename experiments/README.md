@@ -39,6 +39,8 @@ python experiments/02_evidence_duplication_fusion/scripts/run_evidence_duplicati
 python experiments/03_source_admission_gate/scripts/run_source_admission_gate.py --help
 python experiments/04_ccea_dual_axis/scripts/analysis/run_ccea_dual_axis.py --help
 python experiments/05_evidence_sharing/scripts/analysis/run_ccea_evidence_sharing.py --help
+python experiments/06_mixed_all_evidence_comparison/scripts/validate_matrix.py
+python experiments/06_mixed_all_evidence_comparison/scripts/run_matrix.py --help
 python experiments/06_mixed_all_evidence_comparison/scripts/aha/run_mixed_all_evidence.py --help
 python experiments/07_source_heterogeneity/scripts/analysis/exp2_2a_source_heterogeneity.py --help
 python experiments/08_eviscale_core/scripts/analysis/run_eviscale_offline.py --help
