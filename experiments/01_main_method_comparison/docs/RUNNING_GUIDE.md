@@ -40,10 +40,20 @@ do not print the credential.
 
 ## Dataset Preparation
 
-The release does not redistribute PCB-Bench. Prepare:
+The release does not redistribute PCB-Bench. Follow the repository-level
+[`data/README.md`](../../../data/README.md) to obtain the official checkout and
+create the locked 100-question manifest. The short form is:
 
-1. a local JSON or JSONL manifest containing exactly 100 locked CQ samples;
-2. a local image directory;
+```bash
+python ../../../scripts/data/prepare_pcb_bench.py \
+  --source /path/to/PCB-Bench \
+  --output-dir /path/to/eviscale-data
+```
+
+Then prepare:
+
+1. `/path/to/eviscale-data/task2_eval100.jsonl`, containing exactly 100 locked CQ samples;
+2. the official `Task2-Image-Text-QA_and_CQ_evaluation` directory as image root;
 3. `configs/paths.yaml`, copied from `configs/paths.example.yaml`, with local
    relative or absolute paths.
 

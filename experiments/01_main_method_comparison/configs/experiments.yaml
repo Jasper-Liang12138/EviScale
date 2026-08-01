@@ -1,7 +1,7 @@
 schema_version: 1
 dataset: PCB-Bench CQ
 eval_limit: 100
-locked_sample_ids_sha256: 2c87cd18a47ec49ad80b757a49174e0acb6c554c06196f133a27e85760aaffd0
+locked_sample_ids_sha256: 92824695488a386f614d2eae9c48cb521d532de1101ff466448352581594a26b
 seeds: [213, 313, 413, 613, 713]
 methods:
   - id: direct

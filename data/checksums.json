@@ -1,0 +1,13 @@
+{
+  "expected_samples": 270,
+  "expected_eval_samples": 100,
+  "source_files": {
+    "component": "4566ff8e44f502a89da45234b6fd253454460b9d5ea39e42edaffc6c5bddcfca",
+    "routing": "aa92e723b1ba7d0b44e105ec9051c168ce63dbe97a5caff767d754a1f81f106f"
+  },
+  "selection_sha256": "a965a8d6a36a9f77f693d92e15d6f7e2a58acd328f7b208ffbb9d99585424d0d",
+  "formal_sample_ids_sha256": "f9a03f1896b99dfe68e93d81074dacd653c178c36d436aec0f1038c00fffcb05",
+  "eval_sample_ids_sha256": "92824695488a386f614d2eae9c48cb521d532de1101ff466448352581594a26b",
+  "formal_manifest_sha256": "7f91d00d7ce3833c1a8c845e69e3a03ad2ca477f71038a0d699ad711cb6705d1",
+  "eval_manifest_sha256": "0e50f528a2aa63f37db3761a80e0d3d68fc8e266d857e8ed1a0b9a69c5c04370"
+}

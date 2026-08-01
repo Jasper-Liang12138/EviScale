@@ -104,6 +104,13 @@ a paper artifact in place.
 
 ## External Inputs
 
+## Data Preparation
+
+The paper's Eval100 input is reconstructed from the official PCB-Bench checkout
+using the pinned source commit and deterministic preparation script. See
+[`data/README.md`](data/README.md). The repository stores the 270-row formal
+selection and checksums, but does not redistribute PCB-Bench questions or images.
+
 The following inputs are supplied by the reproducer and are never committed:
 
 | Input class | Used by |

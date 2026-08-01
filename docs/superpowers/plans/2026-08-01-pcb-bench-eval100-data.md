@@ -14,7 +14,7 @@
 
 - Create `data/README.md`: upstream attribution, license caveat, preparation instructions, and citation.
 - Create `data/pcb_bench_source.json`: official URL, pinned commit, source paths, and citation URLs.
-- Create `data/eval100_selection.tsv`: exactly 100 canonical sample ID, split, and namespaced upstream ID mappings in frozen output order.
+- Create `data/formal_selection.tsv`: exactly 270 canonical sample ID, split, and namespaced upstream ID mappings in frozen output order.
 - Create `data/checksums.json`: source hashes and frozen output digests.
 - Create `scripts/data/prepare_pcb_bench.py`: validation, conversion, atomic output, and build report.
 - Create `tests/data/test_prepare_pcb_bench.py`: synthetic behavioral and adapter-compatibility tests.
@@ -25,23 +25,22 @@
 
 **Files:**
 - Create: `data/pcb_bench_source.json`
-- Create: `data/eval100_selection.tsv`
+- Create: `data/formal_selection.tsv`
 - Create: `data/checksums.json`
 
 - [ ] **Step 1: Recover the canonical Eval100 source identities**
 
 Read the formal `task2_seed13_170_50_50.jsonl` artifact without modifying it.
-Match each `val` and `test` record to the pinned upstream source using the full
-question, gold option, and image path. Emit tab-separated mappings in canonical
-manifest order using:
+Match every `train`, `val`, and `test` record to the pinned upstream source
+using the full question, gold option, and image path. Emit tab-separated
+mappings in canonical manifest order using:
 
 ```text
-<sample_id>\t<val-or-test>\tcomponent:<upstream-Id>
-<sample_id>\t<val-or-test>\trouting:<upstream-Id>
+<sample_id>\t<train-val-or-test>\tcomponent:<upstream-Id>
+<sample_id>\t<train-val-or-test>\trouting:<upstream-Id>
 ```
 
-Require exactly 100 unique matches and verify the existing locked sample-ID
-digest:
+Require exactly 270 unique mappings and verify the Eval100 sample-ID digest:
 
 ```text
 92824695488a386f614d2eae9c48cb521d532de1101ff466448352581594a26b
@@ -74,19 +73,19 @@ component = 4566ff8e44f502a89da45234b6fd253454460b9d5ea39e42edaffc6c5bddcfca
 routing   = aa92e723b1ba7d0b44e105ec9051c168ce63dbe97a5caff767d754a1f81f106f
 ```
 
-Also record the computed SHA-256 of `eval100_selection.tsv`, the generated
+Also record the computed SHA-256 of `formal_selection.tsv`, the generated
 sample-ID sequence, and canonical JSONL output. Do not record machine paths.
 
 - [ ] **Step 4: Validate frozen metadata**
 
 Run a short read-only validation that JSON files parse, the selection file has
-100 unique sample IDs and 100 unique source IDs, every split is `val` or `test`,
+270 unique sample IDs and 270 unique source IDs, every split is `train`, `val`, or `test`,
 and every digest is lowercase hexadecimal.
 
 - [ ] **Step 5: Commit the frozen identity contract**
 
 ```bash
-git add data/pcb_bench_source.json data/eval100_selection.tsv data/checksums.json
+git add data/pcb_bench_source.json data/formal_selection.tsv data/checksums.json
 git commit -m "data: freeze PCB-Bench Eval100 identity"
 ```
 
@@ -136,17 +135,15 @@ Implement:
 ```python
 def prepare_dataset(
     source_root: Path,
-    output_path: Path,
+    output_dir: Path,
     metadata_root: Path,
-    *,
-    verify_frozen_output: bool = True,
 ) -> dict[str, Any]: ...
 ```
 
 Validate source hashes before parsing, require every selected source ID exactly once,
 verify image containment/existence, serialize JSON with stable separators and
 key order, write through a temporary sibling file, and replace the destination
-only after all frozen digests pass. Write `<output>.build.json` with hashes,
+only after all frozen digests pass. Write `build.json` with hashes,
 counts, source commit status, and no raw question text.
 
 - [ ] **Step 5: Verify happy-path tests pass**
@@ -244,10 +241,11 @@ git commit -m "docs: add PCB-Bench data preparation guide"
 ```bash
 python scripts/data/prepare_pcb_bench.py \
   --source /private/tmp/pcb-bench-official \
-  --output /private/tmp/eviscale-task2-eval100.jsonl
+  --output-dir /private/tmp/eviscale-pcb-data
 ```
 
-Expected: 100 rows, frozen manifest digest match, and a sanitized build report.
+Expected: 270 formal rows, 100 Eval rows, both frozen manifest digests match,
+and a sanitized build report.
 
 - [ ] **Step 2: Validate adapter compatibility**
 

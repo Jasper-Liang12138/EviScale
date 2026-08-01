@@ -39,7 +39,7 @@ repackage, or relicense upstream questions or images.
 data/
   README.md
   pcb_bench_source.json
-  eval100_selection.tsv
+  formal_selection.tsv
   checksums.json
 scripts/data/
   prepare_pcb_bench.py
@@ -48,8 +48,8 @@ tests/data/
 ```
 
 `pcb_bench_source.json` records the official repository, pinned commit, source
-file paths, and citation metadata. `eval100_selection.tsv` contains exactly 100
-rows with the canonical EviScale sample ID, `val` or `test` split, and a
+file paths, and citation metadata. `formal_selection.tsv` contains exactly 270
+rows with the canonical EviScale sample ID, `train`, `val`, or `test` split, and a
 namespaced upstream identifier in frozen output order. Each source identifier
 combines the source file key and the upstream `Id`, so numeric IDs reused across
 files remain unambiguous. `checksums.json` records the expected source-file
@@ -66,7 +66,7 @@ The public command is:
 ```bash
 python scripts/data/prepare_pcb_bench.py \
   --source /path/to/PCB-Bench \
-  --output /path/to/task2_eval100.jsonl
+  --output-dir /path/to/eviscale-data
 ```
 
 The source may be a Git checkout or an extracted archive. A Git checkout must
@@ -85,15 +85,15 @@ resize, or transform images.
 2. Verify their SHA-256 values before parsing records.
 3. Parse each non-empty line as one JSON object.
 4. Build a source-record index keyed by `<source-key>:<upstream-Id>`.
-5. Read exactly 100 unique sample and source mappings from `eval100_selection.tsv`.
+5. Read exactly 270 unique sample and source mappings from `formal_selection.tsv`.
 6. Select records in the frozen identifier-file order.
 7. Parse the complete question stem and labeled answer options.
 8. Validate that every gold answer names one parsed option.
 9. Validate that every referenced image exists below the official Task2 root.
 10. Convert records to the existing EviScale Task2 manifest schema.
-11. Write UTF-8 JSONL atomically to the requested output path.
-12. Verify sample count, sample-ID digest, and normalized manifest digest.
-13. Write a sibling build report containing provenance and checksums only.
+11. Write the 270-row formal manifest and 100-row Eval manifest atomically.
+12. Verify both sample counts, sample-ID digests, and manifest digests.
+13. Write a build report containing provenance and checksums only.
 
 Input enumeration order, filesystem order, and JSON key order must not change
 the generated manifest.
