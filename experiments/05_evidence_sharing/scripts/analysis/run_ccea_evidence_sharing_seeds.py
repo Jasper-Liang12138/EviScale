@@ -14,13 +14,13 @@ from typing import Any, Sequence
 
 DEFAULT_SEEDS = (13, 37, 71, 101, 131)
 DEFAULT_OUTPUT = Path(
-    "/work/home/PCB_AHA/artifacts/analysis/"
+    "/work/home/EviScale/artifacts/analysis/"
     "ccea_evidence_sharing_seed5_704cc11_v1"
 )
 RUNNER = Path(__file__).with_name("run_ccea_evidence_sharing.py")
 DEFAULT_TRACE = Path(
-    "/work/home/PCB_AHA/artifacts/staging/"
-    "task2_aha_core_v6_eval100_704cc11/trace.jsonl"
+    "/work/home/EviScale/artifacts/staging/"
+    "task2_eviscale_core_v6_eval100_704cc11/trace.jsonl"
 )
 
 

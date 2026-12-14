@@ -15,7 +15,7 @@ from scripts.analysis.rerun_exp2_2a_fresh_c import (
 
 EXPERIMENT_ROOT = Path(__file__).resolve().parents[1]
 CONFIG = EXPERIMENT_ROOT / "configs/analysis/task2_exp2_2a_source_heterogeneity.yaml"
-CORE_CONFIG = EXPERIMENT_ROOT / "configs/formal/task2_aha_core_v6_eval100.yaml"
+CORE_CONFIG = EXPERIMENT_ROOT / "configs/formal/task2_eviscale_core_v6_eval100.yaml"
 
 
 def _rows(path: Path) -> list[dict]:

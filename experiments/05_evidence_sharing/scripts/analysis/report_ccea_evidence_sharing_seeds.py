@@ -19,8 +19,8 @@ from run_ccea_evidence_sharing_seeds import DEFAULT_OUTPUT, DEFAULT_SEEDS
 
 
 DEFAULT_TRACE = Path(
-    "/work/home/PCB_AHA/artifacts/staging/"
-    "task2_aha_core_v6_eval100_704cc11/trace.jsonl"
+    "/work/home/EviScale/artifacts/staging/"
+    "task2_eviscale_core_v6_eval100_704cc11/trace.jsonl"
 )
 CONDITIONS = (
     "answer_only",

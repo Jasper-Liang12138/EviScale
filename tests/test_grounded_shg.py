@@ -5,7 +5,7 @@ import time
 import pytest
 
 from eviscale.adapters.task2 import Task2Adapter
-from eviscale.config import AHAConfig, ConcurrencyConfig
+from eviscale.config import EviScaleConfig, ConcurrencyConfig
 from eviscale.contracts import (
     AdmissionResult,
     AnswerMode,
@@ -22,7 +22,7 @@ from eviscale.contracts import (
     TaskCapabilities,
 )
 from eviscale.grounded_evidence import parse_source_evidence
-from eviscale.pipeline import AHAPipeline
+from eviscale.pipeline import EviScalePipeline
 from eviscale.prompting import PromptComposer
 from eviscale.stages.experience_admission import run_experience_admission
 
@@ -167,13 +167,13 @@ class Client:
 
 
 def test_shg_uses_one_parallel_source_grounded_wave_with_barrier():
-    pipeline = AHAPipeline(
+    pipeline = EviScalePipeline(
         adapter=Task2Adapter(),
         client=Client(),
         experience_store=EmptyStore(),
         skill_store=EmptyStore(),
         artifact_writer=Writer(),
-        config=AHAConfig(concurrency=ConcurrencyConfig(shg_workers=3)),
+        config=EviScaleConfig(concurrency=ConcurrencyConfig(shg_workers=3)),
     )
     events = []
     lock = threading.Lock()
@@ -215,13 +215,13 @@ def test_shg_uses_one_parallel_source_grounded_wave_with_barrier():
 
 
 def test_shg_source_failure_propagates_to_evaluation_runner():
-    pipeline = AHAPipeline(
+    pipeline = EviScalePipeline(
         adapter=Task2Adapter(),
         client=Client(),
         experience_store=EmptyStore(),
         skill_store=EmptyStore(),
         artifact_writer=Writer(),
-        config=AHAConfig(concurrency=ConcurrencyConfig(shg_workers=3)),
+        config=EviScaleConfig(concurrency=ConcurrencyConfig(shg_workers=3)),
     )
 
     def source_grounded(source, query_value, admission, **kwargs):

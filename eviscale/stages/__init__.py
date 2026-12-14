@@ -1,4 +1,4 @@
-"""Task-neutral implementations of the three AHA stages."""
+"""Task-neutral implementations of the three EviScale stages."""
 
 from .evidence_adjudication import (
     build_answer_bundles,

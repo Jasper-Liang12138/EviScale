@@ -80,7 +80,7 @@ class LiveRequest:
 
 
 class ExperimentOpenRouterVLM(OpenRouterVLM):
-    """Capture provider usage per logical call without changing AHA Core."""
+    """Capture provider usage per logical call without changing EviScale Core."""
 
     def __init__(self, **kwargs: Any):
         self._usage_local = threading.local()
@@ -1013,9 +1013,9 @@ def build_report(
         )
     direct_metrics = metrics["direct_repeat"]
     diverse_metrics = metrics["prompt_diverse"]
-    aha_metrics = metrics["aha_sources"]
+    eviscale_metrics = metrics["aha_sources"]
     supports_source_order = (
-        aha_metrics["candidate_coverage"]
+        eviscale_metrics["candidate_coverage"]
         > diverse_metrics["candidate_coverage"]
         > direct_metrics["candidate_coverage"]
     )
@@ -1031,11 +1031,11 @@ def build_report(
         "",
         f"- Coverage 为 A `{direct_metrics['candidate_coverage']:.0%}`、"
         f"B `{diverse_metrics['candidate_coverage']:.0%}`、"
-        f"C `{aha_metrics['candidate_coverage']:.0%}`。",
+        f"C `{eviscale_metrics['candidate_coverage']:.0%}`。",
         "- 三个 paired McNemar 检验均不显著，bootstrap 区间也高度重叠。",
         f"- Diversity 为 A `{direct_metrics['answer_diversity']:.3f}`、"
         f"B `{diverse_metrics['answer_diversity']:.3f}`、"
-        f"C `{aha_metrics['answer_diversity']:.3f}`。",
+        f"C `{eviscale_metrics['answer_diversity']:.3f}`。",
         "- 本次结果"
         + ("支持" if supports_source_order else "不支持")
         + " `C > B > A`；需结合配对检验判断来源异质性是否有额外 Coverage 增益。",
@@ -1202,7 +1202,7 @@ def status_text(config: Mapping[str, Any]) -> str:
         labels = {
             "direct_repeat": "A Repeated Direct",
             "prompt_diverse": "B Prompt-Diverse",
-            "aha_sources": "C AHA Sources",
+            "aha_sources": "C EviScale Sources",
         }
         for method, slots in METHOD_SLOTS.items():
             method_metrics = compute_method_metrics(

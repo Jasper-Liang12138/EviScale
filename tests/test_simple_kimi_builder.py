@@ -154,7 +154,7 @@ def test_build_settings_converts_paths(tmp_path):
 
 
 def test_existing_43_card_bank_loads_when_available():
-    path = Path("/work/home/PCB_AHA/artifacts/development/task2_simple_kimi_v1/skill_bank.json")
+    path = Path("/work/home/EviScale/artifacts/development/task2_simple_kimi_v1/skill_bank.json")
     if not path.exists():
         pytest.skip("formal artifact is external to the source checkout")
     artifact = SkillBankArtifact.from_payload(json.loads(path.read_text()))

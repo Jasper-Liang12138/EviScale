@@ -97,7 +97,7 @@ def test_release_text_contains_no_secrets_private_paths_or_legacy_public_name() 
         "server path": re.escape("/work" + "/home/"),
         "personal path": re.escape("/Users" + "/"),
         "private IPv4 endpoint": r"\b(?:10|127|192\.168)\.\d{1,3}\.\d{1,3}\.\d{1,3}\b",
-        "legacy public method name": r"\b" + "PCB" + r"-AHA\b",
+        "legacy public method name": r"\b" + "PCB" + r"-EviScale\b",
     }
     for label, pattern in forbidden.items():
         assert re.search(pattern, text) is None, label

@@ -75,7 +75,7 @@ def materialize(config: Mapping[str, Any]) -> dict[str, Any]:
     seeds = [int(value) for value in settings.get("seed_pool", [])]
     if len(seeds) != 5 or len(set(seeds)) != 5:
         raise ValueError("abc_multiseed.seed_pool must contain five distinct seeds")
-    trace_paths = config.get("frozen_aha_traces") or {}
+    trace_paths = config.get("frozen_eviscale_traces") or {}
     artifact_dir = Path(config["paths"]["artifact_dir"])
     method_root = artifact_dir / "fresh_abc_parallel_methods" / "methods" / "aha_sources"
     reference_order: list[str] | None = None
@@ -144,7 +144,7 @@ def materialize(config: Mapping[str, Any]) -> dict[str, Any]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Materialize AHA candidate slots from five canonical traces"
+        description="Materialize EviScale candidate slots from five canonical traces"
     )
     parser.add_argument("--config", type=Path, required=True)
     args = parser.parse_args()

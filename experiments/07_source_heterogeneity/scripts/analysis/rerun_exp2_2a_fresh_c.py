@@ -17,7 +17,7 @@ if str(ROOT) not in sys.path:
 
 from eviscale.adapters.registry import create_adapter
 from eviscale.config import (
-    AHAConfig,
+    EviScaleConfig,
     ConcurrencyConfig,
     InputBudgets,
     SamplingConfig,
@@ -31,7 +31,7 @@ from eviscale.contracts import (
     ProblemInstance,
     TransferCriterion,
 )
-from eviscale.pipeline import AHAPipeline
+from eviscale.pipeline import EviScalePipeline
 from eviscale.runtime import (
     JsonArtifactWriter,
     MemoryExperienceStore,
@@ -63,11 +63,11 @@ def _load_yaml(path: Path) -> dict[str, Any]:
     return payload
 
 
-def _core_config(payload: Mapping[str, Any]) -> AHAConfig:
+def _core_config(payload: Mapping[str, Any]) -> EviScaleConfig:
     admission = payload.get("admission") or {}
     adjudication = payload.get("adjudication") or {}
-    return AHAConfig(
-        model=str(payload.get("model") or AHAConfig().model),
+    return EviScaleConfig(
+        model=str(payload.get("model") or EviScaleConfig().model),
         skill_retrieval_top_k=int(admission.get("skill_retrieval_top_k", 6)),
         max_admitted_skills=int(admission.get("max_admitted_skills", 3)),
         admit_uncertain=bool(admission.get("admit_uncertain", True)),
@@ -188,7 +188,7 @@ def _stats_delta(before: Mapping[str, Any], after: Mapping[str, Any]) -> dict[st
 
 def _run_sample(
     *,
-    pipeline: AHAPipeline,
+    pipeline: EviScalePipeline,
     client: ExperimentOpenRouterVLM,
     problem: ProblemInstance,
     source_row: Mapping[str, Any],
@@ -250,7 +250,7 @@ def _build_pipeline(
     analysis: Mapping[str, Any],
     core: Mapping[str, Any],
     fresh_dir: Path,
-) -> tuple[AHAPipeline, ExperimentOpenRouterVLM]:
+) -> tuple[EviScalePipeline, ExperimentOpenRouterVLM]:
     paths = analysis["paths"]
     core_paths = core.get("paths") or {}
     _load_env(Path(paths["env_file"]))
@@ -262,7 +262,7 @@ def _build_pipeline(
         max_inflight=config.concurrency.max_inflight_vlm_calls,
         image_max_edge=1536,
     )
-    pipeline = AHAPipeline(
+    pipeline = EviScalePipeline(
         adapter=adapter,
         client=client,
         experience_store=MemoryExperienceStore(()),
@@ -353,8 +353,8 @@ def build_fresh_c_report(analysis: Mapping[str, Any]) -> dict[str, Any]:
     labels = {
         "direct_repeat": "A: Repeated Direct",
         "prompt_diverse": "B: Prompt-Diverse Direct",
-        "c_frozen": "C-old: Frozen AHA Sources",
-        "c_fresh": "C-new: Fresh AHA Sources",
+        "c_frozen": "C-old: Frozen EviScale Sources",
+        "c_fresh": "C-new: Fresh EviScale Sources",
     }
     lines = [
         "# 实验 2-2A：C 同批次重跑",
@@ -403,7 +403,7 @@ def run_fresh_c(analysis: Mapping[str, Any]) -> dict[str, Any]:
     artifact_dir = Path(analysis["paths"]["artifact_dir"])
     fresh_dir = artifact_dir / "fresh_c"
     fresh_dir.mkdir(parents=True, exist_ok=True)
-    core_path = ROOT / "configs/formal/task2_aha_core_v6_eval100.yaml"
+    core_path = ROOT / "configs/formal/task2_eviscale_core_v6_eval100.yaml"
     core = _load_yaml(core_path)
     evaluation, problems_by_id = _load_problem_sets(analysis, core)
     source_rows = _source_map(Path(analysis["paths"]["source_trace"]))

@@ -1,7 +1,7 @@
 import unittest
 
 from eviscale.contracts import (
-    AHAResult,
+    EviScaleResult,
     AnswerOption,
     AnswerValue,
     CCEADecision,
@@ -16,7 +16,7 @@ class ReportingTests(unittest.TestCase):
         option_a = AnswerOption("A", "alpha")
         option_b = AnswerOption("B", "beta")
         gold = AnswerValue.for_option(option_b)
-        result = AHAResult(
+        result = EviScaleResult(
             sample_id="one",
             gold_answer=gold,
             hypotheses={
@@ -65,7 +65,7 @@ class ReportingTests(unittest.TestCase):
             DecisionStatus.RESOLVED_BY_EVIDENCE,
         )
         rows = [
-            AHAResult(
+            EviScaleResult(
                 sample_id="one",
                 gold_answer=None,
                 hypotheses={},
@@ -81,7 +81,7 @@ class ReportingTests(unittest.TestCase):
                     "vlm_skipped": False,
                 }},
             ),
-            AHAResult(
+            EviScaleResult(
                 sample_id="two",
                 gold_answer=None,
                 hypotheses={},

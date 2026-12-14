@@ -43,7 +43,7 @@ the external paths, model, provider, seed, and run ID, then run from the
 repository root:
 
 ```bash
-PYTHONPATH=. python experiments/06_mixed_all_evidence_comparison/scripts/aha/run_mixed_all_evidence.py \
+PYTHONPATH=. python experiments/06_mixed_all_evidence_comparison/scripts/runtime/run_mixed_all_evidence.py \
   --config /path/to/job.yaml
 ```
 

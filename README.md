@@ -1,42 +1,14 @@
 # EviScale
 
-**Evidence-Source Test-Time Scaling for Multimodal Printed Circuit Board Reasoning**
+**EviScale: Evidence-Source Test-Time Scaling for Multimodal Printed Circuit Board Reasoning** · AAAI 2027
 
-AAAI 2027 paper companion repository. See the [additional appendix](paper/additional-appendix.pdf),
-[reproduction guide](docs/REPRODUCING.md), [artifact availability](docs/ARTIFACT_AVAILABILITY.md),
-and [release checklist](docs/RELEASE.md).
+EviScale scales the evidence available to a fixed vision-language model at inference time. A PCB image can support several plausible answers, and a retrieved example can mislead the model when its reasoning does not transfer to the current question. EviScale checks which sources apply, then generates candidates independently from the question and image (Direct), retrieved cases (Raw), and procedural Skill Cards (Skill).
 
-This repository supplies runnable implementations and analysis tools. The original 43-card Skill Bank, 170-row Raw-memory index and 270-row
-representation cache are packaged as checksummed release attachments; see
-[data/FROZEN_INPUTS.md](data/FROZEN_INPUTS.md). Original source traces and
-complete request records are not included in the source checkout.
-The unit of evaluation is an image–text question: sharing an image does not
-make two questions identical. See the protocol in the additional appendix.
+The method separates **candidate coverage** from **selection regret**. Coverage measures how often the candidate set contains the correct answer. Selection regret measures how often the correct answer is available but the system fails to select it. EviScale fuses equivalent evidence, verifies individual claims, and uses the verified evidence to select among the proposed answers.
 
-EviScale is a source-grounded reasoning pipeline for evidence-aware visual question answering.
+On 100 held-out PCB-Bench image–text multiple-choice questions, EviScale improved on Direct for all four evaluated models and achieved the highest macro-average final accuracy among the deployable methods in the paper’s comparison.
 
-~~~text
-Parallel Experience Admission
-→ Parallel Baseline / Raw / Skill Source-Grounded SHG
-→ Evidence Fusion
-→ Independent Clause Verification
-→ Programmatic Logic and Query Polarity
-→ Contrastive / Strict Decision
-→ all-INVALID Audit Retry
-~~~
-
-中文：EviScale 使用来源锚定证据流程，不运行旧 Observation Verification、Inference Edge 或 Alignment Stage3。
-
-## Invariants
-
-- EA admits experience and never answers.
-- Baseline, Raw, and Skill remain isolated and each locks at most one answer.
-- Every SHG evidence item supports its source answer and references an allowed asset.
-- Evidence Fusion merges only strict equivalents and never generates evidence text.
-- Clause Verifier receives anonymous clauses/evidence and never sees source identity, query polarity, or AND/OR structure.
-- Python validates contracts and executes logic; it does not reinterpret Clause truth.
-- CCEA cannot create an answer outside non-empty SHG hypotheses.
-- Task-specific answer alphabets, polarity rules, special options, and PCB fields stay in adapters.
+[Additional appendix](paper/additional-appendix.pdf) · [Reproduce the experiments](docs/REPRODUCING.md) · [Download paper artifacts](https://github.com/Jasper-Liang12138/EviScale/releases/tag/aaai2027-v1.0.0)
 
 ## Installation
 
@@ -66,7 +38,7 @@ Smoke5:
 mkdir -p configs/local
 cp configs/examples/task2_smoke5.yaml configs/local/smoke5.yaml
 # Edit paths and configure OPENROUTER_API_KEY; see docs/REPRODUCING.md.
-python scripts/aha/run_experiment.py --config configs/local/smoke5.yaml
+python scripts/runtime/run_experiment.py --config configs/local/smoke5.yaml
 ~~~
 
 Formal Eval100:
@@ -74,13 +46,13 @@ Formal Eval100:
 ~~~bash
 cp configs/examples/task2_eval100.yaml configs/local/eval100.yaml
 # Edit paths and set a unique run_id before execution.
-python scripts/aha/run_experiment.py --config configs/local/eval100.yaml
+python scripts/runtime/run_experiment.py --config configs/local/eval100.yaml
 ~~~
 
 Resume:
 
 ~~~bash
-python scripts/aha/run_experiment.py --config <same-config.yaml> --resume
+python scripts/runtime/run_experiment.py --config <same-config.yaml> --resume
 ~~~
 
 The runner attempts each failed sample twice. The default sample_error_policy=skip continues the batch, retries failures after the first pass, and reports COMPLETE_WITH_SKIPS if any sample still fails.

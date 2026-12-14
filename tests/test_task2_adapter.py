@@ -56,7 +56,7 @@ class Task2AdapterTests(unittest.TestCase):
         self.assertEqual(instance.metadata["question_type"], "choice")
         self.assertEqual(filter_samples(instances, split="val"), instances)
 
-    def test_dump_emits_only_aha5_problem_schema(self):
+    def test_dump_emits_only_eviscale5_problem_schema(self):
         instance = self.adapter.to_problem({
             "sample_id": "x",
             "question": "Which package?",

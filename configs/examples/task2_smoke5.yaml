@@ -1,5 +1,5 @@
 # Copy to configs/local/ and replace every /absolute/path/to value.
-aha_version: v6.0
+eviscale_version: v6.0
 ccea_version: v5.0-source-grounded-clause-v1
 task_adapter: pcb_bench.task2
 representation_schema_version: task2.visual_signature.v42

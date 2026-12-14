@@ -328,7 +328,7 @@ class OpenRouterVLM:
             request_body["response_format"] = {
                 "type": "json_schema",
                 "json_schema": {
-                    "name": "aha_structured_response",
+                    "name": "eviscale_structured_response",
                     "strict": True,
                     "schema": response_schema,
                 },

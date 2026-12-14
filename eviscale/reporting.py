@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections import Counter
 from typing import Any, Dict, Mapping, Sequence
 
-from eviscale.contracts import AHAResult, BundleStatus, DecisionStatus
+from eviscale.contracts import EviScaleResult, BundleStatus, DecisionStatus
 
 
 def _rate(correct: int, total: int) -> float:
@@ -15,7 +15,7 @@ def _status(value: Any) -> str:
 
 
 def summarize_results(
-    results: Sequence[AHAResult], *, adapter: Any | None = None
+    results: Sequence[EviScaleResult], *, adapter: Any | None = None
 ) -> Dict[str, Any]:
     total = len(results)
     source_names = sorted(

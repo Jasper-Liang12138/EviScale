@@ -4,18 +4,18 @@ task_adapter: pcb_bench.task2
 model: qwen/qwen3-vl-30b-a3b-instruct
 
 paths:
-  source_trace: /work/home/PCB_AHA/artifacts/analysis/exp2_2a_seed213_713_inputs/seed213.trace.canonical.jsonl
-  manifest: /work/home/PCB_AHA/data/manifests/task2_seed13_170_50_50.jsonl
-  image_root: /work/home/PCB_AHA/data/Task2-Image-Text-QA_and_CQ_evaluation
+  source_trace: /work/home/EviScale/artifacts/analysis/exp2_2a_seed213_713_inputs/seed213.trace.canonical.jsonl
+  manifest: /work/home/EviScale/data/manifests/task2_seed13_170_50_50.jsonl
+  image_root: /work/home/EviScale/data/Task2-Image-Text-QA_and_CQ_evaluation
   env_file: /work/home/pcbcite_vlm/secrets/openrouter.env
-  artifact_dir: /work/home/PCB_AHA/artifacts/analysis/exp2_2a_source_heterogeneity_qwen30_seed213_713
+  artifact_dir: /work/home/EviScale/artifacts/analysis/exp2_2a_source_heterogeneity_qwen30_seed213_713
 
-frozen_aha_traces:
-  213: /work/home/PCB_AHA/artifacts/analysis/exp2_2a_seed213_713_inputs/seed213.trace.canonical.jsonl
-  313: /work/home/PCB_AHA/artifacts/analysis/exp2_2a_seed213_713_inputs/seed313.trace.canonical.jsonl
-  413: /work/home/PCB_AHA/artifacts/analysis/exp2_2a_seed213_713_inputs/seed413.trace.canonical.jsonl
-  613: /work/home/PCB_AHA/artifacts/analysis/exp2_2a_seed213_713_inputs/seed613.trace.canonical.jsonl
-  713: /work/home/PCB_AHA/artifacts/analysis/exp2_2a_seed213_713_inputs/seed713.trace.canonical.jsonl
+frozen_eviscale_traces:
+  213: /work/home/EviScale/artifacts/analysis/exp2_2a_seed213_713_inputs/seed213.trace.canonical.jsonl
+  313: /work/home/EviScale/artifacts/analysis/exp2_2a_seed213_713_inputs/seed313.trace.canonical.jsonl
+  413: /work/home/EviScale/artifacts/analysis/exp2_2a_seed213_713_inputs/seed413.trace.canonical.jsonl
+  613: /work/home/EviScale/artifacts/analysis/exp2_2a_seed213_713_inputs/seed613.trace.canonical.jsonl
+  713: /work/home/EviScale/artifacts/analysis/exp2_2a_seed213_713_inputs/seed713.trace.canonical.jsonl
 
 run:
   eval_limit: 100

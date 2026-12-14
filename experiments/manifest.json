@@ -138,10 +138,10 @@
         "configs/formal/task2_eval100.yaml"
       ],
       "commands": [
-        "scripts/aha/run_experiment.py",
-        "scripts/aha/validate_run.py"
+        "scripts/runtime/run_experiment.py",
+        "scripts/runtime/validate_run.py"
       ],
-      "command": "PYTHONPATH=. python scripts/aha/run_experiment.py --config configs/formal/task2_eval100.yaml",
+      "command": "PYTHONPATH=. python scripts/runtime/run_experiment.py --config configs/formal/task2_eval100.yaml",
       "input_manifest": "External Task2 manifest, image root, Skill Bank, signature cache, and model credential file specified by the selected configuration.",
       "model": "OpenRouter-compatible VLM specified by the selected configuration.",
       "expected_output": [
@@ -201,7 +201,7 @@
         "experiments/05_evidence_sharing/docs/CCEA_EVIDENCE_SHARING_ABLATION.md"
       ],
       "configs": [
-        "experiments/05_evidence_sharing/configs/formal/task2_aha_core_v6_eval100_shg_seed113_137_171.yaml"
+        "experiments/05_evidence_sharing/configs/formal/task2_eviscale_core_v6_eval100_shg_seed113_137_171.yaml"
       ],
       "commands": [
         "experiments/05_evidence_sharing/scripts/analysis/run_ccea_evidence_sharing.py",
@@ -240,7 +240,7 @@
       "commands": [
         "experiments/06_mixed_all_evidence_comparison/scripts/validate_matrix.py",
         "experiments/06_mixed_all_evidence_comparison/scripts/run_matrix.py",
-        "experiments/06_mixed_all_evidence_comparison/scripts/aha/run_mixed_all_evidence.py"
+        "experiments/06_mixed_all_evidence_comparison/scripts/runtime/run_mixed_all_evidence.py"
       ],
       "command": "PYTHONPATH=. python experiments/06_mixed_all_evidence_comparison/scripts/run_matrix.py --config-dir <20-job-config-directory>",
       "input_manifest": "External locked Task2 manifest, images, signature cache, and the matching EviScale source trace plus source contract for each model and seed.",
@@ -270,7 +270,7 @@
       "configs": [
         "experiments/07_source_heterogeneity/configs/analysis/task2_exp2_2a_source_heterogeneity.yaml",
         "experiments/07_source_heterogeneity/configs/analysis/task2_exp2_2a_seed213_713.yaml",
-        "experiments/07_source_heterogeneity/configs/formal/task2_aha_core_v6_eval100.yaml"
+        "experiments/07_source_heterogeneity/configs/formal/task2_eviscale_core_v6_eval100.yaml"
       ],
       "commands": [
         "experiments/07_source_heterogeneity/scripts/analysis/exp2_2a_source_heterogeneity.py",

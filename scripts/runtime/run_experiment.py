@@ -18,15 +18,15 @@ if str(ROOT) not in sys.path:
 
 from eviscale.adapters.registry import create_adapter
 from eviscale.config import (
-    AHAConfig,
+    EviScaleConfig,
     ConcurrencyConfig,
     InputBudgets,
     SamplingConfig,
     TokenBudgets,
 )
-from eviscale.contracts import AHAResult, ExperienceRecord
+from eviscale.contracts import EviScaleResult, ExperienceRecord
 from eviscale.evaluation_runner import execute_two_pass
-from eviscale.pipeline import AHA_VERSION, CCEA_VERSION, AHAPipeline
+from eviscale.pipeline import EVISCALE_VERSION, CCEA_VERSION, EviScalePipeline
 from eviscale.run_state import (
     canonical_success_rows,
     final_failure_rows,
@@ -103,7 +103,7 @@ def _attempt_counts(rows: list[dict[str, Any]]) -> dict[str, int]:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="Run AHA Core v6.0.")
+    parser = argparse.ArgumentParser(description="Run EviScale Core v6.0.")
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument(
         "--resume",
@@ -123,11 +123,11 @@ def main(argv=None) -> int:
     if not isinstance(payload, dict):
         parser.error("experiment config must contain a YAML object")
     if (
-        payload.get("aha_version") != AHA_VERSION
+        payload.get("eviscale_version", payload.get("aha_version")) != EVISCALE_VERSION
         or payload.get("ccea_version") != CCEA_VERSION
     ):
         parser.error(
-            f"this release requires aha_version={AHA_VERSION} and "
+            f"this release requires eviscale_version={EVISCALE_VERSION} and "
             f"ccea_version={CCEA_VERSION}; legacy configs are read-only"
         )
 
@@ -135,7 +135,7 @@ def main(argv=None) -> int:
     if not run_id:
         parser.error("config requires run_id")
     artifact_root = _path(
-        str(payload.get("artifact_root") or "/work/home/PCB_AHA/artifacts")
+        str(payload.get("artifact_root") or "/work/home/EviScale/artifacts")
     )
     artifact_tier = str(payload.get("artifact_tier") or "staging")
     run_dir = artifact_root / artifact_tier / run_id
@@ -155,15 +155,15 @@ def main(argv=None) -> int:
         parser.error("runtime.sample_error_policy must be skip or fail")
     max_attempts = int(runtime_config.get("max_sample_attempts", 2))
     if max_attempts != 2:
-        parser.error("AHA Core v6.0 requires runtime.max_sample_attempts=2")
+        parser.error("EviScale Core v6.0 requires runtime.max_sample_attempts=2")
 
     manifest = _path(paths["manifest"])
     skill_bank = _path(paths["skill_bank"])
     signature_cache = _path(paths["signature_cache"])
     image_root = _path(paths["image_root"])
     adapter = create_adapter(str(payload.get("task_adapter") or ""))
-    aha_config = AHAConfig(
-        model=str(payload.get("model") or AHAConfig().model),
+    eviscale_config = EviScaleConfig(
+        model=str(payload.get("model") or EviScaleConfig().model),
         skill_retrieval_top_k=int(admission.get("skill_retrieval_top_k", 6)),
         max_admitted_skills=int(admission.get("max_admitted_skills", 3)),
         admit_uncertain=bool(admission.get("admit_uncertain", True)),
@@ -232,7 +232,7 @@ def main(argv=None) -> int:
     else:
         provenance = {
             "run_id": run_id,
-            "aha_version": AHA_VERSION,
+            "eviscale_version": EVISCALE_VERSION,
             "ccea_version": CCEA_VERSION,
             "adapter_id": adapter.identity,
             "adapter_version": str(getattr(adapter, "version", "1")),
@@ -246,7 +246,7 @@ def main(argv=None) -> int:
             "skill_builder_version": str(
                 skill_bank_payload.get("builder_version") or ""
             ),
-            "model": aha_config.model,
+            "model": eviscale_config.model,
             "started_at": datetime.now(timezone.utc).isoformat(),
         }
     _write_json(run_dir / "status.json", {"status": "RUNNING"})
@@ -254,18 +254,18 @@ def main(argv=None) -> int:
 
     writer = JsonArtifactWriter(run_dir)
     client = OpenRouterVLM(
-        model=aha_config.model,
+        model=eviscale_config.model,
         image_root=image_root,
-        max_inflight=aha_config.concurrency.max_inflight_vlm_calls,
+        max_inflight=eviscale_config.concurrency.max_inflight_vlm_calls,
         image_max_edge=1536,
     )
-    pipeline = AHAPipeline(
+    pipeline = EviScalePipeline(
         adapter=adapter,
         client=client,
         experience_store=MemoryExperienceStore(experiences),
         skill_store=SkillBankStore(skill_bank),
         artifact_writer=writer,
-        config=aha_config,
+        config=eviscale_config,
     )
 
     trace_rows = read_jsonl(writer.trace_path)
@@ -328,7 +328,7 @@ def main(argv=None) -> int:
         writer.write_failures(final_failures)
 
         ordered_results = [
-            AHAResult.from_dict(success_rows[sample_id])
+            EviScaleResult.from_dict(success_rows[sample_id])
             for sample_id in requested_ids
             if sample_id in success_rows
         ]

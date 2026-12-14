@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 
-SCRIPT = Path(__file__).resolve().parents[1] / "scripts/aha/validate_run.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts/runtime/validate_run.py"
 
 
 def success_row(sample_id="s1"):
@@ -25,7 +25,7 @@ def write_run(
     version="v6.0",
 ):
     (tmp_path / "config.resolved.yaml").write_text(
-        f"aha_version: {version}\n"
+        f"eviscale_version: {version}\n"
         "ccea_version: v5.0-source-grounded-clause-v1\n"
     )
     (tmp_path / "status.json").write_text(json.dumps({"status": status}))
@@ -64,7 +64,7 @@ def run_validator(path):
     )
 
 
-def test_valid_aha6_artifact_passes(tmp_path):
+def test_valid_eviscale6_artifact_passes(tmp_path):
     write_run(tmp_path)
     result = run_validator(tmp_path)
     assert result.returncode == 0

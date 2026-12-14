@@ -5,13 +5,13 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
 from typing import Any, Dict, Mapping, Sequence
 
-from eviscale.config import AHAConfig
+from eviscale.config import EviScaleConfig
 from eviscale.budgeting import (
     evidence_fusion_output_tokens,
     estimate_text_tokens,
 )
 from eviscale.contracts import (
-    AHAResult,
+    EviScaleResult,
     AuditRoundRecord,
     AnswerBundle,
     BundleStatus,
@@ -61,7 +61,7 @@ from eviscale.stages.experience_admission import run_experience_admission
 from eviscale.stages.hypothesis_generation import generate_source_hypothesis
 
 
-AHA_VERSION = "v6.0"
+EVISCALE_VERSION = "v6.0"
 CCEA_VERSION = "v5.0-source-grounded-clause-v1"
 
 
@@ -88,8 +88,8 @@ def _has_disagreement(hypotheses: Mapping[str, SourceHypothesis]) -> bool:
     return len(_answer_ids(hypotheses)) >= 2
 
 
-class AHAPipeline:
-    """Task-neutral AHA orchestration; runtime owns all concrete dependencies."""
+class EviScalePipeline:
+    """Task-neutral EviScale orchestration; runtime owns all concrete dependencies."""
 
     def __init__(
         self,
@@ -99,7 +99,7 @@ class AHAPipeline:
         experience_store: ExperienceStore,
         skill_store: SkillStore,
         artifact_writer: ArtifactWriter,
-        config: AHAConfig | None = None,
+        config: EviScaleConfig | None = None,
         prompt_composer: PromptComposer | None = None,
     ) -> None:
         validate_task_adapter(adapter)
@@ -108,7 +108,7 @@ class AHAPipeline:
         self.experience_store = experience_store
         self.skill_store = skill_store
         self.artifact_writer = artifact_writer
-        self.config = config or AHAConfig()
+        self.config = config or EviScaleConfig()
         self.prompts = prompt_composer or PromptComposer(adapter)
         bind_runtime = getattr(adapter, "bind_runtime", None)
         if callable(bind_runtime):
@@ -742,7 +742,7 @@ class AHAPipeline:
         *,
         initial_hypotheses: Mapping[str, SourceHypothesis] | None = None,
         initial_admission: Mapping[str, Any] | None = None,
-    ) -> AHAResult:
+    ) -> EviScaleResult:
         self._initialize_semantics()
         query = problem.to_inference_input()
         excluded_answers: set[str] = set()
@@ -837,7 +837,7 @@ class AHAPipeline:
             "excluded_answers": sorted(excluded_answers),
             "termination_reason": round_records[-1].termination_reason,
         }
-        result = AHAResult(
+        result = EviScaleResult(
             sample_id=problem.sample_id,
             gold_answer=problem.gold_answer,
             hypotheses=hypotheses,
@@ -848,10 +848,10 @@ class AHAPipeline:
         self.artifact_writer.write_trace(result.to_dict())
         return result
 
-    def build_report(self, results: Sequence[AHAResult]) -> Dict[str, Any]:
+    def build_report(self, results: Sequence[EviScaleResult]) -> Dict[str, Any]:
         report = summarize_results(results, adapter=self.adapter)
         report.update({
-            "aha_version": AHA_VERSION,
+            "eviscale_version": EVISCALE_VERSION,
             "ccea_version": CCEA_VERSION,
             "adapter": self.adapter.identity,
             "sampling_parameters": self.config.sampling.to_dict(),
@@ -867,3 +867,9 @@ class AHAPipeline:
         report = self.build_report(results)
         self.artifact_writer.write_report(report)
         return report
+
+# Compatibility with previously distributed clients.
+AHAPipeline = EviScalePipeline
+
+# Compatibility with previously distributed clients.
+AHA_VERSION = EVISCALE_VERSION

@@ -2,7 +2,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from eviscale.adapters.task2 import Task2Adapter
-from eviscale.config import AHAConfig
+from eviscale.config import EviScaleConfig
 from eviscale.contracts import (
     AdmissionResult,
     AnswerValue,
@@ -15,7 +15,7 @@ from eviscale.contracts import (
     SourceEvidenceBundle,
     SourceHypothesis,
 )
-from eviscale.pipeline import AHAPipeline
+from eviscale.pipeline import EviScalePipeline
 
 
 class FakeSemanticParser:
@@ -103,13 +103,13 @@ def test_grounded_all_invalid_triggers_exactly_one_full_retry():
             },
         )
 
-    pipeline = AHAPipeline(
+    pipeline = EviScalePipeline(
         adapter=adapter,
         client=Client(),
         experience_store=EmptyStore(),
         skill_store=EmptyStore(),
         artifact_writer=Writer(),
-        config=AHAConfig(max_audit_rounds=2),
+        config=EviScaleConfig(max_audit_rounds=2),
     )
     generated = []
 
@@ -138,10 +138,10 @@ def test_grounded_all_invalid_triggers_exactly_one_full_retry():
 
 
 def test_audit_round_limit_is_one_or_two():
-    AHAConfig(max_audit_rounds=1)
-    AHAConfig(max_audit_rounds=2)
+    EviScaleConfig(max_audit_rounds=1)
+    EviScaleConfig(max_audit_rounds=2)
     try:
-        AHAConfig(max_audit_rounds=3)
+        EviScaleConfig(max_audit_rounds=3)
     except ValueError:
         pass
     else:
@@ -157,7 +157,7 @@ def test_invalid_repaired_source_abstains_without_aborting_other_sources():
         "image_path": "x.png",
     })
     option = next(row for row in problem.options if row.option_id == "B")
-    pipeline = AHAPipeline(
+    pipeline = EviScalePipeline(
         adapter=adapter,
         client=SimpleNamespace(
             generate_json=lambda **kwargs: {

@@ -32,7 +32,7 @@ NUMBER_WORDS = {
 
 def _configure_cpu_runtime() -> None:
     os.environ.setdefault("TORCH_DEVICE_BACKEND_AUTOLOAD", "0")
-    thread_count = os.environ.get("AHA_STANZA_CPU_THREADS", "4")
+    thread_count = os.environ.get("EVISCALE_STANZA_CPU_THREADS", os.environ.get("AHA_STANZA_CPU_THREADS", "4"))
     for key in (
         "OMP_NUM_THREADS",
         "MKL_NUM_THREADS",
@@ -58,7 +58,7 @@ class StanzaSemanticParser:
             from stanza.pipeline.core import DownloadMethod
         except ImportError as exc:
             raise RuntimeError(
-                "Stanza is required; install stanza before starting PCB-AHA"
+                "Stanza is required; install stanza before starting EviScale"
             ) from exc
         torch.set_num_threads(int(os.environ["OMP_NUM_THREADS"]))
         try:
@@ -76,7 +76,7 @@ class StanzaSemanticParser:
         except Exception as exc:
             raise RuntimeError(
                 "Stanza English constituency model is unavailable; download it "
-                "before starting PCB-AHA"
+                "before starting EviScale"
             ) from exc
 
     def document(self, text: str) -> Any:

@@ -20,7 +20,7 @@ The migration changes Task2 Skill construction, retrieval, admission, and Skill 
 The initial formal runtime Bank is the existing 43-card artifact:
 
 ```text
-/work/home/PCB_AHA/artifacts/development/task2_simple_kimi_v1/skill_bank.json
+/work/home/EviScale/artifacts/development/task2_simple_kimi_v1/skill_bank.json
 ```
 
 Its cards contain:
@@ -80,7 +80,7 @@ The old Decision Program and intermediate-concept requirements are removed. One 
 - Retrieval tests cover same-intent priority, score calculation, top-6 fill, and deterministic ties.
 - Admission tests cover 1-3 selection, dimension complementarity, and all-reject abstention.
 - SHG tests cover admitted-ID subset enforcement, current-image operation results, and one repair.
-- Existing generic AHA and CCEA v4.2 tests remain green.
+- Existing generic EviScale and CCEA v4.2 tests remain green.
 - Smoke5 must complete 5/5 with zero infrastructure failures and non-zero Skill active coverage.
 
 ## Non-Goals
@@ -92,4 +92,4 @@ The old Decision Program and intermediate-concept requirements are removed. One 
 
 ## 中文摘要
 
-正式 Task2 Skill 构建方案改为 Simple Kimi 两级归纳，并删除旧 `task2.v42` Builder。运行时使用统一的 43 张 Skill schema，不再区分 Decision Program 和 Visual Primitive。召回 top-6，Gate 后录用 1-3 张非 REJECT Skill；全部 REJECT 时 Skill 路 abstain。Skill SHG 只校验 admitted ID、当前图片操作结果和答案映射。通用 AHA 核心与 CCEA v4.2 保持不变。
+正式 Task2 Skill 构建方案改为 Simple Kimi 两级归纳，并删除旧 `task2.v42` Builder。运行时使用统一的 43 张 Skill schema，不再区分 Decision Program 和 Visual Primitive。召回 top-6，Gate 后录用 1-3 张非 REJECT Skill；全部 REJECT 时 Skill 路 abstain。Skill SHG 只校验 admitted ID、当前图片操作结果和答案映射。通用 EviScale 核心与 CCEA v4.2 保持不变。

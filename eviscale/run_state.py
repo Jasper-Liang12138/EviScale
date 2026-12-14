@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
-from eviscale.contracts import AHAResult
+from eviscale.contracts import EviScaleResult
 
 
 def read_jsonl(path: str | Path) -> list[dict[str, Any]]:
@@ -41,9 +41,9 @@ def canonical_success_rows(
     return canonical
 
 
-def canonical_results(path: str | Path) -> list[AHAResult]:
+def canonical_results(path: str | Path) -> list[EviScaleResult]:
     rows = canonical_success_rows(read_jsonl(path))
-    return [AHAResult.from_dict(rows[sample_id]) for sample_id in sorted(rows)]
+    return [EviScaleResult.from_dict(rows[sample_id]) for sample_id in sorted(rows)]
 
 
 def final_failure_rows(

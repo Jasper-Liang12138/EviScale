@@ -138,7 +138,7 @@ class ConcurrencyConfig:
 
 
 @dataclass(frozen=True)
-class AHAConfig:
+class EviScaleConfig:
     model: str = "qwen/qwen3-vl-30b-a3b-instruct"
     skill_retrieval_top_k: int = 6
     max_admitted_skills: int = 3
@@ -153,3 +153,6 @@ class AHAConfig:
     def __post_init__(self) -> None:
         if self.max_audit_rounds not in {1, 2}:
             raise ValueError("max_audit_rounds must be 1 or 2")
+
+# Compatibility with previously distributed clients.
+AHAConfig = EviScaleConfig

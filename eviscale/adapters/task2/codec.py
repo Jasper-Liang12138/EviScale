@@ -49,7 +49,7 @@ def _media_assets(value: Any) -> tuple[MediaAsset, ...]:
     output = []
     for row in value or ():
         if not isinstance(row, Mapping):
-            raise ValueError("AHA5 media_assets must contain objects")
+            raise ValueError("EviScale5 media_assets must contain objects")
         output.append(
             MediaAsset(
                 asset_id=str(row.get("asset_id") or ""),

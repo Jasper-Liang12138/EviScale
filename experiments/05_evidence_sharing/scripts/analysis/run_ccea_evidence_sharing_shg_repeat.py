@@ -14,11 +14,11 @@ from typing import Any, Mapping, Sequence
 
 
 DEFAULT_SOURCE_RUN = Path(
-    "/work/home/PCB_AHA/artifacts/staging/"
-    "task2_aha_core_v6_eval100_shg_seed113_137_171"
+    "/work/home/EviScale/artifacts/staging/"
+    "task2_eviscale_core_v6_eval100_shg_seed113_137_171"
 )
 DEFAULT_OUTPUT = Path(
-    "/work/home/PCB_AHA/artifacts/analysis/"
+    "/work/home/EviScale/artifacts/analysis/"
     "ccea_evidence_sharing_shg_seed113_137_171_seed5_704cc11_v1"
 )
 SEED_RUNNER = Path(__file__).with_name(

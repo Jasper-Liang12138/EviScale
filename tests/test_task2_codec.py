@@ -73,7 +73,7 @@ class Task2CodecTests(unittest.TestCase):
 
             self.assertEqual(Task2DatasetCodec().load(path), load_manifest(path))
 
-    def test_dump_emits_only_aha5_problem_schema(self):
+    def test_dump_emits_only_eviscale5_problem_schema(self):
         with TemporaryDirectory() as directory:
             source = Path(directory) / "source.jsonl"
             source.write_text(
@@ -101,7 +101,7 @@ class Task2CodecTests(unittest.TestCase):
         self.assertNotIn("answer", payload)
         self.assertNotIn("image_path", payload)
 
-    def test_dumped_aha5_schema_round_trips(self):
+    def test_dumped_eviscale5_schema_round_trips(self):
         with TemporaryDirectory() as directory:
             source = Path(directory) / "source.jsonl"
             source.write_text(
@@ -120,7 +120,7 @@ class Task2CodecTests(unittest.TestCase):
                 encoding="utf-8",
             )
             original = load_manifest(source)[0]
-            destination = Path(directory) / "aha5.jsonl"
+            destination = Path(directory) / "eviscale5.jsonl"
             Task2DatasetCodec().dump([original], destination)
 
             restored = Task2DatasetCodec().load(destination)[0]

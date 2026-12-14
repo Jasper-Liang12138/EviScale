@@ -53,7 +53,7 @@ METHODS = ("direct_repeat", "prompt_diverse", "aha_sources")
 METHOD_LABELS = {
     "direct_repeat": "Repeated Direct",
     "prompt_diverse": "Prompt-Diverse",
-    "aha_sources": "AHA Sources",
+    "aha_sources": "EviScale Sources",
 }
 
 
@@ -182,7 +182,7 @@ def _execute_direct(
     }, results
 
 
-def _execute_aha(
+def _execute_eviscale(
     *,
     pipeline: Any,
     client: Any,
@@ -335,7 +335,7 @@ def run_method(
         raise ValueError(f"unknown method: {method}")
     root = _method_root(analysis, method)
     root.mkdir(parents=True, exist_ok=True)
-    core = _load_yaml(ROOT / "configs/formal/task2_aha_core_v6_eval100.yaml")
+    core = _load_yaml(ROOT / "configs/formal/task2_eviscale_core_v6_eval100.yaml")
     evaluation, problems_by_id = _load_problem_sets(analysis, core)
     source_rows = _source_map(Path(analysis["paths"]["source_trace"]))
     if [row.sample_id for row in evaluation] != list(source_rows):
@@ -376,7 +376,7 @@ def run_method(
                 existing = _successful_tasks(prior_rows)
                 try:
                     if method == "aha_sources":
-                        attempt, results = _execute_aha(
+                        attempt, results = _execute_eviscale(
                             pipeline=pipeline,
                             client=client,
                             problem=problem,

@@ -459,8 +459,8 @@ def test_reporter_joins_gold_only_after_runtime_selection():
 
 def test_real_shared_trace_reproduces_80_coverage_and_76_accuracy():
     trace = Path(
-        "/work/home/PCB_AHA/artifacts/staging/"
-        "task2_aha_core_v6_eval100_704cc11/trace.jsonl"
+        "/work/home/EviScale/artifacts/staging/"
+        "task2_eviscale_core_v6_eval100_704cc11/trace.jsonl"
     )
     if not trace.exists():
         return

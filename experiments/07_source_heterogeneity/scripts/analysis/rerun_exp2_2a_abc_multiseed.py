@@ -459,7 +459,7 @@ def build_report(analysis: Mapping[str, Any]) -> dict[str, Any]:
     labels = {
         "direct_repeat": "A: Repeated Direct",
         "prompt_diverse": "B: Prompt-Diverse Direct",
-        "aha_sources": "C: AHA Sources",
+        "aha_sources": "C: EviScale Sources",
     }
     lines = [
         "# 实验 2-2A：A/B/C 五 Seed 重复实验",
@@ -526,7 +526,7 @@ def run_multiseed(analysis: Mapping[str, Any]) -> dict[str, Any]:
     artifact_dir = Path(analysis["paths"]["artifact_dir"])
     root = artifact_dir / "fresh_abc_multiseed"
     root.mkdir(parents=True, exist_ok=True)
-    core = _load_yaml(ROOT / "configs/formal/task2_aha_core_v6_eval100.yaml")
+    core = _load_yaml(ROOT / "configs/formal/task2_eviscale_core_v6_eval100.yaml")
     evaluation, problems_by_id = _load_problem_sets(analysis, core)
     source_rows = _source_map(Path(analysis["paths"]["source_trace"]))
     if [row.sample_id for row in evaluation] != list(source_rows):

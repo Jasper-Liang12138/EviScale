@@ -2,7 +2,7 @@
 
 ## Configuration
 
-Runtime configurations retain `aha_version` and `ccea_version` as internal trace-compatibility fields. They are not public release names; all public code and documentation refer to the single EviScale delivery.
+Runtime configurations retain `eviscale_version` and `ccea_version` as internal trace-compatibility fields. They are not public release names; all public code and documentation refer to the single EviScale delivery.
 
 Sampling, input budgets, token budgets, concurrency, audit rounds, and failure policy are YAML-configurable. Resolved configuration is immutable after run creation.
 

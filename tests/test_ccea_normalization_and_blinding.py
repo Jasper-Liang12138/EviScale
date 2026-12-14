@@ -8,7 +8,7 @@ from eviscale.contracts import (
     OptionClause,
     SourceHypothesis,
 )
-from eviscale.pipeline import AHAPipeline
+from eviscale.pipeline import EviScalePipeline
 from eviscale.prompting import CCEAPromptMask, PromptComposer
 
 
@@ -145,7 +145,7 @@ def test_clause_verifier_audits_special_ruleout_clauses_independently():
 def test_grounded_all_invalid_requires_one_clause_verifier_call_without_same_round_audit():
     adapter, problem, hypotheses = _task2_case()
     client = ClauseClient("CONTRADICTED")
-    pipeline = AHAPipeline(
+    pipeline = EviScalePipeline(
         adapter=adapter,
         client=client,
         experience_store=EmptyStore(),

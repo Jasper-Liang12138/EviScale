@@ -23,7 +23,7 @@ METHODS = ("direct_repeat", "prompt_diverse", "aha_sources")
 METHOD_LABELS = {
     "direct_repeat": "Repeated Direct",
     "prompt_diverse": "Prompt-Diverse",
-    "aha_sources": "AHA Sources",
+    "aha_sources": "EviScale Sources",
 }
 METHOD_SLOTS = {
     "direct_repeat": ("D1", "D2", "D3"),
@@ -254,17 +254,17 @@ def bootstrap_analysis(
 
     comparisons = []
     for control in differences:
-        actual_aha = metrics_for_draw(data["aha_sources"], SEEDS, range(100))
+        actual_eviscale = metrics_for_draw(data["aha_sources"], SEEDS, range(100))
         actual_control = metrics_for_draw(data[control], SEEDS, range(100))
         for metric in METRICS:
             values = differences[control][metric]
             comparisons.append({
-                "comparison": f"AHA Sources vs {METHOD_LABELS[control]}",
+                "comparison": f"EviScale Sources vs {METHOD_LABELS[control]}",
                 "control": control,
                 "metric": metric,
-                "aha_mean": actual_aha[metric],
+                "eviscale_mean": actual_eviscale[metric],
                 "control_mean": actual_control[metric],
-                "difference": actual_aha[metric] - actual_control[metric],
+                "difference": actual_eviscale[metric] - actual_control[metric],
                 "ci95_low": percentile(values, 0.025),
                 "ci95_high": percentile(values, 0.975),
             })
@@ -280,16 +280,16 @@ def paired_permutation_p_values(
     generator = random.Random(random_seed)
     output: dict[str, dict[str, float]] = {}
     for control in ("direct_repeat", "prompt_diverse"):
-        actual_aha = metrics_for_draw(data["aha_sources"], SEEDS, range(100))
+        actual_eviscale = metrics_for_draw(data["aha_sources"], SEEDS, range(100))
         actual_control = metrics_for_draw(data[control], SEEDS, range(100))
         observed = {
-            metric: actual_aha[metric] - actual_control[metric]
+            metric: actual_eviscale[metric] - actual_control[metric]
             for metric in METRICS
         }
         exceedances = {metric: 0 for metric in METRICS}
         for _ in range(iterations):
             swap = [bool(generator.getrandbits(1)) for _ in range(100)]
-            permuted_aha = {
+            permuted_eviscale = {
                 seed: [
                     data[control][seed][index]
                     if swap[index] else data["aha_sources"][seed][index]
@@ -305,10 +305,10 @@ def paired_permutation_p_values(
                 ]
                 for seed in SEEDS
             }
-            aha_metrics = metrics_for_draw(permuted_aha, SEEDS, range(100))
+            eviscale_metrics = metrics_for_draw(permuted_eviscale, SEEDS, range(100))
             control_metrics = metrics_for_draw(permuted_control, SEEDS, range(100))
             for metric in METRICS:
-                difference = aha_metrics[metric] - control_metrics[metric]
+                difference = eviscale_metrics[metric] - control_metrics[metric]
                 exceedances[metric] += int(
                     abs(difference) >= abs(observed[metric]) - 1e-15
                 )
@@ -411,7 +411,7 @@ def build_report(
         "Two-way paired bootstrap resamples seeds and questions with replacement "
         "for 95% CIs. Paired randomization swaps method labels by question cluster "
         "for p-values (10,000 iterations each, seed=13). Holm correction is applied "
-        "across the two AHA-vs-control comparisons separately for each metric.",
+        "across the two EviScale-vs-control comparisons separately for each metric.",
         "",
         "| Metric | Comparison | Difference | 95% CI | Holm p |",
         "|---|---|---:|---:|---:|",
@@ -433,7 +433,7 @@ def build_report(
         "",
         "## Interpretation boundary",
         "",
-        "AHA Sources supports effective complementarity only when Coverage/UCR/ECG "
+        "EviScale Sources supports effective complementarity only when Coverage/UCR/ECG "
         "improve without a corresponding increase in mean slot accuracy, and paired "
         "uncertainty excludes zero. Diversity alone is not treated as effectiveness.",
     ])
@@ -496,12 +496,12 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     mcnemar_rows = []
     for control in ("direct_repeat", "prompt_diverse"):
         for seed in SEEDS:
-            aha = [bool(row["coverage"]) for row in data["aha_sources"][seed]]
+            eviscale = [bool(row["coverage"]) for row in data["aha_sources"][seed]]
             other = [bool(row["coverage"]) for row in data[control][seed]]
-            result = mcnemar_exact(aha, other)
+            result = mcnemar_exact(eviscale, other)
             mcnemar_rows.append({
                 "seed": seed,
-                "comparison": f"AHA Sources vs {METHOD_LABELS[control]}",
+                "comparison": f"EviScale Sources vs {METHOD_LABELS[control]}",
                 **result,
             })
     write_csv(output / "coverage_mcnemar_by_seed.csv", mcnemar_rows)

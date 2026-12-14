@@ -5,7 +5,7 @@ eviscale/              generic runtime and task adapters
   adapters/            task-specific semantics and admission
   stages/              source admission, isolated rollouts and arbitration
 skill_builders/        task-specific Skill Bank construction
-scripts/aha/           stable runtime CLIs (legacy path retained)
+scripts/runtime/           runtime command-line entry points
 scripts/data/          deterministic upstream data preparation
 scripts/release/       offline publication checks
 configs/examples/      portable, explicitly editable templates
@@ -21,6 +21,6 @@ docs/                  architecture, reproduction, availability and release guid
 ```
 
 Keep outputs, datasets, generated Banks, traces and caches outside the checkout.
-Internal AHA/CCEA identifiers are retained for trace and API compatibility.
+Internal EviScale/CCEA identifiers are retained for trace and API compatibility.
 Historical planning notes under docs/superpowers are development records;
 current public setup instructions are in docs/REPRODUCING.md.

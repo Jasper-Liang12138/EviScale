@@ -61,7 +61,7 @@ def test_percentile_interpolates() -> None:
 
 def test_paired_permutation_returns_bounded_values() -> None:
     slots = ("S1", "S2", "S3")
-    aha_rows = [
+    eviscale_rows = [
         _outcome(
             {
                 "S1": "A" if index % 2 == 0 else "B",
@@ -86,7 +86,7 @@ def test_paired_permutation_returns_bounded_values() -> None:
         for index in range(100)
     ]
     data = {
-        "aha_sources": {seed: aha_rows for seed in SEEDS},
+        "aha_sources": {seed: eviscale_rows for seed in SEEDS},
         "direct_repeat": {seed: control_rows for seed in SEEDS},
         "prompt_diverse": {seed: control_rows for seed in SEEDS},
     }

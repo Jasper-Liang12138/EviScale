@@ -14,9 +14,9 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from eviscale.adapters.registry import create_adapter
-from eviscale.config import AHAConfig, SAMPLING_PARAMETERS
+from eviscale.config import EviScaleConfig, SAMPLING_PARAMETERS
 from eviscale.contracts import AnswerValue, ExperienceRecord, SourceHypothesis
-from eviscale.pipeline import AHA_VERSION, CCEA_VERSION, AHAPipeline
+from eviscale.pipeline import EVISCALE_VERSION, CCEA_VERSION, EviScalePipeline
 from eviscale.reporting import summarize_results
 from eviscale.runtime import (
     JsonArtifactWriter,
@@ -83,7 +83,7 @@ def main(argv=None) -> int:
     parser.add_argument("--sample-id", action="append", default=[])
     parser.add_argument("--train-limit", type=int, default=170)
     parser.add_argument("--audit-rounds", type=int, choices=(1, 2), default=2)
-    parser.add_argument("--model", default=AHAConfig().model)
+    parser.add_argument("--model", default=EviScaleConfig().model)
     parser.add_argument(
         "--blind-ccea-ids",
         action=argparse.BooleanOptionalAction,
@@ -177,13 +177,13 @@ def main(argv=None) -> int:
 
     client = OpenRouterVLM(model=args.model, image_root=args.image_root)
     writer = JsonArtifactWriter(args.out_dir)
-    pipeline = AHAPipeline(
+    pipeline = EviScalePipeline(
         adapter=adapter,
         client=client,
         experience_store=MemoryExperienceStore(experiences),
         skill_store=SkillBankStore(args.skill_bank),
         artifact_writer=writer,
-        config=AHAConfig(
+        config=EviScaleConfig(
             model=args.model,
             max_audit_rounds=args.audit_rounds,
             blind_ccea_ids=args.blind_ccea_ids,
@@ -212,7 +212,7 @@ def main(argv=None) -> int:
 
     report = summarize_results(results, adapter=adapter)
     report.update({
-        "aha_version": AHA_VERSION,
+        "eviscale_version": EVISCALE_VERSION,
         "ccea_version": CCEA_VERSION,
         "audit_rounds": args.audit_rounds,
         "blind_ccea_ids": args.blind_ccea_ids,

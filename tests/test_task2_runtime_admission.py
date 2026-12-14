@@ -2,7 +2,7 @@ import unittest
 
 from eviscale.adapters.task2.admission import Task2AdmissionPolicy
 from eviscale.adapters.task2 import Task2Adapter
-from eviscale.config import AHAConfig
+from eviscale.config import EviScaleConfig
 from eviscale.contracts import (
     AnswerValue,
     AnswerMode,
@@ -57,7 +57,7 @@ class Task2RuntimeAdmissionTests(unittest.TestCase):
             metadata={"visual_signature": {"pin_count": "3"}},
         )
         policy = Task2AdmissionPolicy()
-        policy.bind_runtime(FakeClient(), AHAConfig())
+        policy.bind_runtime(FakeClient(), EviScaleConfig())
         result = policy.admit_skills(query, [{
             "skill_id": "decision",
             "question_intent": "component_family",
@@ -110,7 +110,7 @@ class Task2RuntimeAdmissionTests(unittest.TestCase):
                 }
 
         policy = Task2AdmissionPolicy()
-        policy.bind_runtime(RawClient(), AHAConfig())
+        policy.bind_runtime(RawClient(), EviScaleConfig())
         result = policy.admit_raw(current, [experience])
         self.assertEqual(result["admitted"], [])
         self.assertEqual(result["diagnostics"]["raw_mode"], "CURRENT_ONLY")

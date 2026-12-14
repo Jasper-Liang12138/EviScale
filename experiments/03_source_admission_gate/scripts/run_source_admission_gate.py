@@ -17,7 +17,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from eviscale.adapters.registry import create_adapter
-from eviscale.config import AHAConfig, SamplingConfig, SamplingParameters
+from eviscale.config import EviScaleConfig, SamplingConfig, SamplingParameters
 from eviscale.contracts import (
     AdmissionResult,
     AdmittedExperience,
@@ -25,7 +25,7 @@ from eviscale.contracts import (
     InferenceInput,
     SourceHypothesis,
 )
-from eviscale.pipeline import AHAPipeline
+from eviscale.pipeline import EviScalePipeline
 from eviscale.runtime import (
     MemoryExperienceStore,
     SkillBankStore,
@@ -220,7 +220,7 @@ def summarize_route_rows(
     }
 
 
-class RouteCandidatePipeline(AHAPipeline):
+class RouteCandidatePipeline(EviScalePipeline):
     def generate_route_candidate(
         self,
         *,
@@ -318,7 +318,7 @@ def _run_condition(
         experience_store=MemoryExperienceStore(experiences),
         skill_store=EmptyStore(),
         artifact_writer=NullWriter(),
-        config=AHAConfig(
+        config=EviScaleConfig(
             model=model,
             max_audit_rounds=1,
             skill_retrieval_top_k=retrieval_top_k,

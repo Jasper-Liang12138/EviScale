@@ -19,4 +19,4 @@ Relevant historical implementations:
 | v4.5 builder CLI | `scripts/build_task2_skill_bank_v45.py` |
 | v4.6 builder CLI | `scripts/build_task2_skill_bank_v46.py` |
 
-Recover v4.4 or v4.5 by extracting only its Builder implementation into a new `skill_builders/task2/` plugin. Never overwrite the AHA core with the legacy package.
+Recover v4.4 or v4.5 by extracting only its Builder implementation into a new `skill_builders/task2/` plugin. Never overwrite the EviScale core with the legacy package.

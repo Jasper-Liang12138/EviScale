@@ -18,7 +18,7 @@ if str(ROOT) not in sys.path:
 
 from eviscale.adapters.registry import create_adapter
 from eviscale.budgeting import estimate_text_tokens, evidence_fusion_output_tokens
-from eviscale.config import AHAConfig, SamplingConfig
+from eviscale.config import EviScaleConfig, SamplingConfig
 from eviscale.contracts import SourceHypothesis
 from eviscale.evidence_fusion import (
     EvidenceFusionResult,
@@ -27,7 +27,7 @@ from eviscale.evidence_fusion import (
     collect_evidence_proposals,
     evidence_fusion_schema,
 )
-from eviscale.pipeline import AHAPipeline
+from eviscale.pipeline import EviScalePipeline
 from eviscale.runtime import (
     JsonArtifactWriter,
     apply_representation_cache,
@@ -177,7 +177,7 @@ def summarize_condition_rows(
     }
 
 
-class DuplicationFusionPipeline(AHAPipeline):
+class DuplicationFusionPipeline(EviScalePipeline):
     def __init__(
         self,
         *,
@@ -346,7 +346,7 @@ def _run_condition(
         experience_store=EmptyStore(),
         skill_store=EmptyStore(),
         artifact_writer=JsonArtifactWriter(output_dir),
-        config=AHAConfig(
+        config=EviScaleConfig(
             model=model,
             max_audit_rounds=1,
             sampling=sampling,

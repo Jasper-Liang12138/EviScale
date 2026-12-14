@@ -9,7 +9,7 @@ from pathlib import Path
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY_ROOT = PACKAGE_ROOT.parents[1]
-CORE_RUNNER = REPOSITORY_ROOT / "scripts" / "aha" / "run_experiment.py"
+CORE_RUNNER = REPOSITORY_ROOT / "scripts" / "runtime" / "run_experiment.py"
 
 
 def main() -> int:

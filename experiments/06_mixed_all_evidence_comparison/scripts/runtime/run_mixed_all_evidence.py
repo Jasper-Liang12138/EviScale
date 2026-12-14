@@ -239,7 +239,7 @@ def _report(
     )
     report.update({
         "experiment_version": "mixed-all-evidence-v1",
-        "paired_against_aha_v6_strict": paired_reference_comparison(
+        "paired_against_eviscale_v6_strict": paired_reference_comparison(
             rows, source_rows
         ),
         "source_trace": str(source_trace),

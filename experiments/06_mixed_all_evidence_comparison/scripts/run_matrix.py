@@ -18,7 +18,7 @@ if str(Path(__file__).resolve().parent) not in sys.path:
 from validate_matrix import DEFAULT_MATRIX, MatrixJob, load_and_validate
 
 
-JOB_RUNNER = EXPERIMENT_ROOT / "scripts" / "aha" / "run_mixed_all_evidence.py"
+JOB_RUNNER = EXPERIMENT_ROOT / "scripts" / "runtime" / "run_mixed_all_evidence.py"
 
 
 def _validate_job_config(path: Path, job: MatrixJob) -> None:

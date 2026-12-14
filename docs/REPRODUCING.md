@@ -47,10 +47,10 @@ image alone. The split is question-disjoint; do not describe it as image-disjoin
 Follow [data/FROZEN_INPUTS.md](../data/FROZEN_INPUTS.md) to verify and unpack
 the original Skill Bank, representation cache and Raw-memory index from the
 checksummed release attachment. A new Kimi induction is not required to use
-these original 43 cards. The attachment is prepared locally pending publication.
+these original 43 cards. Download the attachment from the [paper release](https://github.com/Jasper-Liang12138/EviScale/releases/tag/aaai2027-v1.0.0).
 
 To study a newly induced Bank, copy `configs/examples/skill_bank.yaml`, edit
-its paths and run `scripts/aha/build_skill_bank.py --builder task2.simple_kimi_v1
+its paths and run `scripts/runtime/build_skill_bank.py --builder task2.simple_kimi_v1
 --config <local-config>`. Label it as a new Bank; do not silently replace the
 frozen paper artifact. Evaluation labels must not enter construction or inference.
 
@@ -60,18 +60,18 @@ frozen paper artifact. Evaluation labels must not enter construction or inferenc
 cp configs/examples/task2_smoke5.yaml configs/local/smoke5.yaml
 cp configs/examples/task2_eval100.yaml configs/local/eval100.yaml
 # Edit all paths, model identifier, and unique run IDs in these files.
-python scripts/aha/check_environment.py --config configs/local/smoke5.yaml
-python scripts/aha/run_experiment.py --config configs/local/smoke5.yaml
+python scripts/runtime/check_environment.py --config configs/local/smoke5.yaml
+python scripts/runtime/run_experiment.py --config configs/local/smoke5.yaml
 ```
 
 Inspect status, failures, resolved config and trace before proceeding. Use a
 clean tagged release commit for formal runs; local configs are ignored by Git.
 
 ```bash
-python scripts/aha/run_experiment.py --config configs/local/eval100.yaml
+python scripts/runtime/run_experiment.py --config configs/local/eval100.yaml
 # Only when resuming the same immutable configuration:
-python scripts/aha/run_experiment.py --config configs/local/eval100.yaml --resume
-python scripts/aha/validate_run.py --help
+python scripts/runtime/run_experiment.py --config configs/local/eval100.yaml --resume
+python scripts/runtime/validate_run.py --help
 ```
 
 Keep output directories external and unique. A COMPLETE_WITH_SKIPS result is

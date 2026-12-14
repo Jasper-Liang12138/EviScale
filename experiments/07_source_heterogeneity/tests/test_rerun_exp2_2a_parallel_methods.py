@@ -23,7 +23,7 @@ def test_all_candidates_within_a_method_share_the_run_seed() -> None:
         assert {spec.seed for spec in diverse.values()} == {seed}
 
 
-def test_aha_sources_share_seed_and_change_between_runs() -> None:
+def test_eviscale_sources_share_seed_and_change_between_runs() -> None:
     runs = build_seed_runs({
         "abc_multiseed": {"seed_pool": [13, 37, 71, 101, 131]}
     })

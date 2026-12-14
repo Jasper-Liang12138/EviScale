@@ -18,7 +18,7 @@ import skill_builders.task2.simple_kimi_v1  # noqa: F401
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="Build a PCB-AHA Skill Bank through a registered task plugin.")
+    parser = argparse.ArgumentParser(description="Build a EviScale Skill Bank through a registered task plugin.")
     parser.add_argument("--builder", required=True)
     parser.add_argument("--config", type=Path, required=True)
     args = parser.parse_args(argv)

@@ -62,7 +62,7 @@ from eviscale_core_experiments import (  # noqa: E402
 
 
 DEFAULT_OUTPUT = Path(
-    "/work/home/PCB_AHA/artifacts/analysis/"
+    "/work/home/EviScale/artifacts/analysis/"
     "eviscale_core_e02_e03_e06_e07_v1/e02_quantity_control"
 )
 DEFAULT_ENV = Path("/work/home/pcbcite_vlm/secrets/openrouter.env")

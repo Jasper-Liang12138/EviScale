@@ -1,5 +1,8 @@
-"""AHA: Experience Admission, Hypothesis Generation, and Evidence Adjudication."""
+"""Evidence-source test-time scaling for multimodal PCB reasoning."""
 
-from .config import AHAConfig, TokenBudgets
+from .config import EviScaleConfig, TokenBudgets
 
-__all__ = ["AHAConfig", "TokenBudgets"]
+__all__ = ["EviScaleConfig", "TokenBudgets"]
+
+# Compatibility with previously distributed clients.
+AHAConfig = EviScaleConfig

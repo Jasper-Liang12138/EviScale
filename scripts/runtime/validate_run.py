@@ -13,7 +13,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from eviscale.pipeline import AHA_VERSION, CCEA_VERSION
+from eviscale.pipeline import EVISCALE_VERSION, CCEA_VERSION
 from eviscale.run_state import canonical_success_rows, is_success_row, read_jsonl
 
 
@@ -31,14 +31,14 @@ REQUIRED_FILES = {
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(
-        description="Validate and optionally promote an AHA Core v6 run."
+        description="Validate and optionally promote an EviScale Core v6 run."
     )
     parser.add_argument("--run-dir", type=Path, required=True)
     parser.add_argument("--promote", action="store_true")
     parser.add_argument(
         "--formal-root",
         type=Path,
-        default=Path("/work/home/PCB_AHA/artifacts/formal"),
+        default=Path("/work/home/EviScale/artifacts/formal"),
     )
     args = parser.parse_args(argv)
 
@@ -68,7 +68,7 @@ def main(argv=None) -> int:
 
     failures = []
     if not isinstance(config, dict) or (
-        config.get("aha_version") != AHA_VERSION
+        config.get("eviscale_version", config.get("aha_version")) != EVISCALE_VERSION
         or config.get("ccea_version") != CCEA_VERSION
     ):
         failures.append("incompatible_config_version")

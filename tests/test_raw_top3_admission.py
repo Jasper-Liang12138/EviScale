@@ -1,13 +1,13 @@
 import json
 
 from eviscale.adapters.task2.admission import Task2AdmissionPolicy
-from eviscale.config import AHAConfig
+from eviscale.config import EviScaleConfig
 from eviscale.contracts import (
     AdmittedExperience, AdmissionResult, AnswerMode, AnswerOption, AnswerValue,
     ExperienceRecord, InferenceInput, MediaAsset, Modality, TaskCapabilities,
     TransferCriterion,
 )
-from eviscale.pipeline import AHAPipeline
+from eviscale.pipeline import EviScalePipeline
 from eviscale.stages.experience_admission import run_experience_admission
 
 
@@ -74,7 +74,7 @@ def policy_with_ranked(rows, audits):
         row.experience.problem.sample_id: audit_row
         for row, audit_row in zip(rows, audits)
     })
-    policy.bind_runtime(client, AHAConfig())
+    policy.bind_runtime(client, EviScaleConfig())
     return policy, client
 
 
@@ -204,7 +204,7 @@ class CandidateClient:
 
 def test_current_only_raw_shg_receives_no_historical_media_or_payload():
     client = CandidateClient()
-    pipeline = AHAPipeline(
+    pipeline = EviScalePipeline(
         adapter=__import__("eviscale.adapters.task2", fromlist=["Task2Adapter"]).Task2Adapter(),
         client=client,
         experience_store=EmptyStore(), skill_store=EmptyStore(), artifact_writer=Writer(),

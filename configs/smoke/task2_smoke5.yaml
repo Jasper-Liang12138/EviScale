@@ -1,17 +1,17 @@
-aha_version: v6.0
+eviscale_version: v6.0
 ccea_version: v5.0-source-grounded-clause-v1
 task_adapter: pcb_bench.task2
 representation_schema_version: task2.visual_signature.v42
 skill_builder: task2.simple_kimi_v1
 artifact_tier: smoke
-artifact_root: /work/home/PCB_AHA/artifacts
+artifact_root: /work/home/EviScale/artifacts
 run_id: task2_smoke5
 model: qwen/qwen3-vl-30b-a3b-instruct
 paths:
-  manifest: /work/home/PCB_AHA/data/manifests/task2_seed13_170_50_50.jsonl
-  skill_bank: /work/home/PCB_AHA/artifacts/development/task2_simple_kimi_v1/skill_bank.json
-  signature_cache: /work/home/PCB_AHA/cache/signatures/task2_seed13.jsonl
-  image_root: /work/home/PCB_AHA/data/Task2-Image-Text-QA_and_CQ_evaluation
+  manifest: /work/home/EviScale/data/manifests/task2_seed13_170_50_50.jsonl
+  skill_bank: /work/home/EviScale/artifacts/development/task2_simple_kimi_v1/skill_bank.json
+  signature_cache: /work/home/EviScale/cache/signatures/task2_seed13.jsonl
+  image_root: /work/home/EviScale/data/Task2-Image-Text-QA_and_CQ_evaluation
 run:
   train_limit: 170
   eval_limit: 5

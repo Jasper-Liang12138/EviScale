@@ -10,11 +10,11 @@ records. These inputs do not include upstream question text or image files.
 They are packaged as `eviscale-aaai2027-frozen-inputs.tar.gz`, a release
 attachment. The source Git tree contains checksums and verification code;
 generated Banks/caches stay outside Git as required by AGENTS.md.
-The archive has been prepared locally; it is not yet published remotely.
+Download the archive from the [paper release](https://github.com/Jasper-Liang12138/EviScale/releases/tag/aaai2027-v1.0.0).
 
 ## Obtain and verify
 
-When the release is published, download its frozen-input attachment, then:
+After downloading the frozen-input attachment, run:
 
 ```bash
 python scripts/data/frozen_inputs.py \

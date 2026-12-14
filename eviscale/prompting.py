@@ -226,7 +226,7 @@ def compact_retry(prompt: str) -> str:
 
 
 class PromptComposer:
-    """Combines immutable AHA fairness rules with adapter-owned task context."""
+    """Combines immutable EviScale fairness rules with adapter-owned task context."""
 
     def __init__(self, adapter: Any) -> None:
         self.adapter = adapter

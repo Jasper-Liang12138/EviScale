@@ -5,8 +5,8 @@ import pytest
 
 from eviscale.contracts import AnswerValue, SourceHypothesis
 from eviscale.adapters.reference_text_qa import ReferenceTextQAAdapter
-from eviscale.config import AHAConfig
-from eviscale.pipeline import AHAPipeline
+from eviscale.config import EviScaleConfig
+from eviscale.pipeline import EviScalePipeline
 from eviscale.evidence_fusion import (
     apply_evidence_fusion,
     collect_evidence_proposals,
@@ -239,7 +239,7 @@ def test_fusion_prompt_rejects_related_but_non_equivalent_evidence():
 
 
 def _pipeline(client):
-    return AHAPipeline(
+    return EviScalePipeline(
         adapter=ReferenceTextQAAdapter(),
         client=client,
         experience_store=EmptyStore(),
@@ -288,7 +288,7 @@ def test_fusion_vlm_failure_returns_identity_without_stopping_sample():
 
 
 def test_v6_defaults_to_blinded_ccea_ids():
-    assert AHAConfig().blind_ccea_ids is True
+    assert EviScaleConfig().blind_ccea_ids is True
 
 
 def test_prompt_mask_can_preserve_canonical_ids_and_option_order():

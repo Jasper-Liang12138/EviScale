@@ -2,7 +2,7 @@ import unittest
 
 from eviscale.adapters.reference_text_qa import ReferenceTextQAAdapter
 from eviscale.contracts import AnswerValue, AtomicEvidence
-from eviscale.pipeline import AHAPipeline
+from eviscale.pipeline import EviScalePipeline
 from eviscale.prompting import CCEAPromptMask, PromptComposer
 from eviscale.contracts import ClauseLogic, OptionClause
 
@@ -107,7 +107,7 @@ class PipelineTests(unittest.TestCase):
         answer_id = AnswerValue.for_qa("Blue").answer_id
         client = FakeClient(answer_id)
         writer = Writer()
-        pipeline = AHAPipeline(
+        pipeline = EviScalePipeline(
             adapter=adapter,
             client=client,
             experience_store=EmptyStore(),
@@ -117,7 +117,7 @@ class PipelineTests(unittest.TestCase):
 
         report = pipeline.run([problem])
 
-        self.assertEqual(report["aha_version"], "v6.0")
+        self.assertEqual(report["eviscale_version"], "v6.0")
         self.assertEqual(
             report["ccea_version"], "v5.0-source-grounded-clause-v1"
         )

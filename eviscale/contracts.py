@@ -587,7 +587,7 @@ class CCEADecision:
 
 
 @dataclass
-class AHAResult:
+class EviScaleResult:
     sample_id: str
     gold_answer: Optional[AnswerValue]
     hypotheses: Dict[str, SourceHypothesis]
@@ -597,11 +597,11 @@ class AHAResult:
     raw_calls: Dict[str, Any] = field(default_factory=dict)
 
     @classmethod
-    def from_dict(cls, payload: Dict[str, Any]) -> "AHAResult":
+    def from_dict(cls, payload: Dict[str, Any]) -> "EviScaleResult":
         hypotheses = payload.get("hypotheses")
         decision = payload.get("decision")
         if not isinstance(hypotheses, dict) or not isinstance(decision, dict):
-            raise ValueError("trace row is not a successful AHAResult")
+            raise ValueError("trace row is not a successful EviScaleResult")
         gold = payload.get("gold_answer")
         return cls(
             sample_id=str(payload.get("sample_id") or ""),
@@ -671,3 +671,6 @@ class SkillBankArtifact:
 
     def to_payload(self) -> Dict[str, Any]:
         return asdict(self)
+
+# Compatibility with previously distributed clients.
+AHAResult = EviScaleResult

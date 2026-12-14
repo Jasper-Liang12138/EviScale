@@ -6,7 +6,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('environment_check', ROOT / 'scripts/aha/check_environment.py')
+spec = importlib.util.spec_from_file_location('environment_check', ROOT / 'scripts/runtime/check_environment.py')
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 

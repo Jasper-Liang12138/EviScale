@@ -28,7 +28,7 @@ if str(SCRIPT_DIR) not in sys.path:
 
 from eviscale.adapters.registry import create_adapter  # noqa: E402
 from eviscale.budgeting import estimate_text_tokens  # noqa: E402
-from eviscale.config import AHAConfig  # noqa: E402
+from eviscale.config import EviScaleConfig  # noqa: E402
 from eviscale.contracts import AtomicEvidence  # noqa: E402
 from eviscale.prompting import (  # noqa: E402
     CCEAPromptMask,
@@ -154,7 +154,7 @@ def _verify_evidence_subset(
     evidence_sources: Sequence[str],
     client: OpenRouterVLM,
     prompts: PromptComposer,
-    config: AHAConfig,
+    config: EviScaleConfig,
 ) -> Dict[str, Any]:
     sample_id = str(row.get("sample_id") or "")
     evidence, diagnostics = _evidence_rows(row, evidence_sources)
@@ -362,7 +362,7 @@ def run(args: argparse.Namespace) -> Dict[str, Any]:
     manifest = source_subsets()
     adapter = create_adapter("pcb_bench.task2")
     problems = _problem_map(adapter, args.manifest)
-    config = AHAConfig(model=args.model, blind_ccea_ids=True)
+    config = EviScaleConfig(model=args.model, blind_ccea_ids=True)
     prompts = PromptComposer(adapter)
     client = OpenRouterVLM(
         model=args.model,

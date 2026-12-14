@@ -1,7 +1,7 @@
 import json
 
 from eviscale.contracts import (
-    AHAResult,
+    EviScaleResult,
     AnswerValue,
     CCEADecision,
     DecisionStatus,
@@ -29,7 +29,7 @@ def result_payload(sample_id="s1", final_answer="A"):
         confidence=EvidenceConfidence.HIGH,
         ccea_eligible=True,
     )
-    result = AHAResult(
+    result = EviScaleResult(
         sample_id=sample_id,
         gold_answer=answer,
         hypotheses={

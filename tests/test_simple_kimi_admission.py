@@ -4,7 +4,7 @@ import pytest
 
 from eviscale.adapters.task2.admission import Task2AdmissionPolicy
 from eviscale.adapters.task2.contracts import SkillAdmissionAudit
-from eviscale.config import AHAConfig
+from eviscale.config import EviScaleConfig
 from eviscale.contracts import (
     AdmissionMode, AnswerMode, AnswerOption, FailureBoundaryStatus,
     GateDecision, InferenceInput, Modality, TaskCapabilities,
@@ -145,7 +145,7 @@ class FakeClient:
 
 def test_runtime_admission_reports_gate_and_counts():
     policy = Task2AdmissionPolicy()
-    policy.bind_runtime(FakeClient(), AHAConfig())
+    policy.bind_runtime(FakeClient(), EviScaleConfig())
     result = policy.admit_skills(query(), [card("s")])
     assert result["diagnostics"]["retrieved_count"] == 1
     assert result["diagnostics"]["admitted_count"] == 1

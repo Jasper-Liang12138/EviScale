@@ -39,7 +39,7 @@ def execute_two_pass(
     if failure_policy not in {"skip", "fail"}:
         raise ValueError("failure_policy must be skip or fail")
     if max_attempts != 2:
-        raise ValueError("AHA Core v6.0 requires exactly two sample attempts")
+        raise ValueError("EviScale Core v6.0 requires exactly two sample attempts")
 
     successful = set(existing_success_ids or ())
     attempt_counts = dict(existing_attempt_counts or {})

@@ -1,6 +1,6 @@
 from eviscale.adapters.task2.adapter import Task2Adapter
 from eviscale.contracts import (
-    AHAResult, AnswerOption, AnswerValue, CCEADecision, DecisionStatus,
+    EviScaleResult, AnswerOption, AnswerValue, CCEADecision, DecisionStatus,
     SourceHypothesis,
 )
 
@@ -15,7 +15,7 @@ def result(sample_id, gold="A", skill="A", admitted=1, gate=None, intent="packag
         "raw": SourceHypothesis("raw", answer("B")),
         "skill": SourceHypothesis("skill", answer(skill)) if skill else SourceHypothesis("skill", None, abstain=True),
     }
-    return AHAResult(
+    return EviScaleResult(
         sample_id=sample_id,
         gold_answer=answer(gold),
         hypotheses=hypotheses,

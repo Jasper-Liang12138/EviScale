@@ -52,17 +52,17 @@ from ccea_evidence_sharing import (
 
 
 DEFAULT_TRACE = Path(
-    "/work/home/PCB_AHA/artifacts/staging/"
-    "task2_aha_core_v6_eval100_704cc11/trace.jsonl"
+    "/work/home/EviScale/artifacts/staging/"
+    "task2_eviscale_core_v6_eval100_704cc11/trace.jsonl"
 )
 DEFAULT_MANIFEST = Path(
-    "/work/home/PCB_AHA/data/manifests/task2_seed13_170_50_50.jsonl"
+    "/work/home/EviScale/data/manifests/task2_seed13_170_50_50.jsonl"
 )
 DEFAULT_IMAGE_ROOT = Path(
-    "/work/home/PCB_AHA/data/Task2-Image-Text-QA_and_CQ_evaluation"
+    "/work/home/EviScale/data/Task2-Image-Text-QA_and_CQ_evaluation"
 )
 DEFAULT_OUTPUT = Path(
-    "/work/home/PCB_AHA/artifacts/analysis/"
+    "/work/home/EviScale/artifacts/analysis/"
     "ccea_evidence_sharing_704cc11"
 )
 DEFAULT_ENV = Path("/work/home/pcbcite_vlm/secrets/openrouter.env")
