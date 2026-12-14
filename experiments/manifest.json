@@ -94,7 +94,7 @@
     },
     {
       "id": "source_admission_gate",
-      "claim": "Raw transfer and Skill applicability gates improve their corresponding route-level candidate quality by filtering inapplicable retrieved material.",
+      "claim": "Compare admission-gate conditions with explicit route activity and scoring denominators; historical route-level improvements require denominator verification.",
       "status": "ablation",
       "include_in_supplement": true,
       "code_dir": "experiments/03_source_admission_gate",
@@ -237,12 +237,12 @@
         "experiments/06_mixed_all_evidence_comparison/configs/matrix.yaml",
         "experiments/06_mixed_all_evidence_comparison/configs/development/task2_mixed_all_evidence_eval100.example.yaml"
       ],
-    "commands": [
-      "experiments/06_mixed_all_evidence_comparison/scripts/validate_matrix.py",
-      "experiments/06_mixed_all_evidence_comparison/scripts/run_matrix.py",
-      "experiments/06_mixed_all_evidence_comparison/scripts/aha/run_mixed_all_evidence.py"
-    ],
-    "command": "PYTHONPATH=. python experiments/06_mixed_all_evidence_comparison/scripts/run_matrix.py --config-dir <20-job-config-directory>",
+      "commands": [
+        "experiments/06_mixed_all_evidence_comparison/scripts/validate_matrix.py",
+        "experiments/06_mixed_all_evidence_comparison/scripts/run_matrix.py",
+        "experiments/06_mixed_all_evidence_comparison/scripts/aha/run_mixed_all_evidence.py"
+      ],
+      "command": "PYTHONPATH=. python experiments/06_mixed_all_evidence_comparison/scripts/run_matrix.py --config-dir <20-job-config-directory>",
       "input_manifest": "External locked Task2 manifest, images, signature cache, and the matching EviScale source trace plus source contract for each model and seed.",
       "model": "Four OpenRouter-compatible VLMs and five matched seeds declared in experiments/06_mixed_all_evidence_comparison/configs/matrix.yaml.",
       "expected_output": [

@@ -1,0 +1,10 @@
+# Settings for the registered current builder; generated output is external.
+manifest: /absolute/path/to/eviscale-data/task2_formal_270.jsonl
+image_root: /absolute/path/to/PCB-Bench/Task2-Image-Text-QA_and_CQ_evaluation
+out: /absolute/path/to/eviscale-inputs/skill_bank.json
+provisional_out: /absolute/path/to/eviscale-inputs/skill_bank.provisional.json
+trace_out: /absolute/path/to/eviscale-inputs/build_trace.jsonl
+coverage_out: /absolute/path/to/eviscale-inputs/coverage.json
+duplicate_report_out: /absolute/path/to/eviscale-inputs/duplicates.json
+model: moonshotai/kimi-k2.5
+train_limit: 170

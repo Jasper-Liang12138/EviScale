@@ -1,19 +1,26 @@
-# Repository Layout / 仓库目录说明
+# Repository layout
 
-~~~text
-eviscale/
-  adapters/             task-specific semantics and admission
-  stages/               EA, SHG, and CCEA formal logic
-  budgeting.py          input/output budget helpers
-  grounded_evidence.py  Source-Grounded Evidence validation
-  evidence_fusion.py    strict-equivalence fusion
-  evaluation_runner.py  two-pass sample execution
-  run_state.py          canonical and legacy trace reading
-skill_builders/         task-specific Bank builders
-  scripts/aha/            stable experiment CLIs
-  configs/                smoke and formal configurations
-tests/                  unit, architecture, and characterization tests
-docs/                   architecture and operations documentation
-~~~
+```text
+eviscale/              generic runtime and task adapters
+  adapters/            task-specific semantics and admission
+  stages/              source admission, isolated rollouts and arbitration
+skill_builders/        task-specific Skill Bank construction
+scripts/aha/           stable runtime CLIs (legacy path retained)
+scripts/data/          deterministic upstream data preparation
+scripts/release/       offline publication checks
+configs/examples/      portable, explicitly editable templates
+configs/local/         ignored user configurations
+configs/formal/        historical formal settings (lab paths retained)
+configs/smoke/         historical smoke settings
+experiments/           eight paper controls and claim-to-material manifest
+data/                  selection IDs, provenance and checksums; no source images
+paper/                 author-supplied additional appendix and provenance
+tests/                 unit, architecture and characterization checks
+docs/                  architecture, reproduction, availability and release guide
+.github/workflows/     offline CI; no API credentials required
+```
 
-Exploratory code belongs in an experiment worktree. Generated artifacts go only to /work/home/PCB_AHA/artifacts/<tier>/<run_id>/; caches go to /work/home/PCB_AHA/cache/; datasets remain read-only.
+Keep outputs, datasets, generated Banks, traces and caches outside the checkout.
+Internal AHA/CCEA identifiers are retained for trace and API compatibility.
+Historical planning notes under docs/superpowers are development records;
+current public setup instructions are in docs/REPRODUCING.md.

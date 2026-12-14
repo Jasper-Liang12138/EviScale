@@ -1,0 +1,933 @@
+% Public companion appendix. Standalone article layout, distinct from CRC.
+\documentclass[letterpaper,twocolumn]{article}
+\usepackage[margin=0.65in]{geometry}
+\usepackage{times}
+\usepackage[hyphens]{url}
+\usepackage{graphicx}
+\urlstyle{rm}
+\def\UrlFont{\rm}
+\usepackage{natbib}
+\usepackage{caption}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{array}
+\graphicspath{{Figures/}}
+\frenchspacing
+\raggedbottom
+
+
+\setcounter{secnumdepth}{0}
+
+\newcommand{\NA}{N/A}
+\newcommand{\pp}{\,\ensuremath{\mathrm{pp}}}
+\newcommand{\meanstd}[2]{\mbox{#1\textpm#2}}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+
+% Supplement identifiers are semantic labels only; all caption typography and
+% float placement remain under aaai2027.sty.
+\newcommand{\stablecaption}[2]{%
+  \begingroup\renewcommand{\thetable}{#1}\caption{#2}\endgroup}
+\newcommand{\stablecaptionof}[2]{%
+  \begingroup\renewcommand{\thetable}{#1}\captionof{table}{#2}\endgroup}
+\newcommand{\sfigurecaption}[2]{%
+  \begingroup\renewcommand{\thefigure}{#1}\caption{#2}\endgroup}
+\newenvironment{inlinetable}
+  {\par\noindent\begin{minipage}{\linewidth}\centering}
+  {\end{minipage}\par}
+
+\title{EviScale: Evidence-Source Test-Time Scaling for Multimodal Printed Circuit Board Reasoning\\Additional Appendix}
+\author{Jinbin Liang$^{1,2,*}$, Ying Wang$^{1,*}$, Keke Li$^1$,\\
+Xinshuo Zhang$^1$, Menglin Yang$^{1,\dagger}$\\
+\small $^1$The Hong Kong University of Science and Technology (Guangzhou)\\
+\small $^2$South China University of Technology\\
+\small $^*$Equal contribution. $^\dagger$Corresponding author.}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Appendix}
+
+The appendix follows the main-paper experiment order. Unless stated otherwise,
+percentages are per-question point estimates and ``pp'' denotes percentage
+points. Main results use seeds 213, 313, 413, 613, and 713. Table identifiers
+retain historical main-paper correspondence rather than encounter order.
+
+For question $i$, let $y_i$ be the gold answer, $\mathcal C_i$ the deduplicated
+non-empty answer set, and $\hat y_i$ the final output. Abstentions are scored
+as incorrect. The identity below requires candidate-closed outputs and the
+same scored items for all metrics. We use
+\[
+\begin{aligned}
+\mathrm{Coverage} &= N^{-1}\sum_i\mathbf 1[y_i\in\mathcal C_i],\\
+\mathrm{Accuracy} &= N^{-1}\sum_i\mathbf 1[\hat y_i=y_i].
+\end{aligned}
+\]
+\[
+\begin{aligned}
+\mathrm{SelRegret} &= N^{-1}\sum_i\mathbf 1[y_i\in\mathcal C_i\land\hat y_i\ne y_i],\\
+\mathrm{Accuracy} &= \mathrm{Coverage}-\mathrm{SelRegret}.
+\end{aligned}
+\]
+
+\section{Appendix A: Evaluation Protocol}
+
+We split the 270-question PCB-Bench CQ pool into 170 source cases and
+100 evaluation image--text questions with disjoint question IDs. Question
+identity includes the image content, normalized question stem, and answer
+choices, ignoring choice order. The same image can support different text
+questions; this protocol does not claim image-level independence. The main
+paper reports no exact full-question duplicates among the 100 evaluation
+items. Evaluation labels are excluded from source construction and inference.
+The source cases form the Raw bank and Kimi-K2.5 constructs 43 Skill Cards.
+We use four frozen
+vision-language models, and Direct (D), Raw (R), and Skill (S) sources. Direct
+is always available; Raw and Skill require item-level admission. Main and
+matched-evidence comparisons use all four models, whereas mechanism controls
+use Qwen3-VL-30B-A3B-Instruct. Appendix L documents the exact prompt contracts, decoding settings, and
+execution budgets used in the final comparison.
+
+\section{Appendix B: Main Results over Five Runs}
+
+Table S1 preserves historical per-run summaries for the main-paper matrix.
+EviScale-Oracle is a non-deployable analytical upper bound. Original EviScale
+reports score 450 of 500 requests for Qwen3-VL-8B and 477 of 500 for Gemini,
+with 337 and 377 correct. Fixed-request accuracy is 67.4\% and 75.4\%,
+respectively. The public reference inventory separates requested and scored
+denominators. Historical percentages do not imply 100 successful requests.
+
+\noindent
+\begin{minipage}{\linewidth}
+\centering
+\stablecaptionof{S1}{Per-run final accuracy (\%) for Qwen3-VL-30B-A3B.}
+\label{tab:s1}
+\textbf{(a) Qwen3-VL-30B-A3B}\par
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Method & 213 & 313 & 413 & 613 & 713\\
+\midrule
+Direct & 71.0 & 73.0 & 73.0 & 71.0 & 73.0\\
+GoT & 47.0 & 54.0 & 52.0 & 49.0 & 47.0\\
+Self-Refine & 52.0 & 58.0 & 58.0 & 61.0 & 60.0\\
+Self-Cons. & 70.0 & 69.0 & 72.0 & 70.0 & 67.0\\
+RankedVote & 73.0 & 75.0 & 70.0 & 72.0 & 71.0\\
+Debate/Vote & 72.0 & 67.0 & 71.0 & 70.0 & 70.0\\
+MAD & 73.0 & 71.0 & 68.0 & 68.0 & 65.0\\
+EviScale & 77.0 & 79.0 & 74.0 & 74.0 & 77.0\\
+Oracle & 78.0 & 81.0 & 76.0 & 79.0 & 80.0\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+\noindent
+\begin{minipage}{\linewidth}
+\centering
+\stablecaptionof{S1}{Per-run final accuracy (\%), continued: Qwen3-VL-8B.}
+\textbf{(b) Qwen3-VL-8B}\par
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Method & 213 & 313 & 413 & 613 & 713\\
+\midrule
+Direct & 71.0 & 72.0 & 72.0 & 73.0 & 72.0\\
+GoT & 52.0 & 52.0 & 49.0 & 54.0 & 52.0\\
+Self-Refine & 64.0 & 62.0 & 64.0 & 62.0 & 64.0\\
+Self-Cons. & 58.0 & 58.0 & 58.0 & 59.0 & 59.0\\
+RankedVote & 70.0 & 69.0 & 69.0 & 71.0 & 71.0\\
+Debate/Vote & 68.0 & 67.0 & 69.0 & 66.0 & 68.0\\
+MAD & 54.0 & 60.0 & 58.0 & 58.0 & 57.0\\
+EviScale & 76.0 & 70.0 & 78.0 & 76.0 & 76.0\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+\noindent
+\begin{minipage}{\linewidth}
+\centering
+\stablecaptionof{S1}{Per-run final accuracy (\%), continued: GPT-5-nano.}
+\textbf{(c) GPT-5-nano}\par
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Method & 213 & 313 & 413 & 613 & 713\\
+\midrule
+Direct & 60.0 & 65.0 & 62.0 & 64.0 & 60.0\\
+GoT & 70.0 & 73.0 & 69.0 & 74.0 & 76.0\\
+Self-Refine & 76.0 & 81.0 & 73.0 & 77.0 & 69.0\\
+Self-Cons. & 71.0 & 71.0 & 70.0 & 70.0 & 69.0\\
+RankedVote & 64.0 & 63.0 & 61.0 & 60.0 & 66.0\\
+Debate/Vote & 65.0 & 67.0 & 72.0 & 72.0 & 69.0\\
+MAD & 70.0 & 63.0 & 61.0 & 70.0 & 67.0\\
+EviScale & 78.0 & 74.0 & 73.0 & 71.0 & 77.0\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+\noindent
+\begin{minipage}{\linewidth}
+\centering
+\stablecaptionof{S1}{Per-run final accuracy (\%), continued:
+Gemini-2.5-Flash-Lite. GoT denotes Graph of Thoughts; MAD denotes Multi-Agent Debate.}
+\textbf{(d) Gemini-2.5-Flash-Lite}\par
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Method & 213 & 313 & 413 & 613 & 713\\
+\midrule
+Direct & 76.0 & 77.0 & 74.0 & 79.0 & 75.0\\
+GoT & 58.0 & 58.0 & 58.0 & 58.0 & 58.0\\
+Self-Refine & 75.0 & 73.0 & 76.0 & 77.0 & 76.0\\
+Self-Cons. & 81.0 & 74.0 & 75.0 & 75.0 & 79.0\\
+RankedVote & 72.0 & 72.0 & 70.0 & 71.0 & 71.0\\
+Debate/Vote & 77.0 & 74.0 & 76.0 & 75.0 & 76.0\\
+MAD & 80.0 & 72.0 & 75.0 & 79.0 & 78.0\\
+EviScale & 78.0 & 79.0 & 82.0 & 79.0 & 78.0\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+\section{Appendix C: Factorized Evidence-Source Scaling}
+
+Let $\mathcal S_C\subseteq\{D,R,S\}$ be the candidate-source mask and
+$\mathcal S_E\subseteq\mathcal S_C$ the arbitration-evidence mask, with
+$1\le K_E\le K_C\le3$. The design contains six cells and 19 configurations.
+
+Results use conservative trace-only replay of frozen records. Restricted
+configurations recompute programmatic selection under masked evidence;
+source generation, model verification, model tie-breaking and audit are not
+rerun. The full configuration retains the original decision. These are not
+new end-to-end runs under a uniform selection rule. At three candidate
+sources, the restricted-rule regret contrast is 4.87\% to 4.27\% (0.60 pp);
+the 2.27 pp endpoint contrast also includes a selection-rule change and
+cannot be attributed entirely to extra evidence.
+
+\begin{inlinetable}
+\centering
+\stablecaptionof{S3a}{Factorized-scaling cells underlying main-paper Figure 2.
+Values are five-seed mean \textpm{} standard deviation (\%).}
+\label{tab:s3a}
+\begin{tabularx}{\columnwidth}{@{}ccYYY@{}}
+\toprule
+$(K_C,K_E)$ & \# & Cov. & Acc. & Regret\\
+\midrule
+(1,1) & 3 & \meanstd{71.93}{1.44} & \meanstd{71.93}{1.44} & \meanstd{0.00}{0.00}\\
+(2,1) & 6 & \meanstd{77.13}{1.45} & \meanstd{74.20}{2.46} & \meanstd{2.93}{1.85}\\
+(2,2) & 3 & \meanstd{77.13}{1.45} & \meanstd{74.67}{2.37} & \meanstd{2.47}{1.54}\\
+(3,1) & 3 & \meanstd{78.80}{1.92} & \meanstd{73.93}{3.04} & \meanstd{4.87}{2.55}\\
+(3,2) & 3 & \meanstd{78.80}{1.92} & \meanstd{74.53}{3.00} & \meanstd{4.27}{2.25}\\
+(3,3) & 1 & \meanstd{78.80}{1.92} & \meanstd{76.20}{2.17} & \meanstd{2.60}{1.52}\\
+\bottomrule
+\end{tabularx}
+\end{inlinetable}
+
+\begin{table*}[t]
+\centering
+\stablecaption{S3b}{Factorized source configurations. Values are five-seed mean
+\textpm{} standard deviation; Coverage, Accuracy, and SelRegret are percentages.
+The final triplet gives mutually exclusive Resolved, Forced, and Unresolved
+counts per 100 questions. Results are trace-only replays.}
+\label{tab:s3b}
+\begin{tabular}{@{}ccc ccc ccc@{}}
+\toprule
+ID & $K_C/K_E$ & $S_C/S_E$ & Cov. & Acc. & Regret & Res. & Forced & Unres.\\
+\midrule
+C01 & 1/1 & D/D & \meanstd{71.20}{2.28} & \meanstd{71.20}{2.28} & \meanstd{0.00}{0.00} & \meanstd{17.2}{4.0} & \meanstd{78.8}{4.0} & \meanstd{4.0}{0.7}\\
+C02 & 1/1 & R/R & \meanstd{72.80}{0.84} & \meanstd{72.80}{0.84} & \meanstd{0.00}{0.00} & \meanstd{15.0}{3.1} & \meanstd{81.6}{4.9} & \meanstd{3.4}{1.9}\\
+C03 & 1/1 & S/S & \meanstd{71.80}{1.92} & \meanstd{71.80}{1.92} & \meanstd{0.00}{0.00} & \meanstd{17.4}{6.1} & \meanstd{72.0}{5.6} & \meanstd{10.6}{1.3}\\
+\midrule
+C04 & 2/1 & D+R/D & \meanstd{76.00}{1.58} & \meanstd{73.40}{2.41} & \meanstd{2.60}{1.82} & \meanstd{17.2}{4.0} & \meanstd{79.4}{4.0} & \meanstd{3.4}{2.6}\\
+C05 & 2/1 & D+R/R & \meanstd{76.00}{1.58} & \meanstd{73.80}{2.39} & \meanstd{2.20}{1.92} & \meanstd{15.0}{3.1} & \meanstd{82.0}{4.0} & \meanstd{3.0}{2.7}\\
+C06 & 2/1 & D+S/D & \meanstd{77.00}{1.22} & \meanstd{74.00}{2.35} & \meanstd{3.00}{1.41} & \meanstd{17.2}{4.0} & \meanstd{77.4}{2.7} & \meanstd{5.4}{1.9}\\
+C07 & 2/1 & D+S/S & \meanstd{77.00}{1.22} & \meanstd{74.40}{2.70} & \meanstd{2.60}{1.82} & \meanstd{17.6}{6.3} & \meanstd{77.6}{5.4} & \meanstd{4.8}{2.7}\\
+C08 & 2/1 & R+S/R & \meanstd{78.40}{1.95} & \meanstd{74.60}{2.51} & \meanstd{3.80}{2.59} & \meanstd{15.0}{3.1} & \meanstd{79.8}{3.9} & \meanstd{5.2}{2.5}\\
+C09 & 2/1 & R+S/S & \meanstd{78.40}{1.95} & \meanstd{75.00}{3.08} & \meanstd{3.40}{2.70} & \meanstd{17.6}{6.3} & \meanstd{77.8}{7.1} & \meanstd{4.6}{2.7}\\
+\midrule
+C10 & 2/2 & D+R/D+R & \meanstd{76.00}{1.58} & \meanstd{74.00}{2.55} & \meanstd{2.00}{1.87} & \meanstd{30.4}{3.8} & \meanstd{66.8}{3.6} & \meanstd{2.8}{2.7}\\
+C11 & 2/2 & D+S/D+S & \meanstd{77.00}{1.22} & \meanstd{74.80}{2.39} & \meanstd{2.20}{1.30} & \meanstd{31.4}{6.2} & \meanstd{64.4}{4.7} & \meanstd{4.2}{1.6}\\
+C12 & 2/2 & R+S/R+S & \meanstd{78.40}{1.95} & \meanstd{75.20}{2.77} & \meanstd{3.20}{2.28} & \meanstd{31.2}{7.6} & \meanstd{64.6}{7.5} & \meanstd{4.2}{2.3}\\
+\midrule
+C13 & 3/1 & D+R+S/D & \meanstd{78.80}{1.92} & \meanstd{73.60}{2.88} & \meanstd{5.20}{2.49} & \meanstd{17.2}{4.0} & \meanstd{76.2}{3.3} & \meanstd{6.6}{2.6}\\
+C14 & 3/1 & D+R+S/R & \meanstd{78.80}{1.92} & \meanstd{74.00}{2.83} & \meanstd{4.80}{2.59} & \meanstd{15.0}{3.1} & \meanstd{78.8}{3.6} & \meanstd{6.2}{3.0}\\
+C15 & 3/1 & D+R+S/S & \meanstd{78.80}{1.92} & \meanstd{74.20}{3.49} & \meanstd{4.60}{2.70} & \meanstd{17.6}{6.3} & \meanstd{76.6}{6.1} & \meanstd{5.8}{3.1}\\
+\midrule
+C16 & 3/2 & D+R+S/D+R & \meanstd{78.80}{1.92} & \meanstd{74.20}{3.03} & \meanstd{4.60}{2.61} & \meanstd{30.4}{3.8} & \meanstd{63.8}{2.9} & \meanstd{5.8}{2.6}\\
+C17 & 3/2 & D+R+S/D+S & \meanstd{78.80}{1.92} & \meanstd{74.60}{2.97} & \meanstd{4.20}{1.92} & \meanstd{31.4}{6.2} & \meanstd{63.8}{5.4} & \meanstd{4.8}{1.3}\\
+C18 & 3/2 & D+R+S/R+S & \meanstd{78.80}{1.92} & \meanstd{74.80}{3.11} & \meanstd{4.00}{2.35} & \meanstd{31.2}{7.6} & \meanstd{63.8}{6.6} & \meanstd{5.0}{2.9}\\
+\midrule
+C19 & 3/3 & D+R+S/D+R+S & \meanstd{78.80}{1.92} & \meanstd{76.20}{2.17} & \meanstd{2.60}{1.52} & \meanstd{79.8}{3.3} & \meanstd{20.2}{3.3} & \meanstd{0.0}{0.0}\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{inlinetable}
+\stablecaptionof{S3c}{Consistency of the full $(3,3)$ configuration under
+trace-only replay. Source/replay values are percentages.}
+\label{tab:s3c}
+\begin{tabular}{crrc}
+\toprule
+Seed & Coverage (S/R) & Accuracy (S/R) & Exact\\
+\midrule
+213 & 78.0 / 78.0 & 77.0 / 77.0 & Yes\\
+313 & 81.0 / 81.0 & 79.0 / 79.0 & Yes\\
+413 & 76.0 / 76.0 & 74.0 / 74.0 & Yes\\
+613 & 79.0 / 79.0 & 74.0 / 74.0 & Yes\\
+713 & 80.0 / 80.0 & 77.0 / 77.0 & Yes\\
+\bottomrule
+\end{tabular}
+\end{inlinetable}
+
+\begin{inlinetable}
+\stablecaptionof{S3d}{Endpoint contrasts for factorized scaling.}
+\label{tab:s3d}
+\begin{tabularx}{\columnwidth}{@{}X l r@{}}
+\toprule
+Contrast & Metric & Difference\\
+\midrule
+$K_C:1\rightarrow3$, fixed $K_E=1$ & Coverage & $+6.87\pp$\\
+$K_E:1\rightarrow3$, fixed $K_C=3$ & SelRegret & $-2.27\pp$\\
+\bottomrule
+\end{tabularx}
+\end{inlinetable}
+
+Only point estimates are reported because matched item-level bootstrap records
+are unavailable.
+
+\section{Appendix D: Candidate-Side Mechanism}
+
+The three conditions match the model, input, decoding, output cap, and three
+generation slots. Repeated Direct repeats one source, Prompt-Diverse varies the
+prompt, and Source-Gated assigns D/R/S after admission. Rejected or abstaining
+routes leave an empty slot.
+
+UCR counts questions with exactly one correct route; Disagreement counts those
+with at least two different valid normalized answers. Error Corr. averages the three
+pairwise route-error correlations over five seeds, with abstentions treated as
+errors. For candidate coverage $\mathrm{Cov}$, effective coverage gain (pp) is
+\[
+\begin{aligned}
+\mathrm{ECG}_{\mathrm{mean}}&=\mathrm{Cov}-\operatorname{mean}_{r}a_r,\\
+\mathrm{ECG}_{\mathrm{best}}&=\mathrm{Cov}-\max_{r}a_r.
+\end{aligned}
+\]
+ECG measures coverage beyond the average or best route. Table S2 reports
+five-seed summaries and ECG point estimates.
+
+\begin{inlinetable}
+\centering
+\stablecaptionof{S2}{Candidate-generation complementarity. Panel (a) gives
+five-seed mean \textpm{} standard deviation; panel (b) gives ECG point
+estimates (pp). RD, PD, and SG denote Repeated Direct, Prompt-Diverse, and
+Source-Gated. Error Corr. is dimensionless.}
+\label{tab:s2}
+\textbf{(a) Matched three-slot generation}\par
+\begin{tabular}{@{}llr@{}}
+\toprule
+Condition & Metric & Mean \textpm{} s.d.\\
+\midrule
+\multirow{5}{*}{RD} & Slot acc. (\%) & \meanstd{72.73}{1.04}\\
+ & Coverage (\%) & \meanstd{75.60}{1.34}\\
+ & UCR (\%) & \meanstd{2.00}{0.71}\\
+ & Error Corr. & \meanstd{0.8904}{0.0260}\\
+ & Disagreement (\%) & \meanstd{6.00}{1.58}\\
+\multirow{5}{*}{PD} & Slot acc. (\%) & \meanstd{72.13}{1.77}\\
+ & Coverage (\%) & \meanstd{76.40}{1.67}\\
+ & UCR (\%) & \meanstd{3.60}{0.55}\\
+ & Error Corr. & \meanstd{0.8493}{0.0278}\\
+ & Disagreement (\%) & \meanstd{6.20}{0.84}\\
+\multirow{5}{*}{SG} & Slot acc. (\%) & \meanstd{71.93}{1.44}\\
+ & Coverage (\%) & \meanstd{78.80}{1.92}\\
+ & UCR (\%) & \meanstd{5.00}{1.87}\\
+ & Error Corr. & \meanstd{0.7431}{0.0200}\\
+ & Disagreement (\%) & \meanstd{9.00}{2.92}\\
+\bottomrule
+\end{tabular}
+\par
+\textbf{(b) Effective coverage gains (pp)}\par
+\begin{tabular}{lcc}
+\toprule
+Condition & Mean & Best\\
+\midrule
+RD & 2.87 & 1.20\\
+PD & 4.27 & 3.20\\
+SG & 6.87 & 5.60\\
+\bottomrule
+\end{tabular}
+\end{inlinetable}
+
+Matched question--seed records are unavailable, so Table S2 supports a
+descriptive rather than inferential claim.
+
+\section{Appendix E: Source-Admission Control}
+
+Table S4 preserves historical route summaries with unresolved active scoring
+denominators. They do not establish a route-quality benefit. Table S4b gives
+final accuracy over the same five seeds.
+
+\begin{inlinetable}
+\stablecaptionof{S4}{Route-level candidate accuracy under source admission.}
+\label{tab:s4}
+\begin{tabular}{lrrr}
+\toprule
+Route & Gate On & No Gate & On--No Gate\\
+\midrule
+Raw & 75.4\% & 72.7\% & $+2.7\pp$\\
+Skill & 80.3\% & 74.2\% & $+6.1\pp$\\
+\bottomrule
+\end{tabular}
+\end{inlinetable}
+
+Gate On reaches 76.2\% mean final accuracy versus 75.2\% for No Gate. No Gate
+is lower in three seeds, tied in one, and higher in one.
+
+\begin{inlinetable}
+\centering
+\stablecaptionof{S4b}{Paired source-admission ablation. Values are five-seed mean
+final accuracy; the contrast is No Gate minus Gate On.}
+\label{tab:s4b}
+\begin{tabular}{lr}
+\toprule
+Setting & Final accuracy\\
+\midrule
+Gate On & 76.20\%\\
+No Gate & 75.20\%\\
+No Gate $-$ Gate On & $-1.00\pp$\\
+\bottomrule
+\end{tabular}
+\end{inlinetable}
+
+Without matched route activity and scoring denominators, the historical
+route summaries do not establish gate benefit. The final-accuracy contrast
+is descriptive because no paired interval is reported.
+
+\section{Appendix F: Mixed/All-Evidence Control}
+
+Mixed/All-Evidence concatenates D/R/S before generation; EviScale uses
+source-isolated generation, selective admission, and shared auditing. Table S5
+compares the complete protocols using four-model five-seed means.
+
+\begin{inlinetable}
+\centering
+\stablecaptionof{S5}{Evidence-mixing control. Values are five-seed mean final
+accuracy (\%).}
+\label{tab:s5}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Model & Mixed & Full & $\Delta$\\
+\midrule
+Qwen3-30B & 70.0 & 76.2 & $+6.2\pp$\\
+Qwen3-8B & 73.4 & 75.2 & $+1.8\pp$\\
+GPT-5-nano & 69.4 & 74.6 & $+5.2\pp$\\
+Gemini-Flash-Lite & 69.2 & 79.2 & $+10.0\pp$\\
+\bottomrule
+\end{tabular}
+\end{inlinetable}
+
+\section{Appendix G: Fixed-Candidate-Pool Arbitration}
+
+This control fixes candidate IDs and Coverage while varying evidence access.
+Answer-only uses labels, Private Evidence adds source-local evidence, and Shared
+Atomic Evidence adds pooled, deduplicated evidence. CRA and CCRA pool 45
+conflict and 28 covered-conflict items; other values are five-seed estimates.
+
+\begin{inlinetable}
+\centering
+\stablecaptionof{S6}{Arbitration with a fixed candidate pool and Coverage.}
+\label{tab:s6}
+\textbf{(a) End-to-end outcomes}\par
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Regime & Coverage & Accuracy & SelRegret\\
+\midrule
+Answer-only & 78.80\% & 75.00\% & 3.80\%\\
+Private & 78.80\% & 75.80\% & 3.00\%\\
+Shared Atomic & 78.80\% & 76.20\% & 2.60\%\\
+\bottomrule
+\end{tabular}
+\par
+\textbf{(b) Arbitration diagnostics}\par
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Regime & CSA & CRA & CCRA\\
+\midrule
+Answer-only & 95.19\% & 20.00\% & 32.14\%\\
+Private & 96.21\% & 28.89\% & 46.43\%\\
+Shared Atomic & 96.71\% & 33.33\% & 53.57\%\\
+\bottomrule
+\end{tabular}
+\end{inlinetable}
+
+\section{Appendix H: Evidence-Expansion Efficiency and Quantity-Controlled Shared Evidence}
+
+Table S7a describes unrestricted Local and Shared evidence pools. Table S7b
+compares them after matching evidence count and prompt-length bands.
+
+\noindent\textbf{Full-pool usage.}
+We reconstruct verifier inputs for all five seeds. Local Atomic creates records
+per source-slot clause; Shared Atomic deduplicates active clauses within each
+sample. Empty pools remain, and no quantity matching or forced compression is
+applied.
+
+\begin{inlinetable}
+\stablecaptionof{S7a}{Full-pool evidence and textual verifier context. Values are
+pooled over reconstructed records; Local and Shared are not paired.}
+\label{tab:s7a}
+\begin{tabularx}{\columnwidth}{@{}Xrrr@{}}
+\toprule
+Condition & Records & Items / record & Tokens / record\\
+\midrule
+Local Atomic & 2,009 & 4.18 & 1,033.80\\
+Shared Atomic & 769 & 9.76 & 1,144.87\\
+\bottomrule
+\end{tabularx}
+\end{inlinetable}
+
+Shared Atomic uses $2.33\times$ more evidence items per record with 10.7\% more
+text tokens. Record counts differ because Local is source-slot based and Shared
+is unique-clause based; Table S7a therefore does not estimate an Accuracy or
+SelRegret effect. Tokens are offline \texttt{cl100k\_base} estimates for textual
+verifier prompts and exclude images, latency, and cost.
+
+\noindent\textbf{Quantity-controlled Shared versus Local.}
+
+\begin{inlinetable}
+\stablecaptionof{S7b}{Quantity-controlled Shared-versus-Local arbitration. Local
+denotes Private Evidence. Panel (a) gives aggregate estimates; panel (b) gives
+per-seed results.}
+\label{tab:s7b}
+\textbf{(a) Aggregate comparison}\par
+\begin{tabular}{lrr}
+\toprule
+Condition & Accuracy & SelRegret\\
+\midrule
+Local & 75.60\% & 3.20\%\\
+Shared & 75.60\% & 3.20\%\\
+Shared--Local & $+0.00\pp$ & $+0.00\pp$\\
+\bottomrule
+\end{tabular}
+\par
+\textbf{(b) Per-seed results}\par
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Seed & Local Acc./Regret & Shared Acc./Regret\\
+\midrule
+213 & 77.00 / 1.00\% & 77.00 / 1.00\%\\
+313 & 77.00 / 4.00\% & 77.00 / 4.00\%\\
+413 & 74.00 / 2.00\% & 73.00 / 3.00\%\\
+613 & 74.00 / 5.00\% & 75.00 / 4.00\%\\
+713 & 76.00 / 4.00\% & 76.00 / 4.00\%\\
+\bottomrule
+\end{tabular}
+\end{inlinetable}
+
+\noindent\textbf{Matching audit.} The 2,009 slot--clause pairs use equal
+evidence counts and a shared 64-token prompt bucket. If no common depth exists,
+both arms use $q=0$, return \texttt{NEI}, and skip the model call; this occurs
+for 679 pairs (33.80\%). Mean evidence count is 0.928 per arm, and the mean
+Local--Shared token difference is 24.15 (maximum 63).
+
+Accuracy and SelRegret average 100 sample IDs over five seeds. Ten thousand
+paired bootstrap resamples give Accuracy and SelRegret contrasts of $0.00\pp$
+with 95\% CIs $[-1.00,+1.20]\pp$ and $[-1.20,+1.00]\pp$, respectively.
+
+\section{Appendix I: Evidence Duplication and Equivalence Fusion}
+
+This paired control tests fusion at duplication multipliers
+$m\in\{1,2,4\}$ over five seeds. Both arms share the frozen candidate pool,
+model, prompt, evidence, and duplication order. Fusion collapses equivalent
+propositions before clause verification; No Fusion retains duplicates.
+
+Forced-choice rate records unresolved audited decisions. Final-answer flips and
+clause-verdict changes are measured against $m=1$ within the same seed and arm;
+both are zero by definition at $m=1$.
+
+Without fusion, forced choice rises from 41.2\% to 65.2\%; with fusion, it stays
+between 36.8\% and 38.2\%. Fusion also reduces clause-verdict changes by 19.54
+and 21.93 pp at $m=2$ and $m=4$. Accuracy and SelRegret improve by 0.2--0.6 pp,
+but their intervals touch or cross zero. Fusion stabilizes auditing under duplication in this experiment. The accuracy
+contrasts remain uncertain because the intervals include zero.
+
+\begin{inlinetable}
+\stablecaptionof{S8}{Paired duplication and fusion control. Five-seed estimates
+and 95\% CIs are shown. $\Delta$ is Fusion minus No Fusion; negative values
+favor Fusion except for Accuracy.}
+\label{tab:s8}
+\textbf{(a) Aggregate outcomes}\par
+\begin{tabularx}{\columnwidth}{@{}Xcrrr@{}}
+\toprule
+Outcome & $m$ & No F. & Fusion & $\Delta$\\
+\midrule
+\multirow{3}{*}{Accuracy $\uparrow$}
+ & 1 & 75.80\% & 76.00\% & $+0.20\pp$\\
+ & 2 & 75.00\% & 75.20\% & $+0.20\pp$\\
+ & 4 & 75.20\% & 75.80\% & $+0.60\pp$\\
+\addlinespace
+\multirow{3}{*}{SelRegret $\downarrow$}
+ & 1 & 3.00\% & 2.80\% & $-0.20\pp$\\
+ & 2 & 3.80\% & 3.60\% & $-0.20\pp$\\
+ & 4 & 3.60\% & 3.00\% & $-0.60\pp$\\
+\addlinespace
+\multirow{3}{*}{Forced choice $\downarrow$}
+ & 1 & 41.20\% & 38.20\% & $-3.00\pp$\\
+ & 2 & 55.20\% & 37.40\% & $-17.80\pp$\\
+ & 4 & 65.20\% & 36.80\% & $-28.40\pp$\\
+\addlinespace
+\multirow{3}{*}{Answer flip $\downarrow$}
+ & 1 & 0.00\% & 0.00\% & $0.00\pp$\\
+ & 2 & 1.80\% & 1.80\% & $0.00\pp$\\
+ & 4 & 1.40\% & 1.60\% & $+0.20\pp$\\
+\addlinespace
+\multirow{3}{*}{Clause change $\downarrow$}
+ & 1 & 0.00\% & 0.00\% & $0.00\pp$\\
+ & 2 & 30.20\% & 10.66\% & $-19.54\pp$\\
+ & 4 & 31.65\% & 9.72\% & $-21.93\pp$\\
+\bottomrule
+\end{tabularx}
+\par
+\begin{tabularx}{\columnwidth}{@{}lX@{}}
+\toprule
+Outcome & 95\% CIs for $m=1/2/4$\\
+\midrule
+Accuracy & [0.00, 0.60] / [$-0.40$, 0.80] / [$-0.80$, 2.40]\\
+SelRegret & [$-0.60$, 0.00] / [$-0.80$, 0.40] / [$-2.40$, 0.80]\\
+Forced choice & [$-4.80$, $-1.20$] / [$-21.60$, $-14.60$] / [$-32.80$, $-24.20$]\\
+Answer flip & [0.00, 0.00] / [$-0.60$, 0.60] / [$-0.80$, 1.20]\\
+Clause change & [0.00, 0.00] / [$-21.15$, $-17.96$] / [$-26.01$, $-17.85$]\\
+\bottomrule
+\end{tabularx}
+\end{inlinetable}
+
+\begin{inlinetable}
+\stablecaptionof{S8}{Paired duplication and fusion control, continued. N/F
+denotes No Fusion/Fusion; all entries are percentages.}
+\textbf{(b) Per-seed end-to-end outcomes}\par
+\begin{tabularx}{\columnwidth}{@{}Xccc@{}}
+\toprule
+$m$/seed & Accuracy N/F & SelRegret N/F & Forced N/F\\
+\midrule
+1/213 & 77 / 77 & 1 / 1 & 39 / 36\\
+1/313 & 78 / 78 & 3 / 3 & 44 / 38\\
+1/413 & 73 / 73 & 3 / 3 & 37 / 35\\
+1/613 & 74 / 74 & 5 / 5 & 37 / 37\\
+1/713 & 77 / 78 & 3 / 2 & 49 / 45\\
+\addlinespace
+2/213 & 76 / 77 & 2 / 1 & 57 / 33\\
+2/313 & 78 / 77 & 3 / 4 & 57 / 41\\
+2/413 & 72 / 72 & 4 / 4 & 54 / 37\\
+2/613 & 72 / 73 & 7 / 6 & 48 / 36\\
+2/713 & 77 / 77 & 3 / 3 & 60 / 40\\
+\addlinespace
+4/213 & 77 / 76 & 1 / 2 & 72 / 36\\
+4/313 & 77 / 78 & 4 / 3 & 62 / 37\\
+4/413 & 74 / 73 & 2 / 3 & 61 / 40\\
+4/613 & 71 / 75 & 8 / 4 & 62 / 31\\
+4/713 & 77 / 77 & 3 / 3 & 69 / 40\\
+\bottomrule
+\end{tabularx}
+\end{inlinetable}
+
+\section{Appendix J: Evidence Proposal Grounding Audit}
+
+We audit 3,711 proposals from three Qwen3-VL-30B-A3B-Instruct seeds. Strict
+grounding requires image-recoverable content without answer-level inference;
+partially grounded proposals add light interpretation, and rationale-only
+proposals lack a qualifying visual fact. Source identifiability is recorded as
+a separate overlapping attribute.
+
+\begin{inlinetable}
+\centering
+\stablecaptionof{S9}{Grounding and source-identifiability audit of Evidence
+Proposals. Definitions follow the audit rules stated above.}
+\label{tab:s9}
+\begin{tabularx}{\columnwidth}{@{}Xrr@{}}
+\toprule
+Audit label & Count & Proportion\\
+\midrule
+Strict source-grounded & 2,408 & 64.89\%\\
+Partially grounded & 1,149 & 30.96\%\\
+Rationale-only & 154 & 4.15\%\\
+Exclusive total & 3,711 & 100.00\%\\
+Source-identifiable & 3,557 & 95.85\%\\
+\bottomrule
+\end{tabularx}
+\end{inlinetable}
+
+Source identity and strict grounding are distinct. This pooled three-seed audit
+does not estimate seed variation or human-gold validity.
+
+\section{Appendix K: Clause Verifier Audit}
+
+The Clause Verifier assigns \texttt{ENTAILED}, \texttt{CONTRADICTED}, or
+\texttt{NEI}. These require complete support, explicit conflict, or unresolved
+evidence, respectively, and compose into candidate bundle states.
+
+The 500-clause diagnostic is selected from 4,720 completed verifier-blind
+inputs; 807 incomplete inputs are excluded. It contains 254
+\texttt{ENTAILED}, 173 \texttt{NEI}, and 73 \texttt{CONTRADICTED} references.
+A one-pass simulated expert saw only the frozen clause, logic, and evidence.
+Confidence intervals use 10,000 sample-clustered bootstrap replicates over 96
+sample IDs.
+
+\begin{inlinetable}
+\stablecaptionof{S10a}{Agreement and confusion matrix for the 500-clause
+diagnostic. Intervals are 95\% sample-clustered bootstrap CIs.}
+\label{tab:s10a}
+\centering
+\begin{tabularx}{\columnwidth}{@{}Xrr@{}}
+\toprule
+Metric & Estimate & 95\% CI\\
+\midrule
+Exact agreement & 75.2\% (376/500) & [70.4, 79.8]\%\\
+3-class macro-F1 & 76.1\% & [71.0, 80.5]\%\\
+3-class balanced acc. & 75.2\% & [69.7, 80.2]\%\\
+Binary balanced acc. & 79.1\% & [74.1, 83.3]\%\\
+Cohen's $\kappa$ & 0.589 & [0.507, 0.665]\\
+\bottomrule
+\end{tabularx}
+
+\par
+\begin{tabular}{lrrrr}
+\toprule
+Reference $\backslash$ verifier & ENT. & NEI & CONT. & Total\\
+\midrule
+\texttt{ENTAILED} & 191 & 61 & 2 & 254\\
+\texttt{NEI} & 37 & 130 & 6 & 173\\
+\texttt{CONTRADICTED} & 5 & 13 & 55 & 73\\
+Predicted total & 233 & 204 & 63 & 500\\
+\bottomrule
+\end{tabular}
+\end{inlinetable}
+
+\begin{inlinetable}
+\centering
+\stablecaptionof{S10b}{Class-wise performance on the 500-clause diagnostic.
+Metrics are percentages; F1 intervals are 95\% bootstrap CIs.}
+\label{tab:s10b}
+\begin{tabularx}{\columnwidth}{@{}Xccc@{}}
+\toprule
+Label & Ref./Pred. $n$ & Prec./Recall & F1 (95\% CI)\\
+\midrule
+ENT. & 254 / 233 & 82.0 / 75.2 & 78.4 [71.7, 83.7]\\
+\texttt{NEI} & 173 / 204 & 63.7 / 75.1 & 69.0 [60.2, 75.9]\\
+CONT. & 73 / 63 & 87.3 / 75.3 & 80.9 [70.2, 88.4]\\
+\bottomrule
+\end{tabularx}
+\end{inlinetable}
+
+The verifier detects 55 of 73 contradictions (75.3\% recall) and rejects 68
+from \texttt{ENTAILED} (93.2\%). Five contradictions leak into
+\texttt{ENTAILED}, or 2.1\% of its predictions.
+
+This calibrated, model-simulated diagnostic is not a population or human-gold
+estimate. Its sampling frame excludes Qwen3-VL-8B-Instruct and 807 incomplete
+inputs.
+
+\section{Appendix L: Configuration and Case Studies}
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\textbf{(a) Three-way disagreement resolved by contrastive arbitration}
+
+\includegraphics[width=0.78\linewidth,height=0.20\textheight,keepaspectratio]{case_contrastive.png}
+
+Illustrative Case A; Gold: \textbf{D (AK)}
+
+\raggedright
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{0.25\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Question & Which category does the component package belong to? A AY; B AQ; C LX2; D AK; E none.\\
+Candidates & Direct D; Raw E; Skill A.\\
+Fusion / audit & 14 proposals to 9 atomic items; 3 cross-source groups; E invalid; A and D FULL.\\
+Decision & Contrastive selection to D; \texttt{RESOLVED\_BY\_CONTRASTIVE}.\\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\textbf{(b) Audit-loop recovery with unresolved verification}
+
+\includegraphics[width=0.78\linewidth,height=0.20\textheight,keepaspectratio]{case_sot2233.png}
+
+Illustrative Case B; Gold: \textbf{B (SOT223-3)}
+
+\raggedright
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{0.25\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Round 1 & Direct/Raw/Skill: A (TO252); A is contradicted and marked INVALID.\\
+Audit loop & Exclude A and regenerate; two rounds total.\\
+Round 2 & Direct/Raw: B (SOT223-3); Skill contributes no candidate.\\
+Verifier & B clause is NEI; forced choice to B; fallback status.\\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+
+\sfigurecaption{S1}{Illustrative mechanism cases. Panel (a) resolves a three-way
+disagreement by contrastive arbitration. Panel (b) recovers after first-round
+invalidation and ends in forced choice. Cases are illustrative.}
+\label{fig:case-studies}
+\end{figure*}
+
+\subsection{Reproducibility Configuration}
+
+All models are frozen and receive the same PCB image, question, and closed
+answer set. Each method--model combination uses seeds 213, 313, 413, 613, and
+713. Table S14 records the final execution settings.
+
+\begin{inlinetable}
+\stablecaptionof{S14}{Final baseline and control configurations. GoT denotes
+Graph of Thoughts; caps are maximum output tokens.}
+\label{tab:s14}
+\textbf{(a) Baselines and matched control}\par
+\begin{tabularx}{\columnwidth}{@{}llX@{}}
+\toprule
+Method & Field & Final setting\\
+\midrule
+Shared & Seeds & 213, 313, 413, 613, 713\\
+GoT & Search & 3 candidates; 3 scores; top 2; 1 aggregate\\
+GoT & Decode & $T=0$; candidate/score caps 1600\\
+GoT & Aggregate & cap 1200 (Qwen/GPT) or 1600 (Gemini)\\
+GoT & Runtime & 2 workers; 120 s; at most 4 requests\\
+Self-Refine & Rounds & initial + 2 critique/refine rounds\\
+Self-Refine & Decode & $T=0.4/0.3/0.2$; caps 600/700/700\\
+Self-Refine & Repair & deterministic; only if final marker is missing\\
+RankedVotingSC & Sampling & 8 ballots; MRR voting\\
+RankedVotingSC & Decode & $T=0.7$; top-$p=0.9$; cap 256\\
+Debate-or-Vote & Agents & 5 agents; initial + 5 revision rounds\\
+Debate-or-Vote & Decode & $T=1.0$; top-$p=0.9$; cap 384\\
+Mixed/All-Evidence & Context & matched Direct + admitted Raw/Skill\\
+Mixed/All-Evidence & Decode & $T=0$; top-$p=1$\\
+Mixed/All-Evidence & Limits & input 12000; output 100; repair 300\\
+\bottomrule
+\end{tabularx}
+\end{inlinetable}
+
+Mixed/All-Evidence reuses the first-round EviScale admission record from the
+same model and seed. Debate-or-Vote reports the final-round majority as its
+primary result and retains the initial majority as the Vote auxiliary result.
+
+\begin{inlinetable}
+\stablecaptionof{S14}{Final EviScale staged decoding. Caps are initial/one-time
+truncation-repair output tokens; repair is used only for truncated or incomplete JSON.}
+\textbf{(b) EviScale stage budgets}\par
+\begin{tabularx}{\columnwidth}{@{}Xccc@{}}
+\toprule
+Stage & $T$ & Top-$p$ & Caps\\
+\midrule
+Skill/Raw admission & 0 & 1 & 800/4096\\
+Direct candidate & 0.8 & 0.95 & 1000/2400\\
+Raw candidate & 0.8 & 0.95 & 1400/3200\\
+Skill candidate & 0.8 & 0.95 & 1600/4096\\
+Atomic Evidence Construction & 0 & 1 & 800/2400\\
+Clause Verifier & 0 & 1 & 1000/4096\\
+Contrastive arbitration & 0.1 & 1 & 500/1800\\
+Forced arbitration & 0.1 & 1 & 300/1200\\
+\bottomrule
+\end{tabularx}
+\end{inlinetable}
+
+\subsection{Prompt and Execution Contracts}
+
+No prompt contains the gold answer. Direct and Self-Consistency use five
+independently seeded calls followed by plurality voting; ties use a
+deterministic seeded rule that is independent of the gold label. Multi-Agent
+Debate executes one three-agent, two-round debate and votes over the three
+Round-2 answers.
+
+\begin{inlinetable}
+\stablecaptionof{S15}{Exact output and execution contracts for Direct,
+Self-Consistency, and Multi-Agent Debate. Temperature is omitted for
+GPT-5-nano; top-$p$ is omitted for all three methods.}
+\label{tab:s15}
+\textbf{(a) Prompt and output contracts}\par
+\begin{tabularx}{\columnwidth}{@{}lXX@{}}
+\toprule
+Method & Inference unit & Required output\\
+\midrule
+Direct & 5 direct calls; plurality & \texttt{The answer is X.}\\
+Self-Consistency & 5 independent calls; plurality; Gemini $\leq120$ words &
+ends with \texttt{The answer is X.}\\
+Multi-Agent Debate & 3 agents $\times$ 2 rounds; Round-2 plurality &
+ends with \texttt{(X)}\\
+\bottomrule
+\end{tabularx}
+\end{inlinetable}
+
+\begin{inlinetable}
+\stablecaptionof{S15}{Prompt and execution contracts, continued. Request caps
+include network retries; parse retries are shown separately.}
+\textbf{(b) Decoding and runtime}\par
+\begin{tabularx}{\columnwidth}{@{}llX@{}}
+\toprule
+Method & Field & Final setting\\
+\midrule
+Direct & Decode & non-GPT $T=0.7$; cap 96\\
+Direct & Runtime & 240 s; request cap 5; no parse retry\\
+Self-Consistency & Decode & non-GPT $T=0.7$; cap 8192 (A3B), else 16384\\
+Self-Consistency & Runtime & 300 s (A3B), else 240 s; request cap 5; parse $\leq2$\\
+Multi-Agent Debate & Decode & non-GPT $T=0.7$; cap 16384\\
+Multi-Agent Debate & Runtime & 300 s; 6 logical calls; request retry cap 5; parse 0\\
+\bottomrule
+\end{tabularx}
+\end{inlinetable}
+
+Graph of Thoughts uses candidate, independent score-audit, and aggregate stages
+with strict JSON outputs. Self-Refine runs an initial answer followed by two
+critique/refine rounds; critiques cannot select a new answer, and deterministic
+repair is invoked only when the final marker is missing. RankedVotingSC returns
+eight complete option permutations and aggregates them by mean reciprocal rank.
+Debate-or-Vote revises five agents for five rounds and resolves tied majorities
+with a seed-initialized, gold-independent local PRNG. Mixed/All-Evidence treats
+the current image as final authority and returns only the selected option ID.
+
+EviScale gates Raw and Skill contexts without answering, then generates at most
+five source-isolated grounded evidence items per candidate. Atomic Evidence
+Construction merges only exact paraphrases; the Clause Verifier independently
+returns \texttt{ENTAILED}, \texttt{CONTRADICTED}, or \texttt{NEI} using only the
+supplied evidence. Arbitration is candidate-closed and ignores source identity,
+answer order, and evidence count. Audit-conditioned regeneration reuses the same
+source prompt with failed clauses and excluded answers, followed by at most one
+compact JSON repair.
+
+\subsection{Case Studies}
+
+Cases illustrate mechanisms and do not contribute to aggregate results.
+Source-conditioned descriptions are pre-verification records, not validated
+image annotations. The missing Skill candidate in Case B does not establish
+whether admission rejection or abstention occurred.
+
+\begin{inlinetable}
+\stablecaptionof{S13}{Source-conditioned records for the case studies.}
+\label{tab:s13}
+\begin{tabularx}{\columnwidth}{@{}lXl@{}}
+\toprule
+Case/source & Representative record & Outcome\\
+\midrule
+A/Direct & DIP, $2\times5$ pins, through-hole & admit $\rightarrow$ D\\
+A/Raw & rectangular DIP, vertical & admit $\rightarrow$ E\\
+A/Skill & 10-pin DIP mapped to AY & admit $\rightarrow$ A\\
+B/Raw & 3-left/2-right pins, DIP & admit $\rightarrow$ B\\
+B/Skill & no second-round candidate & no candidate\\
+\bottomrule
+\end{tabularx}
+\end{inlinetable}
+
+\section{Public Reproduction Materials}
+
+Code and release instructions are at
+\url{https://github.com/Jasper-Liang12138/EviScale}. Original repository code
+is MIT licensed. This does not relicense the paper, benchmark or model services.
+The auxiliary release attachment contains the original 43 Skill Cards,
+170-record Raw-memory index, and 270-record representation cache. Its verifier
+checks hashes, membership and training-only support IDs. Benchmark questions
+and images are acquired separately from the pinned PCB-Bench source.
+
+Historical and reconstructed 270-question manifests have identical
+non-metadata fields and order. The historical EviScale reference inventory
+covers four models and five seeds, preserves trace/report hashes and exposes
+requested and scored denominators. Original response traces and complete
+provider billing are not bundled. Hosted-model reruns can vary. The inventory
+does not replace matched per-item statistics or certify every baseline result.
+
+\end{document}

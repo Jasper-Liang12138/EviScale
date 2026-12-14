@@ -1,0 +1,12 @@
+{
+  "audit_date": "2026-12-14",
+  "scope": "Validated Python 3.11 environment with Stanza 1.13.0, task2/dev and authoring tools; original paper environment not inferred.",
+  "resolution": "Stanza pinned to 1.13.0, which does not depend on orjson. 1.14.0 was rejected because of CVE-2026-115878. Stanza 1.13.0 was exercised against the archived English parser models.",
+  "findings": [],
+  "skipped": [
+    {
+      "name": "eviscale",
+      "skip_reason": "Dependency not found on PyPI and could not be audited: eviscale (6.0.0)"
+    }
+  ]
+}

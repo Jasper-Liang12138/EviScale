@@ -1,0 +1,12 @@
+{
+  "original_sha256": "78d1e1d3435bdc3a58b771c84b9138bda00b2fd8e686f0afc6bf9041d6efe5dc",
+  "reconstructed_sha256": "7f91d00d7ce3833c1a8c845e69e3a03ad2ca477f71038a0d699ad711cb6705d1",
+  "original_records": 270,
+  "reconstructed_records": 270,
+  "membership_equal": true,
+  "order_equal": true,
+  "differing_fields": {
+    "metadata": 270
+  },
+  "identical_except_metadata": true
+}
