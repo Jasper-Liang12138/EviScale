@@ -1,0 +1,6 @@
+{
+  "asset": "eviscale-aaai2027-run-inventory.json",
+  "sha256": "7cfaf9a416916e725072fc0a4a4accb1d7b1a59091e73ddc7a428eb3c9433ad8",
+  "runs": 20,
+  "scope": "Original EviScale four-model five-seed reports; sanitized counts and source hashes, no question text or response trace."
+}

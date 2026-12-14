@@ -53,11 +53,13 @@ Xinshuo Zhang$^1$, Menglin Yang$^{1,\dagger}$\\
 
 The appendix follows the main-paper experiment order. Unless stated otherwise,
 percentages are per-question point estimates and ``pp'' denotes percentage
-points. Main results use seeds 213, 313, 413, 613, and 713.
+points. Main results use seeds 213, 313, 413, 613, and 713. Table identifiers
+retain historical main-paper correspondence rather than encounter order.
 
 For question $i$, let $y_i$ be the gold answer, $\mathcal C_i$ the deduplicated
-non-empty candidate set, and $\hat y_i$ the final output. Abstentions are scored
-as incorrect. We use
+non-empty answer set, and $\hat y_i$ the final output. Abstentions are scored
+as incorrect. The identity below requires candidate-closed outputs and the
+same scored items for all metrics. We use
 \[
 \begin{aligned}
 \mathrm{Coverage} &= N^{-1}\sum_i\mathbf 1[y_i\in\mathcal C_i],\\
@@ -90,8 +92,12 @@ execution budgets used in the final comparison.
 
 \section{Appendix B: Main Results over Five Runs}
 
-Table S1 reports per-run final accuracy using the main-paper method--model
-matrix. EviScale-Oracle is a non-deployable analytical upper bound.
+Table S1 preserves historical per-run summaries for the main-paper matrix.
+EviScale-Oracle is a non-deployable analytical upper bound. Original EviScale
+reports score 450 of 500 requests for Qwen3-VL-8B and 477 of 500 for Gemini,
+with 337 and 377 correct. Fixed-request accuracy is 67.4\% and 75.4\%,
+respectively. The public reference inventory separates requested and scored
+denominators. Historical percentages do not imply 100 successful requests.
 
 \noindent
 \begin{minipage}{\linewidth}
@@ -186,10 +192,14 @@ Let $\mathcal S_C\subseteq\{D,R,S\}$ be the candidate-source mask and
 $\mathcal S_E\subseteq\mathcal S_C$ the arbitration-evidence mask, with
 $1\le K_E\le K_C\le3$. The design contains six cells and 19 configurations.
 
-Results use conservative trace-only replay by masking frozen candidate and
-evidence records. Removing evidence can only downgrade a non-\texttt{NEI}
-verdict to \texttt{NEI}; no generation, verification, decision, or audit step is
-rerun. Restricted configurations are therefore not new end-to-end runs.
+Results use conservative trace-only replay of frozen records. Restricted
+configurations recompute programmatic selection under masked evidence;
+source generation, model verification, model tie-breaking and audit are not
+rerun. The full configuration retains the original decision. These are not
+new end-to-end runs under a uniform selection rule. At three candidate
+sources, the restricted-rule regret contrast is 4.87\% to 4.27\% (0.60 pp);
+the 2.27 pp endpoint contrast also includes a selection-rule change and
+cannot be attributed entirely to extra evidence.
 
 \begin{inlinetable}
 \centering
@@ -290,7 +300,7 @@ prompt, and Source-Gated assigns D/R/S after admission. Rejected or abstaining
 routes leave an empty slot.
 
 UCR counts questions with exactly one correct route; Disagreement counts those
-with at least two normalized candidates. Error Corr. averages the three
+with at least two different valid normalized answers. Error Corr. averages the three
 pairwise route-error correlations over five seeds, with abstentions treated as
 errors. For candidate coverage $\mathrm{Cov}$, effective coverage gain (pp) is
 \[
@@ -349,8 +359,9 @@ descriptive rather than inferential claim.
 
 \section{Appendix E: Source-Admission Control}
 
-Table S4 reports route-level candidate accuracy; Table S4b gives paired
-five-seed final accuracy. Both conditions use the same seeds.
+Table S4 preserves historical route summaries with unresolved active scoring
+denominators. They do not establish a route-quality benefit. Table S4b gives
+final accuracy over the same five seeds.
 
 \begin{inlinetable}
 \stablecaptionof{S4}{Route-level candidate accuracy under source admission.}
@@ -384,11 +395,9 @@ No Gate $-$ Gate On & $-1.00\pp$\\
 \end{tabular}
 \end{inlinetable}
 
-Removing the gate lowers Raw accuracy from 75.4\% to 72.7\% and Skill accuracy
-from 80.3\% to 74.2\%, although Skill coverage rises from 89.4\% to 97.6\%.
-This pattern is consistent with filtering poorly matched source contexts. The
-final-accuracy contrast remains descriptive because no paired interval is
-reported.
+Without matched route activity and scoring denominators, the historical
+route summaries do not establish gate benefit. The final-accuracy contrast
+is descriptive because no paired interval is reported.
 
 \section{Appendix F: Mixed/All-Evidence Control}
 
@@ -534,8 +543,8 @@ both are zero by definition at $m=1$.
 Without fusion, forced choice rises from 41.2\% to 65.2\%; with fusion, it stays
 between 36.8\% and 38.2\%. Fusion also reduces clause-verdict changes by 19.54
 and 21.93 pp at $m=2$ and $m=4$. Accuracy and SelRegret improve by 0.2--0.6 pp,
-but their intervals touch or cross zero. Fusion therefore stabilizes auditing
-under duplication without sacrificing final accuracy.
+but their intervals touch or cross zero. Fusion stabilizes auditing under duplication in this experiment. The accuracy
+contrasts remain uncertain because the intervals include zero.
 
 \begin{inlinetable}
 \stablecaptionof{S8}{Paired duplication and fusion control. Five-seed estimates
@@ -748,7 +757,7 @@ Illustrative Case B; Gold: \textbf{B (SOT223-3)}
 \toprule
 Round 1 & Direct/Raw/Skill: A (TO252); A is contradicted and marked INVALID.\\
 Audit loop & Exclude A and regenerate; two rounds total.\\
-Round 2 & Direct/Raw: B (SOT223-3); Skill abstains.\\
+Round 2 & Direct/Raw: B (SOT223-3); Skill contributes no candidate.\\
 Verifier & B clause is NEI; forced choice to B; fallback status.\\
 \bottomrule
 \end{tabularx}
@@ -884,6 +893,9 @@ compact JSON repair.
 \subsection{Case Studies}
 
 Cases illustrate mechanisms and do not contribute to aggregate results.
+Source-conditioned descriptions are pre-verification records, not validated
+image annotations. The missing Skill candidate in Case B does not establish
+whether admission rejection or abstention occurred.
 
 \begin{inlinetable}
 \stablecaptionof{S13}{Source-conditioned records for the case studies.}
@@ -896,9 +908,26 @@ A/Direct & DIP, $2\times5$ pins, through-hole & admit $\rightarrow$ D\\
 A/Raw & rectangular DIP, vertical & admit $\rightarrow$ E\\
 A/Skill & 10-pin DIP mapped to AY & admit $\rightarrow$ A\\
 B/Raw & 3-left/2-right pins, DIP & admit $\rightarrow$ B\\
-B/Skill & no admitted record & abstain\\
+B/Skill & no second-round candidate & no candidate\\
 \bottomrule
 \end{tabularx}
 \end{inlinetable}
+
+\section{Public Reproduction Materials}
+
+Code and release instructions are at
+\url{https://github.com/Jasper-Liang12138/EviScale}. Original repository code
+is MIT licensed. This does not relicense the paper, benchmark or model services.
+The auxiliary release attachment contains the original 43 Skill Cards,
+170-record Raw-memory index, and 270-record representation cache. Its verifier
+checks hashes, membership and training-only support IDs. Benchmark questions
+and images are acquired separately from the pinned PCB-Bench source.
+
+Historical and reconstructed 270-question manifests have identical
+non-metadata fields and order. The historical EviScale reference inventory
+covers four models and five seeds, preserves trace/report hashes and exposes
+requested and scored denominators. Original response traces and complete
+provider billing are not bundled. Hosted-model reruns can vary. The inventory
+does not replace matched per-item statistics or certify every baseline result.
 
 \end{document}

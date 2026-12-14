@@ -1,29 +1,33 @@
 # Publication preparation validation — 2026-12-14
 
-Base commit: `2d7695e`. Working branch: `release/aaai2027-public`.
+Base commit: 2d7695e. Branch: release/aaai2027-public.
 
 | Check | Result |
 |---|---|
-| Full offline pytest suite, Python 3.11 | 345 passed, 2 skipped, 4 subtests passed |
-| Architecture and hardcoding guards | Included in full suite |
-| Skips | External formal Skill Bank; external trace/data for source heterogeneity |
-| Current release-tree credential/generated-file pattern scan | 0 findings |
-| Historical credential pattern scan | 710 reachable blob objects; 0 findings |
-| Dependency consistency (`pip check`) | No broken requirements |
-| Python sdist and wheel | Built successfully in /tmp/eviscale-dist |
-| Wheel metadata/hygiene | License and third-party notices present; no .env/secrets paths |
-| Public appendix compile | 8 pages; no undefined references or overfull boxes; underfull text warnings remain |
-| Appendix extracted text | Named authors, full-question identity protocol; anonymous restriction absent |
-| Actual API Smoke5 / Eval100 | Not run: matching external inputs and authorized API setup absent |
-| Dependency vulnerability audit | 4 findings in transitive orjson 3.13.0; no fixed version supplied by audit database |
+| Full offline suite, Python 3.11 | 350 passed, 2 external-artifact skips, 4 subtests passed |
+| Architecture/hardcoding guards | Passed in full suite |
+| Release-tree credential/generated-file scan | 0 findings |
+| Historical credential pattern scan | 710 reachable blobs; 0 findings |
+| pip check | No broken requirements |
+| Dependency audit | No known vulnerabilities in the validated environment |
+| Stanza 1.13.0 | Real archived English models loaded and parsed offline |
+| Frozen auxiliary inputs | 43 cards, 170 Raw records, 270 representations; hashes verified |
+| Skill supports | 148 unique IDs; all training; zero evaluation overlap |
+| Upstream data preparation | Real local upstream files/images verified; both manifest hashes reproduced |
+| Original/rebuilt manifest comparison | All 270 records identical outside metadata, including order |
+| Full image-text duplicate check | 0/100 evaluation questions match source questions; decoded image pixels, normalized stem and unordered choices |
+| Original EviScale reference records | 20 reports and traces authenticated against their archived checksum index |
+| Python sdist/wheel | Built successfully; license/notices and file hygiene checked |
+| Public appendix | Compiled without undefined references/overfull boxes; spacing warnings remain |
+| Actual paid API Smoke5/Eval100 | Not run; OPENROUTER_API_KEY is absent from the current environment |
 
-See [dependency-audit.json](dependency-audit.json) for vulnerability identifiers.
-The validation environment's pip and setuptools were upgraded after their initial
-findings. The remaining orjson dependency is pulled in through Stanza; it has not
-been silently removed from the runtime or excluded from the audit. Resolve or
-assess these findings before claiming security clearance.
+Stanza 1.15 pulled in flagged orjson; Stanza 1.14 introduced a separate model-
+loading advisory. The Task2 extra now pins tested Stanza 1.13.0, requiring no
+orjson. No advisory was excluded or ignored. See dependency-audit.json.
+The environment's pip/setuptools were upgraded. Audit results are time-specific.
 
-Pattern scans are bounded checks, not proof that no secrets exist. Third-party
-origin, figure permissions and code ownership require author verification.
-This preparation creates no remote release or tag and does not certify complete
-numerical reproduction. The source has not been pushed to GitHub.
+MIT was explicitly approved by the repository owner on 2026-12-14. Upstream
+benchmark content, paper figures and model services retain their own terms.
+Pattern scans are bounded checks rather than a comprehensive rights audit.
+The auxiliary and reference assets are prepared under ignored release-assets/;
+publication status is tracked separately from these local validation results.

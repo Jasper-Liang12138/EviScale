@@ -8,20 +8,17 @@ Use a prerelease until the gates below are cleared.
 
 See [VALIDATION.md](VALIDATION.md) for checks already executed and unresolved findings.
 
-## Release gates
+## Release readiness
 
-- [ ] Authors confirm original code ownership, MIT choice, borrowed-code
-  provenance, paper/figure permissions and expert-participation disclosures.
-- [ ] Check the rebuilt public additional appendix against final CRC; replace
-  it only with an identified final version and update its hash.
-- [ ] Supply historical Bank/cache/trace access or retain explicit availability
-  limitations; do not claim full numerical reproduction from this checkout.
-- [ ] Run offline CI and hardcoding checks, dependency audit and a credential
-  scan of Git history as well as the release tree. Resolve findings.
-- [ ] Run actual Smoke5 with authorized data/API credentials; record status,
-  commit, input hashes and output location. Do not promote skipped runs.
-- [ ] Verify paper authors, title, conference metadata and final public links.
-- [ ] Tag a clean reviewed commit, build assets, and verify archive contents.
+- [x] MIT license approved by the repository owner (2026-12-14).
+- [x] Code, citation, public appendix, instructions and portable configs prepared.
+- [x] Original Bank/cache/Raw inputs recovered, authenticated and packaged.
+- [x] Original EviScale run inventory and manifest-hash crosswalk prepared.
+- [x] Offline suite, hardcoding, credential scans and dependency audit passed.
+- [ ] Paid API Smoke5 on the release commit (requires configured credentials).
+- [ ] Review and publish the release attachments and final tag.
+
+The existing `aha-core-v6.0.0-repro-704cc11` release is historical and is preserved.
 
 ## Build and publish
 
@@ -38,7 +35,9 @@ git push origin HEAD
 git push origin aaai2027-v1.0.0
 gh release create aaai2027-v1.0.0 --verify-tag \
   --title 'EviScale — AAAI 2027 Paper Companion v1.0.0' \
-  --notes-file docs/RELEASE_NOTES.md paper/additional-appendix.pdf
+  --notes-file docs/RELEASE_NOTES.md paper/additional-appendix.pdf \
+  release-assets/eviscale-aaai2027-frozen-inputs.tar.gz \
+  release-assets/eviscale-aaai2027-run-inventory.json
 ```
 
 Do not publish an actual final release while gates remain open. Prefer the

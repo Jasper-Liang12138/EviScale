@@ -9,6 +9,7 @@ make no model calls. No service credential or dataset is bundled.
 ```bash
 python3.11 -m venv .venv
 source .venv/bin/activate
+python -m pip install --upgrade pip setuptools
 python -m pip install -e '.[task2,dev]'
 python -m pytest -q
 python scripts/release/check_public_release.py
@@ -19,6 +20,11 @@ For the PCB adapter, install the Stanza English resources before model runs:
 ```bash
 python -c "import stanza; stanza.download('en')"
 ```
+
+The Task2 extra pins Stanza 1.13.0, validated with the archived English parser
+models. Stanza 1.14 has a model-loading advisory and 1.15 introduces the
+currently flagged orjson dependency. Do not remove the pin without rerunning
+the parser checks and dependency audit.
 
 The runtime disables automatic Stanza downloads. Preserve the resource version
 alongside package versions; the initial resource download requires network access.
@@ -36,29 +42,17 @@ baselines use `task2_eval100.jsonl`. Evaluation identity is the full image,
 normalized question stem and choices (independent of choice order), not the
 image alone. The split is question-disjoint; do not describe it as image-disjoint.
 
-## 3. Supply or rebuild the external artifacts
+## 3. Obtain the frozen auxiliary release inputs
 
-Required: the matching Skill Bank, representation/signature cache, manifest,
-and image root. Exact historical replay also requires original completed
-source traces. See [ARTIFACT_AVAILABILITY.md](ARTIFACT_AVAILABILITY.md).
+Follow [data/FROZEN_INPUTS.md](../data/FROZEN_INPUTS.md) to verify and unpack
+the original Skill Bank, representation cache and Raw-memory index from the
+checksummed release attachment. A new Kimi induction is not required to use
+these original 43 cards. The attachment is prepared locally pending publication.
 
-A current Skill Bank can be built with:
-
-```bash
-mkdir -p configs/local
-cp configs/examples/skill_bank.yaml configs/local/skill_bank.yaml
-# Edit every absolute path, then configure your own API credential:
-export OPENROUTER_API_KEY='your-key'
-python scripts/aha/build_skill_bank.py \
-  --builder task2.simple_kimi_v1 --config configs/local/skill_bank.yaml
-```
-
-This calls the Kimi model configured in the example. A new induction run is not
-a byte-identical replacement for the paper's 43 historical cards. The public
-package does not yet supply a verified independent recipe for regenerating
-the historical signature cache; obtain the matching artifact before claiming
-exact end-to-end reproduction. Do not substitute evaluation labels into Bank
-construction or any inference input.
+To study a newly induced Bank, copy `configs/examples/skill_bank.yaml`, edit
+its paths and run `scripts/aha/build_skill_bank.py --builder task2.simple_kimi_v1
+--config <local-config>`. Label it as a new Bank; do not silently replace the
+frozen paper artifact. Evaluation labels must not enter construction or inference.
 
 ## 4. Smoke5, then Eval100
 

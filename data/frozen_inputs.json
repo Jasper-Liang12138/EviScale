@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "archive": "eviscale-aaai2027-frozen-inputs.tar.gz",
+  "archive_sha256": "a753755ae462fbc40f74c680f24910fef8899d73471dc4c0b37e0a7af87c07e4",
+  "files": {
+    "skill_bank.json": {
+      "sha256": "7ea1808548b6bd0c2ac99df5f7d54f02ef4975f78dc7cbcf9ccc4d2d30aa1723",
+      "formal_source_sha256": "f8dd95e9291c41321e135929b4138307b3c0b46e73b7e6ddb3e31caa63846944",
+      "records": 43
+    },
+    "raw_memory.jsonl": {
+      "sha256": "b3ba2e7a980506d0cee2924cc7ec747787483ef3c967e161429507f562b9e44e",
+      "records": 170
+    },
+    "representation_cache.jsonl": {
+      "sha256": "59ce0bf25a91f08d836863955865a01b4a59de251a239c39e77aa65b95c64415",
+      "records": 270
+    }
+  },
+  "source_manifest_sha256": "78d1e1d3435bdc3a58b771c84b9138bda00b2fd8e686f0afc6bf9041d6efe5dc",
+  "provenance": "Recovered from the author-prepared anonymous code supplement; identical auxiliary files also occur in the 2026-10-31 Qwen8B retry delivery. All skill support IDs are in the frozen training split.",
+  "selection_sha256": "a965a8d6a36a9f77f693d92e15d6f7e2a58acd328f7b208ffbb9d99585424d0d"
+}

@@ -1,12 +1,16 @@
-EviScale AAAI 2027 paper companion: source admission, isolated Direct/Raw/Skill
-rollouts, and candidate-closed evidence arbitration.
+EviScale AAAI 2027 paper companion, released under MIT for original code.
 
-Includes core and task adapter code, eight experiment modules, deterministic
-PCB-Bench input reconstruction, portable example configurations, citation and
-license files, and the public additional appendix with source.
+Includes core/adapters, eight experiment modules, public additional appendix
+with source, data reconstruction, portable configurations, citation metadata,
+offline CI and release verification tools.
 
-External data, historical Skill Bank, signature cache and original traces are
-not bundled. See docs/ARTIFACT_AVAILABILITY.md before interpreting this release
-as an exact numerical reproduction. Hosted-model reruns may differ.
+Attachments provide the original 43 Skill Cards, 170-record Raw-memory index,
+270-record representation cache, and a sanitized original 20-run EviScale
+reference inventory. They are checksummed and verified before extraction.
+Full benchmark questions/images and original response traces are acquired
+separately or excluded; see data/FROZEN_INPUTS.md and docs/ARTIFACT_AVAILABILITY.md.
 
-This text is prepared for release; readiness gates are in docs/RELEASE.md.
+The Task2 dependency pins validated Stanza 1.13.0; the tested environment has
+no known audit vulnerabilities. Offline suite: 350 passed, 2 external-artifact
+skips, 4 subtests passed. A new paid API smoke run has not been performed.
+Hosted-model reruns can differ from historical scores.

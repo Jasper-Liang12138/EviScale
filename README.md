@@ -6,9 +6,10 @@ AAAI 2027 paper companion repository. See the [additional appendix](paper/additi
 [reproduction guide](docs/REPRODUCING.md), [artifact availability](docs/ARTIFACT_AVAILABILITY.md),
 and [release checklist](docs/RELEASE.md).
 
-This repository supplies runnable implementations and analysis tools. Historical
-source traces, Skill Banks, and all original request records are not bundled;
-therefore this checkout alone does not reproduce every reported table exactly.
+This repository supplies runnable implementations and analysis tools. The original 43-card Skill Bank, 170-row Raw-memory index and 270-row
+representation cache are packaged as checksummed release attachments; see
+[data/FROZEN_INPUTS.md](data/FROZEN_INPUTS.md). Original source traces and
+complete request records are not included in the source checkout.
 The unit of evaluation is an image–text question: sharing an image does not
 make two questions identical. See the protocol in the additional appendix.
 
@@ -134,7 +135,7 @@ The following inputs are supplied by the reproducer and are never committed:
 |---|---|
 | Task manifest and image root | Formal Eval100 and verifier-based ablations |
 | Source trace with locked hypotheses and evidence | Trace replay and evidence-sharing analyses |
-| Skill Bank and signature cache | Source Admission and Skill rollout |
+| Frozen auxiliary release asset | Skill Bank, Raw-memory index and representation cache |
 | Model credential file | Any run that calls a VLM |
 
 Use the selected YAML configuration or command-line arguments to provide these
@@ -171,10 +172,9 @@ pages and DOI will be added when assigned; none are invented here.
 
 ## License and third-party materials
 
-The proposed code license is MIT; see [LICENSE](LICENSE). It covers original
+The code license is MIT; see [LICENSE](LICENSE). It covers original
 repository code only. Dataset, model, paper, and third-party terms are described
-in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Maintainers must confirm
-ownership before publishing the first release.
+in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Contributing and security
 

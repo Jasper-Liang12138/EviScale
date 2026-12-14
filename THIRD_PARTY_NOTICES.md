@@ -15,5 +15,5 @@ The MIT license applies to original EviScale code. It does not relicense:
 
 Baseline implementations must retain source attribution where applicable.
 Algorithm citations are not a substitute for permission to copy source code.
-A complete historical origin and permission audit remains a release gate; this
-file is not a certification that all rights have been cleared.
+The paper includes two benchmark-derived case illustrations, which are outside
+the MIT code license. The full upstream dataset is not redistributed.

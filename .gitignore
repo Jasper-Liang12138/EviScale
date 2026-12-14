@@ -20,3 +20,6 @@ dist/
 .coverage
 htmlcov/
 .DS_Store
+
+# Frozen auxiliary files are distributed as release assets, never in source Git.
+release-assets/

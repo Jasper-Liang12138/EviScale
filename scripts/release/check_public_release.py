@@ -35,7 +35,7 @@ def main() -> int:
         content = path.read_bytes()
         if any(pattern.search(content) for pattern in patterns):
             findings.append(f'possible credential (value withheld): {relative}')
-    expected = 'cbe9bb1240922c7520376db632f2d01352f13a16a0765cddeb726c0bb0dc0bee'
+    expected = '9bbd1032bc194189715fe92aa433a0ea8bfd6830f9e302352cf41437df7bbbd4'
     appendix = ROOT / 'paper/additional-appendix.pdf'
     if not appendix.is_file() or hashlib.sha256(appendix.read_bytes()).hexdigest() != expected:
         findings.append('additional appendix missing or checksum changed; review provenance')

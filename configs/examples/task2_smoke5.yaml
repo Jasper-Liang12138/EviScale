@@ -11,7 +11,7 @@ model: qwen/qwen3-vl-30b-a3b-instruct
 paths:
   manifest: /absolute/path/to/eviscale-data/task2_formal_270.jsonl
   skill_bank: /absolute/path/to/eviscale-inputs/skill_bank.json
-  signature_cache: /absolute/path/to/eviscale-inputs/signatures.jsonl
+  signature_cache: /absolute/path/to/eviscale-inputs/representation_cache.jsonl
   image_root: /absolute/path/to/PCB-Bench/Task2-Image-Text-QA_and_CQ_evaluation
 run:
   train_limit: 170
