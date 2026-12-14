@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use EviScale, please cite the accompanying paper."
+title: "EviScale: Evidence-Source Test-Time Scaling for Multimodal Printed Circuit Board Reasoning"
+type: software
+authors:
+  - family-names: Liang
+    given-names: Jinbin
+  - family-names: Wang
+    given-names: Ying
+  - family-names: Li
+    given-names: Keke
+  - family-names: Zhang
+    given-names: Xinshuo
+  - family-names: Yang
+    given-names: Menglin
+repository-code: "https://github.com/Jasper-Liang12138/EviScale"
+url: "https://github.com/Jasper-Liang12138/EviScale"

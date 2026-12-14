@@ -1,5 +1,17 @@
 # EviScale
 
+**Evidence-Source Test-Time Scaling for Multimodal Printed Circuit Board Reasoning**
+
+AAAI 2027 paper companion repository. See the [additional appendix](paper/additional-appendix.pdf),
+[reproduction guide](docs/REPRODUCING.md), [artifact availability](docs/ARTIFACT_AVAILABILITY.md),
+and [release checklist](docs/RELEASE.md).
+
+This repository supplies runnable implementations and analysis tools. Historical
+source traces, Skill Banks, and all original request records are not bundled;
+therefore this checkout alone does not reproduce every reported table exactly.
+The unit of evaluation is an image–text question: sharing an image does not
+make two questions identical. See the protocol in the additional appendix.
+
 EviScale is a source-grounded reasoning pipeline for evidence-aware visual question answering.
 
 ~~~text
@@ -50,13 +62,18 @@ pip install -r requirements-task2.txt
 Smoke5:
 
 ~~~bash
-python scripts/aha/run_experiment.py   --config configs/smoke/task2_smoke5.yaml
+mkdir -p configs/local
+cp configs/examples/task2_smoke5.yaml configs/local/smoke5.yaml
+# Edit paths and configure OPENROUTER_API_KEY; see docs/REPRODUCING.md.
+python scripts/aha/run_experiment.py --config configs/local/smoke5.yaml
 ~~~
 
 Formal Eval100:
 
 ~~~bash
-python scripts/aha/run_experiment.py   --config configs/formal/task2_eval100.yaml
+cp configs/examples/task2_eval100.yaml configs/local/eval100.yaml
+# Edit paths and set a unique run_id before execution.
+python scripts/aha/run_experiment.py --config configs/local/eval100.yaml
 ~~~
 
 Resume:
@@ -104,7 +121,7 @@ a paper artifact in place.
 
 ## External Inputs
 
-## Data Preparation
+### Data Preparation
 
 The paper's Eval100 input is reconstructed from the official PCB-Bench checkout
 using the pinned source commit and deterministic preparation script. See
@@ -146,3 +163,19 @@ The public supplement includes eight paper experiment modules:
 Other experimental history, datasets, result records, and generated artifacts
 are excluded. [`docs/EXPERIMENT_GUIDE.md`](docs/EXPERIMENT_GUIDE.md) describes
 the core runtime and end-to-end evaluation procedure.
+
+## Citation
+
+Use [CITATION.cff](CITATION.cff) for repository citation metadata. Proceedings
+pages and DOI will be added when assigned; none are invented here.
+
+## License and third-party materials
+
+The proposed code license is MIT; see [LICENSE](LICENSE). It covers original
+repository code only. Dataset, model, paper, and third-party terms are described
+in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Maintainers must confirm
+ownership before publishing the first release.
+
+## Contributing and security
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).

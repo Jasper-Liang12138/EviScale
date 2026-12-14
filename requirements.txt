@@ -1,4 +1,4 @@
-# Core code is standard-library only.
+# Core runtime dependencies (see pyproject.toml for package metadata).
 requests>=2.31
 PyYAML>=6.0
 

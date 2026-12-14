@@ -8,3 +8,15 @@ runs/
 artifacts/
 cache/
 *.partial.json
+
+# Local configuration and build products
+.env.*
+!.env.example
+*.env
+configs/local/
+build/
+dist/
+*.egg-info/
+.coverage
+htmlcov/
+.DS_Store

@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=69", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,7 +8,14 @@ version = "6.0.0"
 description = "EviScale: experience admission, source-separated hypothesis generation, and evidence adjudication."
 readme = "README.md"
 requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
 dependencies = ["requests>=2.31", "PyYAML>=6.0"]
+
+[project.urls]
+Repository = "https://github.com/Jasper-Liang12138/EviScale"
+Documentation = "https://github.com/Jasper-Liang12138/EviScale/blob/main/docs/REPRODUCING.md"
+Issues = "https://github.com/Jasper-Liang12138/EviScale/issues"
 
 [project.optional-dependencies]
 task2 = ["stanza>=1.10", "Pillow>=10.0"]
